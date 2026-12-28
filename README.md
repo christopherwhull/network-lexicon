@@ -25,6 +25,7 @@ topology* (Auvik, 2024).
 - `references/spanning-tree-and-switching.md` — Ethernet frame switching, CAM table, STP/RSTP/MSTP, guards, IOS-XE config
 - `references/mpls.md` — MPLS labels, LDP, L3VPN (VRF/RD/RT), L2VPN/EVPN, SR-MPLS, Cisco/Junos verification
 - `references/tcp-mss-and-buffers.md` — TCP mechanics, BDP, MTU/MSS clamping, PMTUD, switch buffers, microbursts, QoS
+- `references/qos-dscp-cos.md` — DSCP, 802.1p CoS, MPLS EXP mapping, and Cisco MQC vs. Junos CoS
 - `scripts/subnet_calc.py` — stdlib subnet/VLSM/summary/IPv6 planning helper
 - `scripts/route_audit.py` — stdlib offline auditor for pasted Cisco/Junos route output (`samples/` included)
 - `project.json` — Standalone project manifest and maintenance rules
