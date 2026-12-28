@@ -815,6 +815,7 @@ export SSLKEYLOGFILE="$HOME/sslkeylog.log"
       <h2>NTP (<code>pool.ntp.org</code>), Anycast Time &amp; Successor Protocols</h2>
       <p style="color: var(--muted); max-width: 880px; margin-bottom: 14px;">
         <em>Background:</em> Working under grant at the <strong>U.S. Naval Observatory (USNO)</strong>, the author was well aware of USNO's iconic Stratum 1 NTP servers—<code>tick.usno.navy.mil</code> and <code>tock.usno.navy.mil</code>—which helped anchor internet timekeeping long before modern Anycast pools.
+        <strong>Reference Clocks &amp; Stratum:</strong> <strong>GPS</strong> satellites and NIST <strong>WWV / WWVB</strong> radio broadcasts (and atomic clocks) are <strong>Stratum 0</strong> reference clocks; an NTP server directly disciplined by a GPS/WWV/WWVB receiver is <strong>Stratum 1</strong>, and downstream network devices synchronize at <strong>Stratum 2+</strong>.
       </p>
       <div class="grid">
         <div class="card">
