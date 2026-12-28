@@ -983,6 +983,17 @@ dependencies:
           <p>Your <strong>IPAM</strong> (Infoblox, BlueCat, NetBox, Windows DNS/DHCP) should automatically provision reverse zones for every internal RFC 1918 / ULA range and auto-generate <code>PTR</code> records on static allocation and DHCP lease (DDNS).</p>
         </div>
       </div>
+      <h3>9-Hop <code>traceroute</code> With Automated <code>PTR</code>s</h3>
+      <pre><code>$ traceroute 10.20.40.15
+ 1  gw-idf1-vl10.corp.local (10.10.10.1)          0.42 ms
+ 2  ds-01-po10.corp.local (10.10.1.1)             0.81 ms
+ 3  core-01-te1-1.corp.local (10.10.0.1)          1.12 ms
+ 4  fw-int-01-inside.corp.local (10.10.254.2)     1.54 ms
+ 5  rtr-wan-01-gi0-0.corp.local (10.255.1.1)      2.05 ms
+ 6  mpls-pe-chi-01.carrier.net (198.51.100.1)    11.40 ms
+ 7  mpls-pe-dal-01.carrier.net (198.51.100.6)    24.85 ms
+ 8  fw-dc2-ext.corp.local (10.20.254.1)          25.30 ms
+ 9  app-db-01.dc2.corp.local (10.20.40.15)       25.72 ms</code></pre>
     </div>
   </section>
 
