@@ -513,6 +513,53 @@ tcpdump -ni 0.0:nnnp -s 0 -w /var/tmp/f5_peer.pcap host 192.0.2.50</code></pre>
   <section id="multicast">
     <div class="container">
       <h2>Multicast, PIM (Sparse vs. Dense), RP &amp; IGMP</h2>
+      <div style="margin: 14px 0; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; overflow-x: auto;">
+        <svg viewBox="0 0 820 220" width="100%" style="max-width: 820px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11.5">
+          <defs>
+            <marker id="m-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ea1ff"/>
+            </marker>
+            <marker id="m-arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38d9a9"/>
+            </marker>
+            <marker id="m-arr-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#ffb84d"/>
+            </marker>
+          </defs>
+          <!-- Source -->
+          <rect x="20" y="90" width="110" height="36" rx="6" fill="#19223c" stroke="#ffb84d"/>
+          <text x="75" y="112" fill="#fff" text-anchor="middle" font-weight="bold">Source (S)</text>
+          <!-- FHR -->
+          <rect x="190" y="90" width="110" height="36" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="245" y="112" fill="#fff" text-anchor="middle" font-weight="bold">FHR Router</text>
+          <!-- RP -->
+          <rect x="360" y="16" width="130" height="36" rx="6" fill="#19223c" stroke="#38d9a9"/>
+          <text x="425" y="38" fill="#38d9a9" text-anchor="middle" font-weight="bold">RP (Rendezvous)</text>
+          <!-- LHR -->
+          <rect x="520" y="90" width="110" height="36" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="575" y="112" fill="#fff" text-anchor="middle" font-weight="bold">LHR Router</text>
+          <!-- Receiver -->
+          <rect x="690" y="90" width="110" height="36" rx="6" fill="#19223c" stroke="#38d9a9"/>
+          <text x="745" y="112" fill="#fff" text-anchor="middle" font-weight="bold">Receiver</text>
+
+          <!-- Source -> FHR -->
+          <line x1="130" y1="108" x2="188" y2="108" stroke="#ffb84d" stroke-width="2" marker-end="url(#m-arr-w)"/>
+          <!-- FHR -> RP (Register) -->
+          <line x1="265" y1="90" x2="365" y2="42" stroke="#ffb84d" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#m-arr-w)"/>
+          <text x="285" y="54" fill="#ffb84d" text-anchor="middle">1. PIM Register</text>
+          <!-- LHR -> RP (*,G Join) -->
+          <line x1="555" y1="90" x2="480" y2="42" stroke="#38d9a9" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#m-arr-g)"/>
+          <text x="550" y="54" fill="#38d9a9" text-anchor="middle">2. (*,G) Join</text>
+          <!-- FHR -> LHR (SPT S,G) -->
+          <line x1="300" y1="108" x2="518" y2="108" stroke="#4ea1ff" stroke-width="2.5" marker-end="url(#m-arr)"/>
+          <text x="410" y="128" fill="#4ea1ff" text-anchor="middle">3. SPT Switchover (S,G) Direct Path</text>
+          <!-- LHR <-> Receiver (IGMP) -->
+          <line x1="690" y1="108" x2="632" y2="108" stroke="#38d9a9" stroke-width="2" marker-end="url(#m-arr-g)"/>
+          <text x="661" y="142" fill="#38d9a9" text-anchor="middle">IGMP Join</text>
+
+          <text x="410" y="195" fill="#9aa8cc" text-anchor="middle">RPF Check: Every router verifies multicast arrives on the interface pointing back to Source (S) or RP</text>
+        </svg>
+      </div>
       <div class="grid">
         <div class="card">
           <h4>Multicast Addressing &amp; IGMP</h4>
@@ -723,6 +770,69 @@ chrome://net-internals/#dns  -&gt;  Clear host cache</code></pre>
           <p>1) Verify <strong>Split-Horizon DNS</strong> (confirm public vs. internal answers), 2) check <strong>DNSSEC / propagation</strong> without local OS/ISP cache interference, and 3) compare <strong>GeoDNS / Anycast</strong> answers across resolvers (<code>1.1.1.1</code>, <code>8.8.8.8</code>, <code>9.9.9.9</code>).</p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section id="f5-iquery">
+    <div class="container">
+      <h2>F5 Platform: <code>iQuery</code> &amp; GTM (BIG-IP DNS) &harr; LTM Relationship</h2>
+      <div class="grid">
+        <div class="card">
+          <h4>What <code>iQuery</code> Does (TCP <code>4353</code>)</h4>
+          <p><code>iQuery</code> is F5's TLS-authenticated control protocol between <strong>BIG-IP DNS (GTM)</strong> and <strong>BIG-IP LTM</strong> (and across GTM sync-group peers). GTM uses it to pull real-time <strong>Virtual Server</strong> health, capacity metrics, and <strong>LDNS path probes</strong> (RTT/hops) for global DNS load balancing.</p>
+        </div>
+        <div class="card">
+          <h4>Trust, Certificates &amp; Common Failures</h4>
+          <p>Requires mutual SSL trust (<code>bigip_add</code> / <code>gtm_add</code>). If <strong>TCP <code>4353</code></strong> is blocked by a firewall or the BIG-IP device certificate expires, <code>iQuery</code> drops and GTM marks LTM Virtual Servers <strong>unknown/down</strong>, breaking GSLB failover.</p>
+        </div>
+      </div>
+      <pre><code># Verify iQuery &amp; GTM-to-LTM health on BIG-IP DNS (GTM)
+tmsh show gtm iquery
+iqdump &lt;ltm-self-ip&gt;
+tmsh show gtm server &lt;server-name&gt;
+bigip_add &lt;ltm-self-ip&gt;   # exchange device certs over SSH/4353</code></pre>
+    </div>
+  </section>
+
+  <section id="unix-tcp-tuning">
+    <div class="container">
+      <h2>Unix, Linux &amp; Windows High-Concurrency TCP Tuning</h2>
+      <div class="grid">
+        <div class="card">
+          <h4>Handshake Queues (<code>SYN_RCVD</code> &amp; Accept)</h4>
+          <p><strong><code>net.ipv4.tcp_max_syn_backlog</code>:</strong> Max half-open (<code>SYN_RCVD</code>) connections.<br/>
+          <strong><code>net.core.somaxconn</code>:</strong> Max completed connections waiting in the app's <code>accept()</code> queue (silent drops/resets occur if <code>Recv-Q &gt; Send-Q</code>).<br/>
+          <strong><code>net.ipv4.tcp_syncookies = 1</code>:</strong> Prevents SYN queue exhaustion.</p>
+        </div>
+        <div class="card">
+          <h4>Established Connections &amp; Ephemeral Ports</h4>
+          <p><strong>File Descriptors:</strong> Every socket uses 1 FD—raise <code>fs.file-max</code> and <code>ulimit -n</code> (<code>1048576</code>).<br/>
+          <strong>Ephemeral Ports:</strong> Widen <code>ip_local_port_range</code> and enable <code>tcp_tw_reuse = 1</code> for high-rate outbound clients/proxies.</p>
+        </div>
+      </div>
+      <pre><code># /etc/sysctl.d/99-tcp-scale.conf
+net.core.somaxconn = 65535
+net.ipv4.tcp_max_syn_backlog = 65535
+net.core.netdev_max_backlog = 16384
+net.ipv4.tcp_syncookies = 1
+net.ipv4.ip_local_port_range = 1024 65535
+net.ipv4.tcp_tw_reuse = 1
+net.ipv4.tcp_fin_timeout = 15
+fs.file-max = 2097152
+
+# Apply &amp; verify listen-queue overflows (Linux)
+sysctl --system
+ss -lnt
+nstat -az TcpExtListenOverflows TcpExtListenDrops
+
+# BSD / macOS (Unix)
+sysctl -w kern.ipc.somaxconn=4096
+sysctl -w net.inet.ip.portrange.first=10000
+
+# Windows Server / Client (ephemeral ports &amp; TIME_WAIT)
+netsh int ipv4 set dynamicport tcp start=10000 num=55535
+netsh int tcp show global
+reg add HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters /v TcpTimedWaitDelay /t REG_DWORD /d 30 /f</code></pre>
     </div>
   </section>
 
