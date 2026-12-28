@@ -53,14 +53,14 @@
     {
       "id": "nl-t01",
       "title": "Incident response and capture plans",
-      "status": "open",
-      "notes": "Document standardized network incident response runbooks and pre-staged packet capture plans (TAPs, SPANs, F5 :nnnp, multi-segment correlation, and escalation)."
+      "status": "done",
+      "notes": "Documented in docs/why-network-fixes-everything.html: standardized network incident response runbooks and pre-staged packet capture plans (TAPs, SPANs, F5 :nnnp, multi-segment correlation, and escalation)."
     },
     {
       "id": "nl-t02",
       "title": "Why Network has to fix everyone else's problems",
-      "status": "open",
-      "notes": "Document MTTI (Mean Time to Innocence): proving whether an issue is network vs. app/DB/OS/storage/DNS using TRANSUM, passive optical TAPs, netstat CLOSE_WAIT, and Application Dictionary/CMDB."
+      "status": "done",
+      "notes": "Documented in docs/why-network-fixes-everything.html: MTTI vs MTTR, proving whether an issue is network vs. app/DB/OS/storage/DNS using TRANSUM, passive optical TAPs, netstat CLOSE_WAIT, and Application Dictionary/CMDB."
     },
     {
       "id": "nl-t03",
