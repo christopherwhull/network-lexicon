@@ -92,7 +92,7 @@ interface Vlan20
         </div>
         <div class="card">
           <h3>3. CDP / LLDP Everywhere Internally</h3>
-          <p>Enabled on all internal switches/routers (disabled on untrusted external/Internet ports) for instant L2 neighbor discovery.</p>
+          <p>Enabled on all internal switches/routers (disabled on untrusted external/Internet ports) for instant L2 neighbor discovery: Cisco <code>show cdp neighbors detail</code> / <code>show lldp neighbors detail</code>, Junos <code>show lldp neighbors</code>, Linux <code>lldpctl</code>.</p>
         </div>
         <div class="card">
           <h3><a href="./loopback-telemetry.html">4. Loopback-Anchored Telemetry + App Library</a></h3>
