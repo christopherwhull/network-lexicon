@@ -1,0 +1,8 @@
+BGP table version is 12, local router ID is 10.255.0.1
+     Network          Next Hop            Metric LocPrf Weight Path
+ *>  198.51.100.0/24  0.0.0.0                  0         32768 i
+ *>  198.51.100.128/25 0.0.0.0                 0         32768 i
+ *>  10.20.0.0/16     0.0.0.0                  0         32768 i
+ *>  0.0.0.0/0        192.0.2.1                          0 64496 i
+
+Total number of prefixes 4

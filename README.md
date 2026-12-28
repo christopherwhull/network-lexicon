@@ -20,7 +20,10 @@ topology* (Auvik, 2024).
 - `references/subnetting-ipv4-ipv6.md` — IPv4/IPv6 subnetting, VLSM, summarization, address planning
 - `references/ospf.md` — OSPFv2/v3 concepts, areas, config, troubleshooting
 - `references/bgp.md` — eBGP/iBGP, route reflectors, best-path, policy, config, troubleshooting
+- `references/cisco-commands.md`, `references/juniper-commands.md` — Read-only BGP/OSPF advertised & received route commands
+- `references/diagnosis-playbook.md` — Route-advertisement troubleshooting trees & Cisco/Junos command map
 - `scripts/subnet_calc.py` — stdlib subnet/VLSM/summary/IPv6 planning helper
+- `scripts/route_audit.py` — stdlib offline auditor for pasted Cisco/Junos route output (`samples/` included)
 - `project.json` — Standalone project manifest and maintenance rules
 
 ## Agent Discovery

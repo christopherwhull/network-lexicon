@@ -1,0 +1,10 @@
+inet.0: 9 destinations, 9 routes (9 active, 0 holddown, 0 hidden)
+  Prefix                  Nexthop              MED     Lclpref    AS path
+* 198.51.100.0/24         Self                                    I
+* 203.0.113.0/24          Self                                    I
+* 192.168.50.0/24         Self                                    I
+
+inet6.0: 2 destinations, 2 routes (2 active, 0 holddown, 0 hidden)
+  Prefix                  Nexthop              MED     Lclpref    AS path
+* 2001:db8:100::/48       Self                                    I
+* 2001:db8:100:1::/64     Self                                    I

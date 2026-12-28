@@ -13,7 +13,7 @@ description: >
   "networking lexicon", "network terminology", "standard term", "glossary",
   "cross-connected redundant pairs", "touchdown segment", "web-tier DMZ",
   "Layer 3 diagram", "Layer 2 diagram", "combined L2/3 diagram", "map existing network",
-  "which topology", "subnet", "CIDR", "VLSM", "IPv6 addressing", "OSPF", "BGP", "iBGP", "eBGP", "route reflector", or whenever consistent enterprise networking vocabulary or diagram
+  "which topology", "subnet", "CIDR", "VLSM", "IPv6 addressing", "OSPF", "BGP", "iBGP", "eBGP", "route reflector", "advertised routes", "received routes", "show route advertising-protocol", "audit route advertisements", or whenever consistent enterprise networking vocabulary or diagram
   methodology is needed in specs, docs, or diagrams.
 ---
 
@@ -56,6 +56,9 @@ Load the specific reference file needed for the current task:
 | [`references/subnetting-ipv4-ipv6.md`](./references/subnetting-ipv4-ipv6.md) | IPv4 CIDR/mask/wildcard/VLSM/summarization, IPv6 addressing (GUA/ULA/link-local, /48-/64-/127 planning), special ranges, planning checklist; verify with [`scripts/subnet_calc.py`](./scripts/subnet_calc.py) |
 | [`references/ospf.md`](./references/ospf.md) | OSPFv2/v3: areas & LSA types, DR/BDR, adjacency checklist, stub/NSSA, cost/reference-bandwidth, IOS-XE config, verification & troubleshooting |
 | [`references/bgp.md`](./references/bgp.md) | eBGP vs. iBGP, route reflectors, next-hop-self, best-path order, local-pref/prepend/MED/communities, IOS-XE config (IPv4/IPv6), policy & security, internet-edge/DC patterns |
+| [`references/cisco-commands.md`](./references/cisco-commands.md) | Read-only Cisco (IOS/IOS-XE, NX-OS, IOS-XR) commands for BGP advertised/received routes, policy filters, and OSPF self-originated LSAs |
+| [`references/juniper-commands.md`](./references/juniper-commands.md) | Read-only Juniper (Junos) commands for BGP advertising/receive protocol, hidden routes, `test policy`, and OSPF LSAs |
+| [`references/diagnosis-playbook.md`](./references/diagnosis-playbook.md) | Decision trees for missing/unexpected route advertisements and Cisco ⇄ Junos command map; pair with [`scripts/route_audit.py`](./scripts/route_audit.py) |
 
 ## High-Frequency Preferred Terms (Quick Reference)
 
