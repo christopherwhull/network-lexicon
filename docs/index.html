@@ -711,6 +711,18 @@ resolvectl flush-caches
 
 # Browser (Chrome / Edge)
 chrome://net-internals/#dns  -&gt;  Clear host cache</code></pre>
+
+      <h3>Web-Based <code>dig</code> (<code>webdig</code>) &amp; External DNS Verification</h3>
+      <div class="grid">
+        <div class="card">
+          <h4>What <code>webdig</code> Is</h4>
+          <p>Browser-based DNS lookup tools (e.g., <strong>Google Admin Toolbox Dig</strong> at <code>toolbox.googleapps.com/apps/dig/</code> or <code>digwebinterface.com</code>) that run authoritative/recursive <code>dig</code> queries from <strong>external cloud vantage points</strong>.</p>
+        </div>
+        <div class="card">
+          <h4>When to Use It</h4>
+          <p>1) Verify <strong>Split-Horizon DNS</strong> (confirm public vs. internal answers), 2) check <strong>DNSSEC / propagation</strong> without local OS/ISP cache interference, and 3) compare <strong>GeoDNS / Anycast</strong> answers across resolvers (<code>1.1.1.1</code>, <code>8.8.8.8</code>, <code>9.9.9.9</code>).</p>
+        </div>
+      </div>
     </div>
   </section>
 
