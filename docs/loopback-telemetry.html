@@ -164,6 +164,30 @@ set protocols bgp group IBGP local-address 10.255.0.1</code></pre>
     </div>
   </section>
 
+  <section>
+    <div class="container">
+      <h2>5. Pre- &amp; Post-Change Validation (Cribbed from <a href="https://christopherwhull.github.io/cisco-visio-diagram-generator/">cisco-visio</a>)</h2>
+      <div class="card">
+        <h3>Automated Baseline &rarr; Change &rarr; Diff</h3>
+        <p>
+          Just as <a href="https://christopherwhull.github.io/cisco-visio-diagram-generator/">cisco-visio</a> runs
+          post-render defect validation (<code>validate.py</code>) and shape-by-shape parity checks
+          (<code>compare_vsdx.py</code>) after every build, every network change should run an automated
+          <strong>Pre-Check &rarr; Change &rarr; Post-Check</strong> diff against <code>Lo0</code>:
+        </p>
+      </div>
+      <pre><code># 1. Pre-change baseline (save BGP/OSPF/route state)
+python scripts/route_audit.py pre_bgp_advertised.txt --expect intended.txt --internet --max-len4 24
+
+# 2. Apply change (Ansible / Nornir / CLI)
+
+# 3. Post-change validation (diff against expected state &amp; zero-defect check)
+python scripts/route_audit.py post_bgp_advertised.txt --expect intended.txt --internet --max-len4 24
+# Diagram / topology parity (cisco-visio):
+python -m cisco_visio.validate output/topology.vsdx --strict</code></pre>
+    </div>
+  </section>
+
   <footer>
     <div class="container">
       <a href="./self-documenting-network.html">&larr; Self-Documenting Network</a> ·
