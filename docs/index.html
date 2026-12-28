@@ -592,19 +592,28 @@ export SSLKEYLOGFILE="$HOME/sslkeylog.log"
 
   <section id="transport-addressing">
     <div class="container">
-      <h2>Anycast vs. Unicast vs. Multicast &amp; IP vs. UDP vs. TCP</h2>
+      <h2>Anycast vs. Unicast vs. Multicast vs. Broadcast &amp; IP vs. UDP vs. TCP</h2>
       <div class="grid">
         <div>
-          <h3>Anycast vs. Unicast vs. Multicast</h3>
+          <h3>Anycast vs. Unicast vs. Multicast vs. Broadcast</h3>
           <table>
-            <thead><tr><th>Aspect</th><th>Unicast</th><th>Anycast</th><th>Multicast</th></tr></thead>
+            <thead><tr><th>Aspect</th><th>Unicast</th><th>Anycast</th><th>Multicast</th><th>Broadcast</th></tr></thead>
             <tbody>
-              <tr><td><strong>Addressing</strong></td><td>1-to-1 (unique IP)</td><td>1-to-nearest (shared IP via BGP/IGP)</td><td>1-to-many (<code>224.0.0.0/4</code>, <code>ff00::/8</code>)</td></tr>
-              <tr><td><strong>Routing</strong></td><td>Routes to one host</td><td>Routes to closest healthy PoP</td><td>PIM tree (<code>*,G</code> / <code>S,G</code>) + IGMP</td></tr>
-              <tr><td><strong>Failover</strong></td><td>Needs DNS/LB/FHRP</td><td>BGP withdrawal</td><td>RPF / SPT / Anycast RP</td></tr>
-              <tr><td><strong>Use Cases</strong></td><td>Servers, SSH, DBs</td><td>DNS (<code>1.1.1.1</code>), CDNs</td><td>Trading feeds, IPTV, PXE, Cable HE</td></tr>
+              <tr><td><strong>Addressing</strong></td><td>1-to-1 (unique IP)</td><td>1-to-nearest (shared IP via BGP/IGP)</td><td>1-to-many (<code>224.0.0.0/4</code>, <code>ff00::/8</code>)</td><td>1-to-all in L2 domain (<code>FF:FF:FF:FF:FF:FF</code>, <code>255.255.255.255</code>)</td></tr>
+              <tr><td><strong>Routing</strong></td><td>Routes to one host</td><td>Routes to closest healthy PoP</td><td>PIM tree (<code>*,G</code> / <code>S,G</code>) + IGMP</td><td>Flooded within VLAN/subnet; stopped at L3 router</td></tr>
+              <tr><td><strong>Failover</strong></td><td>Needs DNS/LB/FHRP</td><td>BGP withdrawal</td><td>RPF / SPT / Anycast RP</td><td>Gratuitous ARP (GARP) updates MAC tables</td></tr>
+              <tr><td><strong>Use Cases</strong></td><td>Servers, SSH, DBs</td><td>DNS (<code>1.1.1.1</code>), CDNs</td><td>Trading feeds, IPTV, PXE, Cable HE</td><td>ARP, DHCP (DORA), NetBIOS/mDNS</td></tr>
             </tbody>
           </table>
+          <div class="card" style="margin-top: 12px;">
+            <h4>Broadcast in Action: ARP &amp; DHCP (DORA + Relay)</h4>
+            <p style="color: var(--muted); margin: 4px 0 8px;">
+              <strong>ARP (Address Resolution Protocol):</strong> Resolves an IPv4 address to a MAC address on the local subnet via an L2 broadcast (<code>Who has 10.10.1.1? Tell 10.10.1.50</code>); the owner replies with a unicast ARP Reply. <strong>Gratuitous ARP (GARP)</strong> is sent unsolicited during HSRP/VRRP or F5 VIP failover so switches update their CAM tables immediately. (IPv6 replaces ARP with ICMPv6 Neighbor Discovery multicast.)
+            </p>
+            <p style="color: var(--muted); margin: 0;">
+              <strong>DHCP (DORA):</strong> <strong>D</strong>iscover (Client broadcast <code>0.0.0.0 &rarr; 255.255.255.255:67</code>) &rarr; <strong>O</strong>ffer (Server) &rarr; <strong>R</strong>equest (Client broadcast) &rarr; <strong>A</strong>ck (Server). Because routers drop broadcasts, cross-VLAN DHCP requires <code>ip helper-address &lt;dhcp-server&gt;</code> on the SVI/gateway to convert the L2 broadcast into an L3 unicast to the central DHCP server.
+            </p>
+          </div>
         </div>
         <div>
           <h3>IP vs. UDP vs. TCP</h3>
