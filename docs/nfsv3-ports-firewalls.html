@@ -132,7 +132,8 @@ clear security flow session destination-prefix &lt;nfs-server-ip&gt; destination
 
 # 4. Long-term fixes
 # - Migrate to NFSv4 (TCP 2049, no rpcbind 111, no &lt;1024 requirement with krb5/ACLs)
-# - Or set 'insecure' in /etc/exports + restrict TCP 2049 via firewall ACLs</code></pre>
+# - Or set 'insecure' in /etc/exports + restrict TCP 2049 via firewall ACLs
+# - Default NFSv3/v4 TCP timeouts: timeo=600 (60s), retrans=2 (v4) / 3 (v3), NFSv4 lease=90s</code></pre>
     </div>
   </section>
 
