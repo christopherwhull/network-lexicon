@@ -26,3 +26,13 @@ Flow telemetry for traffic visibility, capacity planning, and security forensics
 | **Exporter / Collector** | `flow exporter EXP1` -> `destination 10.10.100.30`, `source Loopback0`, `transport udp 2055`, `export-protocol ipfix` | `set forwarding-options sampling instance S1 family inet output flow-server 10.10.100.30 port 2055` (`version-ipfix template T1`) |
 | **Monitor / Apply** | `flow monitor MON1` (`record REC1`, `exporter EXP1`) -> `interface Gi0/0/0` -> `ip flow monitor MON1 input` | `set interfaces ge-0/0/0 unit 0 family inet sampling input` |
 | **Verify** | `show flow monitor MON1 cache` / `show flow exporter EXP1 statistics` | `show services accounting flow` / `show services accounting status` |
+
+---
+
+## 3. Firewalls & Load Balancers (ASA/FTD, Check Point, F5)
+
+| Platform | Mechanism & Config |
+|---|---|
+| **Cisco ASA / FTD (NSEL)** | NetFlow Security Event Logging (exports flow-create, flow-teardown, flow-denied):<br/>`flow-export destination inside 10.10.100.30 2055`<br/>`class-map global_class` -> `policy-map global_policy` -> `flow-export event-type all destination 10.10.100.30` |
+| **Check Point (Gaia)** | Export via `cpconfig` / SmartConsole (*Logs & Masters -> NetFlow*): supports NetFlow v5/v9 & IPFIX over UDP `2055`/`4739` (`fw netflow` / `rad_netflow`). |
+| **F5 BIG-IP** | Uses **Analytics (AVR)** + **High-Speed Logging (HSL)** or **IPFIX** (`tmsh create sys log-config destination ipfix ...`) to stream L4/L7 flow & HTTP telemetry without impacting TMM. |
