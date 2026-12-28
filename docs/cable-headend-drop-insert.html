@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cable Headend Drop &amp; Insert (Cisco) — network-lexicon</title>
+  <style>
+    :root { --bg:#0b1020; --panel:#131a2e; --panel-2:#19223c; --border:#263253; --text:#e6ecff; --muted:#9aa8cc; --accent:#4ea1ff; --accent-2:#38d9a9; --warn:#ffb84d; --code-bg:#090d1a; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+    .container { max-width:980px; margin:0 auto; padding:0 20px; }
+    nav { background:rgba(11,16,32,0.94); border-bottom:1px solid var(--border); padding:14px 0; }
+    nav .inner { display:flex; justify-content:space-between; align-items:center; }
+    .brand { font-weight:700; color:#fff; } .brand span { color:var(--accent-2); }
+    header { padding:42px 0 26px; border-bottom:1px solid var(--border); }
+    h1 { margin:0 0 10px; font-size:2rem; }
+    h2 { margin:28px 0 12px; font-size:1.4rem; color:#fff; }
+    section { padding:26px 0; border-bottom:1px solid var(--border); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px; }
+    .card h3 { margin:0 0 8px; color:#fff; font-size:1.06rem; }
+    .card p { margin:0; color:var(--muted); font-size:0.94rem; }
+    code { font-family:ui-monospace,Menlo,Consolas,monospace; background:var(--code-bg); padding:2px 6px; border-radius:6px; font-size:0.88em; color:var(--accent-2); }
+    footer { padding:24px 0 40px; color:var(--muted); font-size:0.88rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container inner">
+      <div class="brand">network-<span>lexicon</span></div>
+      <div><a href="./index.html#multicast">&larr; Back to Main KB</a></div>
+    </div>
+  </nav>
+  <header>
+    <div class="container">
+      <h1>Drop &amp; Insert (Add/Drop) at a Cable Headend (Cisco Architecture)</h1>
+      <p style="color:var(--muted); max-width:820px;">
+        At a cable headend or regional hub, <strong>Drop and Insert</strong> (Add/Drop) lets an operator selectively
+        <strong>drop</strong> national/regional feeds (or wavelengths) for local consumption/processing and
+        <strong>insert</strong> local channels, local ads (<code>SCTE-35</code>), or emergency alerts (EAS) while passing remaining traffic through untouched.
+      </p>
+    </div>
+  </header>
+  <section>
+    <div class="container">
+      <h2>1. Optical &amp; Video Signal Flow (Cisco)</h2>
+      <div style="margin:14px 0; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px; overflow-x:auto;">
+        <svg viewBox="0 0 820 200" width="100%" style="max-width:820px; display:block; margin:0 auto;" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5">
+          <rect x="20" y="35" width="150" height="42" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="95" y="60" fill="#fff" text-anchor="middle" font-weight="bold">National / Super-HE</text>
+
+          <rect x="285" y="25" width="250" height="62" rx="8" fill="#090d1a" stroke="#38d9a9" stroke-width="2"/>
+          <text x="410" y="50" fill="#38d9a9" text-anchor="middle" font-weight="bold">Cisco NCS ROADM / DCM</text>
+          <text x="410" y="68" fill="#9aa8cc" text-anchor="middle">Drop National | Pass-Through | Insert Local</text>
+
+          <rect x="650" y="35" width="150" height="42" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="725" y="60" fill="#fff" text-anchor="middle" font-weight="bold">Cisco cBR-8 CCAP</text>
+
+          <line x1="170" y1="56" x2="285" y2="56" stroke="#4ea1ff" stroke-width="2"/>
+          <line x1="535" y1="56" x2="650" y2="56" stroke="#4ea1ff" stroke-width="2"/>
+
+          <line x1="360" y1="87" x2="360" y2="145" stroke="#ffb84d" stroke-width="2" stroke-dasharray="4,3"/>
+          <line x1="460" y1="87" x2="460" y2="145" stroke="#38d9a9" stroke-width="2" stroke-dasharray="4,3"/>
+          <rect x="285" y="145" width="250" height="40" rx="6" fill="#19223c" stroke="#ffb84d"/>
+          <text x="410" y="169" fill="#fff" text-anchor="middle" font-weight="bold">Local Ad / PEG / EAS (SCTE-35)</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+  <section>
+    <div class="container">
+      <h2>2. Two Layers of Drop &amp; Insert in Cisco Headends</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Optical Layer: Cisco NCS 2000 / 4000 ROADM</h3>
+          <p>Reconfigurable Optical Add-Drop Multiplexers (<strong>ROADM</strong>) drop specific DWDM wavelengths at a regional hub and insert local wavelengths without O-E-O regeneration on pass-through channels.</p>
+        </div>
+        <div class="card">
+          <h3>IP / Video Layer: Cisco DCM &amp; cBR-8 CCAP</h3>
+          <p><strong>Cisco DCM</strong> (Digital Content Manager) drops national MPEG-TS / IP Multicast streams, splices local ads via <code>SCTE-35</code> cue tones or inserts local PEG/EAS channels, and forwards the groomed multicast lineup to the <strong>Cisco cBR-8</strong> CCAP for QAM/DOCSIS delivery.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <div class="container">
+      <a href="./index.html#multicast">&larr; Back to network-lexicon</a> ·
+      <a href="https://github.com/christopherwhull/network-lexicon">GitHub</a>
+    </div>
+  </footer>
+</body>
+</html>
