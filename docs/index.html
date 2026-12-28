@@ -264,6 +264,69 @@
       </p>
 
       <h3>1. The 3-Way Handshake (<code>SYN</code> &rarr; <code>SYN-ACK</code> &rarr; <code>ACK</code>)</h3>
+      <div style="margin: 14px 0; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; overflow-x: auto;">
+        <svg viewBox="0 0 820 340" width="100%" style="max-width: 820px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ea1ff"/>
+            </marker>
+            <marker id="arrow-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38d9a9"/>
+            </marker>
+            <marker id="arrow-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#ffb84d"/>
+            </marker>
+          </defs>
+          <!-- Lifelines -->
+          <rect x="60" y="10" width="150" height="32" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="135" y="30" fill="#fff" text-anchor="middle" font-weight="bold">CLIENT (Active)</text>
+          <line x1="135" y1="42" x2="135" y2="325" stroke="#263253" stroke-width="2" stroke-dasharray="4,4"/>
+
+          <rect x="610" y="10" width="150" height="32" rx="6" fill="#19223c" stroke="#38d9a9"/>
+          <text x="685" y="30" fill="#fff" text-anchor="middle" font-weight="bold">SERVER (Passive)</text>
+          <line x1="685" y1="42" x2="685" y2="325" stroke="#263253" stroke-width="2" stroke-dasharray="4,4"/>
+
+          <!-- Server LISTEN -->
+          <rect x="698" y="48" width="110" height="22" rx="4" fill="#090d1a" stroke="#38d9a9"/>
+          <text x="753" y="63" fill="#38d9a9" text-anchor="middle">LISTEN</text>
+
+          <!-- 1. SYN -->
+          <line x1="135" y1="75" x2="680" y2="105" stroke="#4ea1ff" stroke-width="2" marker-end="url(#arrow)"/>
+          <text x="410" y="78" fill="#4ea1ff" text-anchor="middle">1. SYN (Seq=1000, MSS=1460, WS=7, SACK)</text>
+          <rect x="12" y="68" width="110" height="22" rx="4" fill="#090d1a" stroke="#4ea1ff"/>
+          <text x="67" y="83" fill="#4ea1ff" text-anchor="middle">SYN_SENT</text>
+          <rect x="698" y="96" width="110" height="22" rx="4" fill="#090d1a" stroke="#ffb84d"/>
+          <text x="753" y="111" fill="#ffb84d" text-anchor="middle">SYN_RCVD</text>
+
+          <!-- 2. SYN-ACK -->
+          <line x1="685" y1="125" x2="140" y2="155" stroke="#38d9a9" stroke-width="2" marker-end="url(#arrow-g)"/>
+          <text x="410" y="130" fill="#38d9a9" text-anchor="middle">2. SYN-ACK (Seq=5000, Ack=1001)</text>
+
+          <!-- 3. ACK -->
+          <line x1="135" y1="168" x2="680" y2="195" stroke="#4ea1ff" stroke-width="2" marker-end="url(#arrow)"/>
+          <text x="410" y="172" fill="#4ea1ff" text-anchor="middle">3. ACK (Seq=1001, Ack=5001)</text>
+          <rect x="12" y="156" width="110" height="22" rx="4" fill="#090d1a" stroke="#38d9a9"/>
+          <text x="67" y="171" fill="#38d9a9" text-anchor="middle">ESTABLISHED</text>
+          <rect x="698" y="185" width="110" height="22" rx="4" fill="#090d1a" stroke="#38d9a9"/>
+          <text x="753" y="200" fill="#38d9a9" text-anchor="middle">ESTABLISHED</text>
+
+          <!-- Teardown: FIN -> ACK -> FIN -> ACK -->
+          <line x1="135" y1="225" x2="680" y2="245" stroke="#ffb84d" stroke-width="2" marker-end="url(#arrow-w)"/>
+          <text x="410" y="226" fill="#ffb84d" text-anchor="middle">4. FIN (Teardown Initiated)</text>
+          <rect x="12" y="216" width="110" height="22" rx="4" fill="#090d1a" stroke="#ffb84d"/>
+          <text x="67" y="231" fill="#ffb84d" text-anchor="middle">FIN_WAIT_1</text>
+          <rect x="698" y="236" width="110" height="22" rx="4" fill="#090d1a" stroke="#ffb84d"/>
+          <text x="753" y="251" fill="#ffb84d" text-anchor="middle">CLOSE_WAIT</text>
+
+          <line x1="685" y1="260" x2="140" y2="278" stroke="#9aa8cc" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <text x="410" y="261" fill="#9aa8cc" text-anchor="middle">5. ACK (Client -&gt; FIN_WAIT_2)</text>
+
+          <line x1="685" y1="288" x2="140" y2="306" stroke="#ffb84d" stroke-width="2" marker-end="url(#arrow-w)"/>
+          <text x="410" y="290" fill="#ffb84d" text-anchor="middle">6. FIN (Server -&gt; LAST_ACK) | 7. Final ACK -&gt; TIME_WAIT (2MSL)</text>
+          <rect x="12" y="296" width="110" height="22" rx="4" fill="#090d1a" stroke="#9aa8cc"/>
+          <text x="67" y="311" fill="#9aa8cc" text-anchor="middle">TIME_WAIT</text>
+        </svg>
+      </div>
       <pre><code>Client (Active Open)                                    Server (Passive Open: LISTEN)
   |                                                       |  [netstat: LISTEN]
   |--- 1. SYN (Seq=1000, MSS=1460, WS=7, SACK, TS) ------&gt;|  Client -&gt; SYN_SENT
