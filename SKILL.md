@@ -59,6 +59,7 @@ Load the specific reference file needed for the current task:
 | [`references/cisco-commands.md`](./references/cisco-commands.md) | Read-only Cisco (IOS/IOS-XE, NX-OS, IOS-XR) commands for BGP advertised/received routes, policy filters, and OSPF self-originated LSAs |
 | [`references/juniper-commands.md`](./references/juniper-commands.md) | Read-only Juniper (Junos) commands for BGP advertising/receive protocol, hidden routes, `test policy`, and OSPF LSAs |
 | [`references/diagnosis-playbook.md`](./references/diagnosis-playbook.md) | Decision trees for missing/unexpected route advertisements and Cisco ⇄ Junos command map; pair with [`scripts/route_audit.py`](./scripts/route_audit.py) |
+| [`network-discovery`](https://github.com/christopherwhull/network-discovery) *(companion)* | Local IEEE/Nmap MAC → manufacturer OUI cache ([`oui_cache.py`](../network-discovery/scripts/oui_cache.py)) and Nmap + Net-SNMP discovery wrapper ([`net_discover.py`](../network-discovery/scripts/net_discover.py)) |
 
 ## High-Frequency Preferred Terms (Quick Reference)
 

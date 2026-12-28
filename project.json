@@ -39,6 +39,7 @@
       "claude_code": "Exposed via NTFS directory junction at .claude/skills/network-lexicon pointing to C:\\Users\\chris\\Projects\\network-lexicon."
     },
     "companion_skill": "cisco-visio (.claude/skills/cisco-visio/SKILL.md) consumes these terms, separation rules, and layout conventions when generating .vsdx diagrams and racks.",
+    "companion_tools": "network-discovery (https://github.com/christopherwhull/network-discovery) provides oui_cache.py (local MAC OUI cache) and net_discover.py (Nmap + Net-SNMP wrapper).",
     "source_attribution": "2026-12-28 enrichment distilled from Kevin Dooley, 'The no-sweat guide to network topology' (Auvik Networks Inc., 2024)."
   }
 }
