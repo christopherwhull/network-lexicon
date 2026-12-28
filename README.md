@@ -27,6 +27,7 @@ topology* (Auvik, 2024).
 - `references/tcp-mss-and-buffers.md` — TCP mechanics, BDP, MTU/MSS clamping, PMTUD, switch buffers, microbursts, QoS
 - `references/qos-dscp-cos.md` — DSCP, 802.1p CoS, MPLS EXP mapping, and Cisco MQC vs. Junos CoS
 - `references/dhcp-dns-ip-helper.md` — DHCP/DHCPv6, DNS, and IP Helper / DHCP Relay on Cisco & Juniper
+- `references/syslog.md` — Syslog transports, severity levels (0–7), and Cisco/Junos config & verification
 - `scripts/subnet_calc.py` — stdlib subnet/VLSM/summary/IPv6 planning helper
 - `scripts/route_audit.py` — stdlib offline auditor for pasted Cisco/Junos route output (`samples/` included)
 - `project.json` — Standalone project manifest and maintenance rules
