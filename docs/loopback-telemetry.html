@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loopback-Anchored Telemetry &amp; App Library — network-lexicon</title>
+  <style>
+    :root { --bg:#0b1020; --panel:#131a2e; --panel-2:#19223c; --border:#263253; --text:#e6ecff; --muted:#9aa8cc; --accent:#4ea1ff; --accent-2:#38d9a9; --code-bg:#090d1a; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+    .container { max-width:980px; margin:0 auto; padding:0 20px; }
+    nav { background:rgba(11,16,32,0.94); border-bottom:1px solid var(--border); padding:14px 0; }
+    nav .inner { display:flex; justify-content:space-between; align-items:center; }
+    .brand { font-weight:700; color:#fff; } .brand span { color:var(--accent-2); }
+    header { padding:42px 0 26px; border-bottom:1px solid var(--border); }
+    h1 { margin:0 0 10px; font-size:2rem; }
+    h2 { margin:28px 0 12px; font-size:1.4rem; color:#fff; }
+    section { padding:26px 0; border-bottom:1px solid var(--border); }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px; margin:14px 0; }
+    .card h3 { margin:0 0 8px; color:#fff; font-size:1.06rem; }
+    .card p { margin:0; color:var(--muted); font-size:0.94rem; }
+    pre, code { font-family:ui-monospace,Menlo,Consolas,monospace; background:var(--code-bg); border-radius:6px; }
+    code { padding:2px 6px; font-size:0.88em; color:var(--accent-2); }
+    pre { padding:14px; overflow-x:auto; border:1px solid var(--border); font-size:0.86rem; color:#dbe6ff; }
+    footer { padding:24px 0 40px; color:var(--muted); font-size:0.88rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container inner">
+      <div class="brand">network-<span>lexicon</span></div>
+      <div><a href="./self-documenting-network.html">&larr; Back to Self-Documenting Network</a></div>
+    </div>
+  </nav>
+  <header>
+    <div class="container">
+      <h1>Loopback-Anchored Telemetry &amp; Application Library</h1>
+      <p style="color:var(--muted); max-width:820px;">
+        Sourcing <strong>Syslog, SNMP, NetFlow/IPFIX, TACACS+/RADIUS, and iBGP</strong> from <code>Loopback0</code>
+        (<code>/32</code> IPv4, <code>/128</code> IPv6) guarantees every device has one stable, IPAM-registered
+        <code>PTR</code> identity—even when physical WAN/LAN links flap or reroute.
+      </p>
+    </div>
+  </header>
+
+  <section>
+    <div class="container">
+      <h2>1. Cisco IOS-XE &amp; Juniper Junos <code>Lo0</code> Anchoring</h2>
+      <pre><code>! --- Cisco IOS-XE ---
+interface Loopback0
+ ip address 10.255.0.1 255.255.255.255
+!
+logging source-interface Loopback0
+snmp-server trap-source Loopback0
+ip tacacs source-interface Loopback0
+flow exporter EXP1
+ source Loopback0
+router bgp 64500
+ neighbor 10.255.0.2 update-source Loopback0
+
+# --- Juniper Junos ---
+set interfaces lo0 unit 0 family inet address 10.255.0.1/32
+set system syslog host 10.10.100.20 source-address 10.255.0.1
+set snmp trap-options source-address 10.255.0.1
+set protocols bgp group IBGP local-address 10.255.0.1</code></pre>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <h2>2. Tying Telemetry to Your CMDB &amp; Application Library</h2>
+      <div class="card">
+        <h3>One Identity Across SIEM, Monitoring &amp; CMDB</h3>
+        <p>
+          When <code>10.255.0.1</code> has an IPAM <code>PTR</code> (<code>lo0.core-01.corp.local</code>), Syslog,
+          SNMP traps, and NetFlow exporters all resolve to the exact same <strong>CMDB CI</strong>. Pairing that with
+          <strong>F5 VIP/Pool</strong> mappings in your <a href="./index.html#app-library">Application Library</a> lets
+          you trace any alert from device &rarr; interface &rarr; VIP &rarr; business owner in seconds.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <a href="./self-documenting-network.html">&larr; Self-Documenting Network</a> ·
+      <a href="./index.html#app-library">Application Library &amp; CMDB</a> ·
+      <a href="https://github.com/christopherwhull/network-lexicon">GitHub</a>
+    </div>
+  </footer>
+</body>
+</html>
