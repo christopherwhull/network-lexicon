@@ -492,6 +492,11 @@ tmsh show sys connection cs-server-addr 203.0.113.10 cs-server-port 443
 tmsh show sys connection ss-server-addr 10.10.20.15 all-properties
 tmsh show ltm virtual &lt;vs-name&gt;
 
+# F5 BIG-IP (tmsh) Syslog &amp; High-Speed Logging (HSL)
+tmsh modify sys syslog remote-servers add { SIEM1 { host 10.10.100.20 remote-port 514 } }
+tmsh save sys config
+tmsh create sys log-config destination remote-high-speed-log HSL_DEST pool-name POOL_SYSLOG_514 protocol udp
+
 # Packet Capture: tcpdump, tshark &amp; F5 tcpdump Options
 tcpdump -nn -e -s 0 -i eth0 'host 192.0.2.50 and (tcp[tcpflags] &amp; (tcp-syn|tcp-rst|tcp-fin) != 0)' -w cap.pcap
 tshark -r cap.pcap -Y "tcp.flags.reset == 1" -T fields -e frame.number -e eth.src -e ip.src -e ip.dst -e ip.ttl -e tcp.srcport -e tcp.dstport

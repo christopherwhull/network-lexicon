@@ -32,3 +32,17 @@ Centralized event logging for network devices.
 | **Timestamps** | `service timestamps log datetime msec localtime show-timezone` | Included by default (`set system syslog time-format millisecond`) |
 | **Local buffer / file** | `logging buffered 65536` | `set system syslog file messages any notice` |
 | **Verify** | `show logging` | `show log messages` |
+
+---
+
+## 3. F5 BIG-IP (`tmsh`) Syslog & High-Speed Logging (HSL)
+
+```text
+# Standard management/LTM syslog to remote SIEM
+tmsh modify sys syslog remote-servers add { SIEM1 { host 10.10.100.20 remote-port 514 } }
+tmsh save sys config
+tmsh list sys syslog
+
+# High-Speed Logging (HSL) for high-volume LTM/ASM/iRule events (data-plane, non-blocking)
+tmsh create sys log-config destination remote-high-speed-log HSL_DEST pool-name POOL_SYSLOG_514 protocol udp
+```
