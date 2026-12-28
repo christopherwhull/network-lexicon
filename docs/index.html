@@ -144,7 +144,8 @@
         <button class="tab-btn active" onclick="showTab('arch', this)">Topology &amp; Archetypes</button>
         <button class="tab-btn" onclick="showTab('diag', this)">Diagramming &amp; Mapping</button>
         <button class="tab-btn" onclick="showTab('route', this)">Routing, MPLS &amp; STP</button>
-        <button class="tab-btn" onclick="showTab('svc', this)">TCP, QoS &amp; Services</button>
+        <button class="tab-btn" onclick="showTab('svc', this)">TCP, Netstat &amp; Capture</button>
+        <button class="tab-btn" onclick="showTab('mcast', this)">Multicast, QoS &amp; NTP</button>
         <button class="tab-btn" onclick="showTab('ext', this)">IPAM, Self-Doc &amp; Companions</button>
       </div>
 
@@ -214,16 +215,33 @@
       <div id="svc" class="tab-pane">
         <div class="grid">
           <div class="card">
-            <h4>IPv4/IPv6 &amp; TCP/MSS/Buffers</h4>
-            <p>VLSM, CIDR, /31 P2P, IPv6 /48 site -&gt; /64 VLAN -&gt; /127 P2P. TCP BDP, PMTUD blackholes, MSS clamping (<code>1360</code>), microbursts, Bufferbloat, WRED/ECN.</p>
+            <h4><a href="#tcp-netstat">TCP Handshake, <code>netstat</code> &amp; <code>RST</code> Origin</a></h4>
+            <p>3-way handshake, 4-way teardown, <code>SYN</code> without <code>ACK</code>, and middlebox <code>RST</code> tracing (IP + MAC + TTL).</p>
           </div>
           <div class="card">
-            <h4>QoS: DSCP, CoS &amp; EXP</h4>
-            <p>802.1p CoS (0–7), DSCP (0–63), MPLS EXP, standard EF/AF/CS mapping, Cisco MQC (<code>class-map</code>/<code>policy-map</code>) vs. Junos <code>class-of-service</code>.</p>
+            <h4><a href="#tcp-netstat">FW/LB Tables &amp; Packet Capture</a></h4>
+            <p>Check Point, F5 (<code>:nnn/:nnnp</code>), ASA, SRX connection tables, <a href="./passive-optical-tap.html">Passive Optical TAPs</a>, <code>SSLKEYLOGFILE</code> &amp; <code>TRANSUM</code>.</p>
           </div>
           <div class="card">
-            <h4>DHCP, DNS, Syslog &amp; NetFlow</h4>
-            <p>DORA, Cisco <code>ip helper-address</code> vs. Junos <code>dhcp-relay</code>, <code>giaddr</code>, DNS records, Syslog severity 0–7, Flexible NetFlow / IPFIX / sFlow.</p>
+            <h4><a href="#unix-tcp-tuning">OS Tuning, Ring Buffers &amp; NFSv3</a></h4>
+            <p><code>somaxconn</code>, VM/Intel NIC ring buffers, and <a href="./nfsv3-ports-firewalls.html">NFSv3 <code>&lt;1024</code> &amp; silent-restart lockouts</a>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="mcast" class="tab-pane">
+        <div class="grid">
+          <div class="card">
+            <h4><a href="#multicast">Multicast, PIM &amp; Cable Headend</a></h4>
+            <p>Sparse / Sparse-Dense / Dense, RP, RPF, Cisco switch IGMP defaults, and <a href="./cable-headend-drop-insert.html">Cisco Drop &amp; Insert</a>.</p>
+          </div>
+          <div class="card">
+            <h4><a href="#qos-tagging">QoS (DSCP / CoS / EXP) &amp; Buffers</a></h4>
+            <p>Trust boundaries, L2/L3 mutation, and <a href="#buffers-llq">Bufferbloat vs. Microbursts &amp; LLQ</a>.</p>
+          </div>
+          <div class="card">
+            <h4><a href="#ntp-time">NTP, Keepalives, TTL &amp; F5 <code>iQuery</code></a></h4>
+            <p><code>pool.ntp.org</code>, NTS/PTP, <a href="#keepalives">Keepalives</a>, <a href="#ttl-guide">TTL/<code>webdig</code></a>, and <a href="#f5-iquery">F5 <code>iQuery</code> (4353)</a>.</p>
           </div>
         </div>
       </div>
