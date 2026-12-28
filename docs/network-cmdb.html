@@ -99,6 +99,42 @@
     </div>
   </section>
 
+  <section id="circuits-trunks-links-drops">
+    <div class="container">
+      <h2>Circuits, Trunks, Links &amp; Drops (Transport &amp; Physical Layer CIs)</h2>
+      <p style="color: var(--muted); max-width: 880px;">
+        Devices are only half of the CMDB. Every <strong>Circuit</strong>, <strong>Trunk</strong>, <strong>L3 Link</strong>, and <strong>Physical Drop</strong> must be modeled as its own Configuration Item (CI) with A-side / Z-side relationships so impact analysis, carrier escalations, and cable-trace audits don't rely on tribal knowledge.
+      </p>
+      <table>
+        <thead>
+          <tr><th>CI Type</th><th>Required CMDB Attributes</th><th>Key Relationships</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Circuits (WAN / ISP / Dark Fiber)</strong></td>
+            <td>Carrier Name, Circuit ID (<code>CID</code>), Account/BAN, Committed Rate (CIR), Hand-off Type (SMF/MMF/RJ45), Demarc Location, Support/NOC Phone, Contract/Term End Date</td>
+            <td><code>connects_to</code> PE/CE Router &amp; Interface, <code>billed_to</code> Site/Cost Center</td>
+          </tr>
+          <tr>
+            <td><strong>Trunks (802.1Q / Port-Channel / vPC)</strong></td>
+            <td><code>Port-Channel</code> / <code>ae</code> ID, LACP Mode (<code>active</code>/<code>passive</code>), Native VLAN, Allowed VLANs List, MTU, Speed/Duplex</td>
+            <td><code>aggregates</code> Member Interfaces, <code>connects</code> Switch A &harr; Switch B / F5 / Hypervisor</td>
+          </tr>
+          <tr>
+            <td><strong>Links (L3 P2P / Routed / Tunnel)</strong></td>
+            <td>Subnet / <code>/31</code> or <code>/30</code> (PE Low / CE High), VRF, Routing Protocol (BGP ASN / OSPF Area), Tunnel Type (GRE/IPsec/MPLS), Bandwidth</td>
+            <td><code>terminates_on</code> Device A Interface &harr; Device B Interface</td>
+          </tr>
+          <tr>
+            <td><strong>Drops (Structured Cabling / Patch)</strong></td>
+            <td>Patch Panel ID, Port/Jack Label, Cable Type (Cat6A / OM4 / OS2), Fiber Polarity, Rack/RU (A-End &amp; Z-End), Length, Test/Cert Date</td>
+            <td><code>patches</code> Wall Jack / Server NIC &harr; Access Switch Port / Optical TAP</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
   <footer>
     <div class="container">
       <a href="./index.html#app-library">&larr; Back to network-lexicon</a> ·
