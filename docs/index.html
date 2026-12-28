@@ -1098,6 +1098,11 @@ ethtool -L eth0 combined 16              # match RSS queues to CPU cores / vCPUs
           <p><strong>Bad:</strong> Uncapped strict priority lets a burst starve every lower queue (data, mgmt, routing).<br/>
           <strong>Good:</strong> Pair <strong>LLQ</strong> with a strict policer (<code>priority percent 20</code>) for bounded VoIP/control traffic.</p>
         </div>
+        <div class="card" style="border-left: 4px solid var(--accent-2);">
+          <h4>Callout: Network Driver Ring Buffers (RX/TX)</h4>
+          <p><strong>Bad:</strong> Oversized NIC rings add queueing latency (bufferbloat) under steady load.<br/>
+          <strong>Good:</strong> Undersized defaults (<code>256</code>–<code>512</code>) drop 10G/25G microbursts before the kernel sees them; raise via <code>ethtool -G eth0 rx 4096 tx 4096</code> (Intel <code>ixgbe</code>/<code>ice</code>, <code>vmxnet3</code>).</p>
+        </div>
       </div>
       <h3>Packet Header Layouts: IPv4 (<code>20 B</code>) vs. UDP (<code>8 B</code>) vs. TCP (<code>20 B+</code>)</h3>
       <div style="margin: 14px 0; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; overflow-x: auto;">
