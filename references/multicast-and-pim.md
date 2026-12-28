@@ -9,3 +9,4 @@
   - **Dense (`ip pim dense-mode`):** Flood-and-prune every 3 min.
 - **RPF (Reverse Path Forwarding):** Router only accepts multicast on the interface pointing back toward Source (`S`) or RP in the unicast RIB.
 - **Verify:** Cisco `show ip pim neighbor`, `show ip pim rp mapping`, `show ip mroute`, `show ip igmp groups`; Junos `show pim neighbors`, `show pim rps`, `show multicast route`, `show igmp group`.
+- **Real-World Use Cases:** **Finance/Trading** (simultaneous ultra-low-latency market-data feeds), **Video Delivery** (IPTV, broadcast, corporate townhalls), **Software Distribution** (PXE/OS imaging to hundreds of hosts), and **Backup/Replication** (cluster heartbeats & parallel node sync).
