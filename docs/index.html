@@ -961,6 +961,22 @@ dependencies:
     </div>
   </section>
 
+  <section id="network-hygiene">
+    <div class="container">
+      <h2>Network Hygiene: Internal <code>PTR</code> Records Automated by IPAM Range</h2>
+      <div class="grid">
+        <div class="card">
+          <h4>Every Internal IP Needs a <code>PTR</code></h4>
+          <p>Reverse DNS (<code>in-addr.arpa</code> / <code>ip6.arpa</code>) turns raw IPs in <code>traceroute</code>, <code>mtr</code>, <code>tcpdump</code>, NetFlow, Syslog, and SIEM alerts into instant device/interface names (e.g., <code>lo0.core-01.corp.local</code>).</p>
+        </div>
+        <div class="card">
+          <h4>Automated by Range in Your IPAM</h4>
+          <p>Your <strong>IPAM</strong> (Infoblox, BlueCat, NetBox, Windows DNS/DHCP) should automatically provision reverse zones for every internal RFC 1918 / ULA range and auto-generate <code>PTR</code> records on static allocation and DHCP lease (DDNS).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="tools">
     <div class="container">
       <h2>Bundled Python CLI Tools (Stdlib Only)</h2>
