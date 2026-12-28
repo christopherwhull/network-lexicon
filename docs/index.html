@@ -145,6 +145,7 @@
         <button class="tab-btn" onclick="showTab('diag', this)">Diagramming &amp; Mapping</button>
         <button class="tab-btn" onclick="showTab('route', this)">Routing, MPLS &amp; STP</button>
         <button class="tab-btn" onclick="showTab('svc', this)">TCP, QoS &amp; Services</button>
+        <button class="tab-btn" onclick="showTab('ext', this)">IPAM, Self-Doc &amp; Companions</button>
       </div>
 
       <div id="arch" class="tab-pane active">
@@ -223,6 +224,28 @@
           <div class="card">
             <h4>DHCP, DNS, Syslog &amp; NetFlow</h4>
             <p>DORA, Cisco <code>ip helper-address</code> vs. Junos <code>dhcp-relay</code>, <code>giaddr</code>, DNS records, Syslog severity 0–7, Flexible NetFlow / IPFIX / sFlow.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="ext" class="tab-pane">
+        <div class="grid">
+          <div class="card">
+            <h4><a href="#network-hygiene">IPAM &amp; Internal <code>PTR</code> Hygiene</a></h4>
+            <p>Every internal IP gets an automated <code>PTR</code> by range in IPAM so <code>traceroute</code>, <code>tcpdump</code>, and Syslog resolve instantly.</p>
+          </div>
+          <div class="card">
+            <h4><a href="./self-documenting-network.html">Self-Documenting Network</a></h4>
+            <p>Predictable <code>10.&lt;Site&gt;.&lt;VLAN&gt;.0/24</code> + HSRP <code>.1/.2/.3</code> addressing, standardized descriptions, and <a href="#app-library">App Library + CMDB</a>.</p>
+          </div>
+          <div class="card">
+            <h4>Exterior Companion Skillsets</h4>
+            <p>
+              <a href="https://christopherwhull.github.io/network-discovery/">network-discovery</a> (OUI, Nmap, SNMP, DNS) ·
+              <a href="https://christopherwhull.github.io/cisco-visio-diagram-generator/">cisco-visio</a> (Visio .vsdx/.vssx) ·
+              <a href="./passive-optical-tap.html">packet-capture-and-tls</a> ·
+              <a href="./nfsv3-ports-firewalls.html">nfsv3-and-os-tcp-tuning</a>
+            </p>
           </div>
         </div>
       </div>
