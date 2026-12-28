@@ -833,6 +833,11 @@ bigip_add &lt;ltm-self-ip&gt;   # exchange device certs over SSH/4353</code></pr
           <p><strong>File Descriptors:</strong> Every socket uses 1 FD—raise <code>fs.file-max</code> and <code>ulimit -n</code> (<code>1048576</code>).<br/>
           <strong>Ephemeral Ports:</strong> Widen <code>ip_local_port_range</code> and enable <code>tcp_tw_reuse = 1</code> for high-rate outbound clients/proxies.</p>
         </div>
+        <div class="card">
+          <h4>NFSv3, Low Ports (<code>&lt; 1024</code>) &amp; Port Reuse</h4>
+          <p><strong>Privileged Ports:</strong> NFSv3 <code>secure</code> exports require client source ports <strong>&lt; 1024</strong> (<code>resvport</code>), leaving &lt; 400 usable ports—high churn or <code>nconnect</code> quickly hits <code>TIME_WAIT</code> exhaustion.<br/>
+          <strong>NAT/FW Breakage:</strong> PAT rewriting to <code>&ge; 1024</code> fails unless <code>insecure</code> is set in <code>/etc/exports</code> (or migrate to <strong>NFSv4</strong> on TCP <code>2049</code>).</p>
+        </div>
       </div>
       <pre><code># /etc/sysctl.d/99-tcp-scale.conf
 net.core.somaxconn = 65535
@@ -895,6 +900,11 @@ bigip_add &lt;ltm-self-ip&gt;   # exchange device certs over SSH/4353</code></pr
           <h4>Established Connections &amp; Ephemeral Ports</h4>
           <p><strong>File Descriptors:</strong> Every socket uses 1 FD—raise <code>fs.file-max</code> and <code>ulimit -n</code> (<code>1048576</code>).<br/>
           <strong>Ephemeral Ports:</strong> Widen <code>ip_local_port_range</code> and enable <code>tcp_tw_reuse = 1</code> for high-rate outbound clients/proxies.</p>
+        </div>
+        <div class="card">
+          <h4>NFSv3, Low Ports (<code>&lt; 1024</code>) &amp; Port Reuse</h4>
+          <p><strong>Privileged Ports:</strong> NFSv3 <code>secure</code> exports require client source ports <strong>&lt; 1024</strong> (<code>resvport</code>), leaving &lt; 400 usable ports—high churn or <code>nconnect</code> quickly hits <code>TIME_WAIT</code> exhaustion.<br/>
+          <strong>NAT/FW Breakage:</strong> PAT rewriting to <code>&ge; 1024</code> fails unless <code>insecure</code> is set in <code>/etc/exports</code> (or migrate to <strong>NFSv4</strong> on TCP <code>2049</code>).</p>
         </div>
       </div>
       <pre><code># /etc/sysctl.d/99-tcp-scale.conf
