@@ -6,7 +6,7 @@
     "sanitization": "Use only RFC 5737 / RFC 1918 / RFC 5398 / RFC 6996 documentation ranges in examples; never embed real customer IPs or inventories"
   },
   "name": "network-lexicon",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Standalone enterprise network engineering lexicon, topology archetype selection matrix, multi-layer diagramming methodology (L3/L2/L1 & Combined L2/3), and existing-network mapping runbook for Cisco/F5/Visio documentation.",
   "owner": {
     "name": "Christopher Hull",
@@ -27,7 +27,9 @@
     "references/bgp.md",
     "references/cisco-commands.md",
     "references/juniper-commands.md",
-    "references/diagnosis-playbook.md"
+    "references/diagnosis-playbook.md",
+    "references/spanning-tree-and-switching.md",
+    "references/mpls.md"
   ],
   "scripts": [
     "scripts/subnet_calc.py",

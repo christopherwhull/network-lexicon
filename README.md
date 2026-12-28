@@ -22,6 +22,8 @@ topology* (Auvik, 2024).
 - `references/bgp.md` — eBGP/iBGP, route reflectors, best-path, policy, config, troubleshooting
 - `references/cisco-commands.md`, `references/juniper-commands.md` — Read-only BGP/OSPF advertised & received route commands
 - `references/diagnosis-playbook.md` — Route-advertisement troubleshooting trees & Cisco/Junos command map
+- `references/spanning-tree-and-switching.md` — Ethernet frame switching, CAM table, STP/RSTP/MSTP, guards, IOS-XE config
+- `references/mpls.md` — MPLS labels, LDP, L3VPN (VRF/RD/RT), L2VPN/EVPN, SR-MPLS, Cisco/Junos verification
 - `scripts/subnet_calc.py` — stdlib subnet/VLSM/summary/IPv6 planning helper
 - `scripts/route_audit.py` — stdlib offline auditor for pasted Cisco/Junos route output (`samples/` included)
 - `project.json` — Standalone project manifest and maintenance rules
