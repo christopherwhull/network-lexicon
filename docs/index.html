@@ -541,6 +541,42 @@ tcpdump -ni 0.0:nnnp -s 0 -w /var/tmp/f5_peer.pcap host 192.0.2.50</code></pre>
     </div>
   </section>
 
+  <section id="qos-tagging">
+    <div class="container">
+      <h2>DSCP, 802.1p CoS &amp; MPLS EXP Tagging</h2>
+      <p style="color: var(--muted); max-width: 860px;">
+        <strong>CoS (802.1p PCP)</strong> is a 3-bit Layer 2 tag (<code>0–7</code>) inside the 802.1Q VLAN header—it is stripped on untagged access ports and across Layer 3 hops.
+        <strong>DSCP</strong> is a 6-bit Layer 3 tag (<code>0–63</code>) in the IPv4/IPv6 header that survives end-to-end routing.
+      </p>
+      <table>
+        <thead>
+          <tr><th>Traffic Class</th><th>DSCP</th><th>Decimal / Hex (ToS)</th><th>802.1p CoS / EXP</th><th>Drop Prec.</th><th>Queue / Treatment</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Network Control</td><td><code>CS6</code></td><td><code>48</code> (<code>0xC0</code>)</td><td><code>6</code></td><td>—</td><td>Routing/control-plane protection</td></tr>
+          <tr><td>Voice (RTP)</td><td><code>EF</code></td><td><code>46</code> (<code>0xB8</code>)</td><td><code>5</code></td><td>—</td><td>Strict Priority Queue (LLQ)</td></tr>
+          <tr><td>Signaling / Broadcast Video</td><td><code>CS5</code> / <code>CS4</code></td><td><code>40</code> (<code>0xA0</code>) / <code>32</code> (<code>0x80</code>)</td><td><code>5</code> / <code>4</code></td><td>—</td><td>Low-jitter real-time</td></tr>
+          <tr><td>Interactive Video</td><td><code>AF41</code> / <code>AF42</code> / <code>AF43</code></td><td><code>34</code> / <code>36</code> / <code>38</code></td><td><code>4</code></td><td>Low / Med / High</td><td>Guaranteed BW + WRED</td></tr>
+          <tr><td>Call Signaling / Critical</td><td><code>CS3</code> / <code>AF31</code></td><td><code>24</code> (<code>0x60</code>) / <code>26</code> (<code>0x68</code>)</td><td><code>3</code></td><td>Low</td><td>Guaranteed BW</td></tr>
+          <tr><td>Transactional Data</td><td><code>AF21</code> / <code>CS2</code></td><td><code>18</code> (<code>0x48</code>) / <code>16</code> (<code>0x40</code>)</td><td><code>2</code></td><td>Low</td><td>Assured forwarding + WRED</td></tr>
+          <tr><td>Scavenger / Bulk</td><td><code>CS1</code> / <code>AF11</code></td><td><code>8</code> (<code>0x20</code>) / <code>10</code> (<code>0x28</code>)</td><td><code>1</code></td><td>Low</td><td>Minimum BW / first to drop</td></tr>
+          <tr><td>Best Effort</td><td><code>DF</code> (<code>CS0</code>)</td><td><code>0</code> (<code>0x00</code>)</td><td><code>0</code></td><td>—</td><td>Default queue</td></tr>
+        </tbody>
+      </table>
+      <div class="grid">
+        <div class="card">
+          <h4>Trust Boundaries &amp; L2/L3 Mutation</h4>
+          <p><strong>Untrusted access ports:</strong> remark/reset markings on ingress (e.g., PCs -&gt; <code>DF</code>), except authenticated IP phones/APs (<code>trust dscp</code> / <code>trust cos</code>). <strong>L2 &harr; L3:</strong> switches map CoS &harr; DSCP at SVIs; MPLS PEs map DSCP &harr; EXP.</p>
+        </div>
+        <div class="card">
+          <h4>Cisco MQC vs. Junos CoS</h4>
+          <p><strong>Cisco:</strong> <code>class-map</code> -&gt; <code>policy-map</code> (<code>set dscp ef</code>, <code>priority percent 20</code>) -&gt; <code>service-policy</code>.<br/>
+          <strong>Junos:</strong> <code>classifiers</code> -&gt; <code>forwarding-classes</code> -&gt; <code>schedulers</code> -&gt; <code>rewrite-rules</code>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="tools">
     <div class="container">
       <h2>Bundled Python CLI Tools (Stdlib Only)</h2>
