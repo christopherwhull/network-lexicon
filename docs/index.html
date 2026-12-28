@@ -470,6 +470,10 @@ fw tab -t connections -u | grep -i &lt;hex-ip&gt;</code></pre>
       </div>
 
       <h3>7. Cross-Platform <code>netstat</code> &amp; Capture Commands</h3>
+      <div class="card" style="border-left: 4px solid var(--accent-2); margin-bottom: 12px;">
+        <h4>Highlighted: F5 BIG-IP <code>tcpdump</code> Flags (<code>:nnn</code> &amp; <code>:nnnp</code>)</h4>
+        <p>Always use <code>-ni 0.0:nnn</code> (or <code>0.0:nnnp</code>) with <code>-s 0</code> on F5. <strong><code>:nnn</code></strong> injects the F5 internal Ethernet trailer (TMM, VIP, and exact <code>RST</code> reset cause) readable in Wireshark; <strong><code>p</code> (<code>:nnnp</code>)</strong> automatically captures the paired server-side SNAT/pool-member flow alongside the client-side flow.</p>
+      </div>
       <pre><code># Windows: numeric IPs/ports + owning PID
 netstat -ano | findstr ESTABLISHED
 
