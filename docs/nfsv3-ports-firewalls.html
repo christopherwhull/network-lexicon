@@ -108,10 +108,27 @@ ss -tanp | grep :2049
 # 2. Capture on client &amp; server to prove FW is dropping the new SYN
 tcpdump -nn -e -i eth0 'port 2049'
 
-# 3. Clear stale sessions on the firewall/LB (filter by NFS server IP!)
-# ASA:   clear conn address &lt;nfs-server-ip&gt;
-# SRX:   clear security flow session destination-prefix &lt;nfs-server-ip&gt; destination-port 2049
-# F5:    tmsh delete sys connection ss-server-addr &lt;nfs-server-ip&gt; ss-server-port 2049
+# 3. Clear stale sessions on the firewall/LB (filter by NFS server IP & port 2049!)
+
+# --- Cisco ASA / FTD ---
+show conn port 2049
+clear conn address &lt;nfs-server-ip&gt; port 2049
+clear xlate address &lt;nfs-server-ip&gt;
+
+# --- F5 BIG-IP (tmsh) ---
+tmsh show sys connection ss-server-port 2049
+tmsh delete sys connection ss-server-addr &lt;nfs-server-ip&gt; ss-server-port 2049
+# Or clear all port 2049 connections (client-side or server-side):
+tmsh delete sys connection cs-server-port 2049
+
+# --- Check Point (Gaia Expert Mode) ---
+# Port 2049 in hex = 0801; inspect matching entries first:
+fw tab -t connections -u | grep -i "00000801"
+# Targeted delete via fw tab -x (or flush only if maintenance window):
+# fw tab -t connections -x -e "&lt;src-hex&gt;,&lt;sport-hex&gt;,&lt;dst-hex&gt;,00000801,00000006"
+
+# --- Juniper SRX ---
+clear security flow session destination-prefix &lt;nfs-server-ip&gt; destination-port 2049
 
 # 4. Long-term fixes
 # - Migrate to NFSv4 (TCP 2049, no rpcbind 111, no &lt;1024 requirement with krb5/ACLs)
