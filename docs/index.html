@@ -380,7 +380,19 @@
         </div>
       </div>
 
-      <h3>4. Cross-Platform <code>netstat</code> &amp; Connection Table Commands</h3>
+      <h3>4. <code>FIN</code> vs. <code>RST</code> &amp; Tracing <code>RST</code> Origin (IP + MAC + TTL)</h3>
+      <div class="grid">
+        <div class="card">
+          <h4>Graceful <code>FIN</code> vs. Abrupt <code>RST</code></h4>
+          <p><strong><code>FIN</code></strong> closes one direction cleanly (4-way teardown, <code>TIME_WAIT</code>). <strong><code>RST</code></strong> aborts the socket immediately (no <code>TIME_WAIT</code>), used for closed ports, idle-timeout purges, or policy/IPS resets.</p>
+        </div>
+        <div class="card">
+          <h4>Why Both IP &amp; MAC Matter on LB / FW Paths</h4>
+          <p>A firewall or F5 LB often <strong>spoofs the peer's Source IP</strong> when sending an <code>RST</code> (e.g., idle timeout or strict-TCP drop). Check the <strong>Ethernet Source MAC</strong> and <strong>IP TTL</strong> in <code>tcpdump</code>/Wireshark: a spoofed middlebox <code>RST</code> carries the <strong>LB/FW's MAC</strong> and a different TTL than the real server.</p>
+        </div>
+      </div>
+
+      <h3>5. Cross-Platform <code>netstat</code> &amp; Connection Table Commands</h3>
       <pre><code># Windows: numeric IPs/ports + owning PID
 netstat -ano | findstr ESTABLISHED
 
