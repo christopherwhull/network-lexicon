@@ -476,6 +476,40 @@ tcpdump -ni 0.0:nnnp -s 0 -w /var/tmp/f5_peer.pcap host 192.0.2.50</code></pre>
     </div>
   </section>
 
+  <section id="transport-addressing">
+    <div class="container">
+      <h2>Anycast vs. Unicast &amp; UDP vs. TCP</h2>
+      <div class="grid">
+        <div>
+          <h3>Anycast vs. Unicast</h3>
+          <table>
+            <thead><tr><th>Aspect</th><th>Unicast</th><th>Anycast</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Addressing</strong></td><td>1-to-1 (unique IP per host)</td><td>1-to-nearest (same IP announced from multiple PoPs via BGP/IGP)</td></tr>
+              <tr><td><strong>Routing</strong></td><td>Routes to one specific destination</td><td>Routes to topologically closest healthy node</td></tr>
+              <tr><td><strong>Failover</strong></td><td>Needs DNS/LB/FHRP</td><td>Automatic BGP withdrawal / convergence</td></tr>
+              <tr><td><strong>Use Cases</strong></td><td>Servers, SSH, DBs, point-to-point</td><td>DNS (<code>1.1.1.1</code>, <code>8.8.8.8</code>), CDNs, DDoS scrubbing</td></tr>
+              <tr><td><strong>Caveat</strong></td><td>Single location unless load-balanced</td><td>Route flaps can break stateful TCP mid-session</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h3>UDP vs. TCP</h3>
+          <table>
+            <thead><tr><th>Aspect</th><th>TCP</th><th>UDP</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Connection</strong></td><td>Connection-oriented (3-way handshake)</td><td>Connectionless (fire-and-forget)</td></tr>
+              <tr><td><strong>Reliability</strong></td><td>ACKs, retransmissions, ordered delivery</td><td>Best-effort, no ACKs, app handles loss</td></tr>
+              <tr><td><strong>Header</strong></td><td><code>20 B</code> (+ options)</td><td><code>8 B</code></td></tr>
+              <tr><td><strong>Flow / Congestion</strong></td><td><code>rwnd</code> + <code>cwnd</code> (CUBIC/BBR)</td><td>None (app-controlled, e.g., QUIC)</td></tr>
+              <tr><td><strong>Use Cases</strong></td><td>HTTP/HTTPS, SSH, BGP, SQL</td><td>DNS, DHCP, SNMP, Syslog, VoIP/RTP, QUIC</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="tools">
     <div class="container">
       <h2>Bundled Python CLI Tools (Stdlib Only)</h2>
