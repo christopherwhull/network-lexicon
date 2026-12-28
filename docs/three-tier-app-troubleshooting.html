@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3-Tier Application Problems: Service Provider, F5 &amp; Host Perspectives — network-lexicon</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --panel-2: #19223c;
+      --border: #263253;
+      --text: #e6ecff;
+      --muted: #9aa8cc;
+      --accent: #4ea1ff;
+      --accent-2: #38d9a9;
+      --warn: #ffb84d;
+      --danger: #ff6b6b;
+      --code-bg: #090d1a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 16, 32, 0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 58px;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.2px; color: #fff; }
+    .brand span { color: var(--accent-2); }
+    .nav-links { display: flex; gap: 18px; font-size: 0.92rem; }
+    .hero {
+      padding: 48px 0 32px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: rgba(78, 161, 255, 0.14); color: var(--accent);
+      border: 1px solid rgba(78, 161, 255, 0.35);
+      font-size: 0.8rem; font-weight: 600; margin-bottom: 12px;
+    }
+    h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 12px; }
+    h2 { font-size: 1.4rem; margin: 36px 0 12px; color: #fff; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    h3 { font-size: 1.1rem; margin: 22px 0 8px; color: var(--accent-2); }
+    p { margin: 0 0 14px; color: var(--text); }
+    .muted { color: var(--muted); }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 18px 20px; margin: 18px 0;
+    }
+    .callout {
+      border-left: 4px solid var(--warn);
+      background: rgba(255, 184, 77, 0.08);
+      padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 18px 0;
+    }
+    .callout strong { color: var(--warn); }
+    pre {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px 16px; overflow-x: auto;
+      font-size: 0.88rem; line-height: 1.5; color: #d6e4ff;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+    table {
+      width: 100%; border-collapse: collapse; margin: 18px 0;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    th, td {
+      padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border);
+      vertical-align: top; font-size: 0.92rem;
+    }
+    th { background: var(--panel-2); color: #fff; font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    ul { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    footer {
+      margin-top: 48px; padding: 24px 0 40px;
+      border-top: 1px solid var(--border); color: var(--muted); font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container inner">
+      <a class="brand" href="index.html">network-<span>lexicon</span></a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="network-cmdb.html">Network CMDB</a>
+        <a href="self-documenting-network.html">Self-Documenting Network</a>
+        <a href="passive-optical-tap.html">Optical TAPs</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <span class="badge">Troubleshooting &amp; Observability</span>
+      <h1>How 3-Tier Application Problems Look to the Service Provider, F5 BIG-IP, and Host</h1>
+      <p class="muted">
+        In a classic 3-tier enterprise application (Web / Presentation &rarr; Application / Logic &rarr; Database / Storage),
+        the exact same failure looks completely different depending on where you stand. Understanding what the
+        <strong>Service Provider (WAN/ISP)</strong>, the <strong>F5 BIG-IP (ADC/Load Balancer)</strong>, and the
+        <strong>Host (OS/App)</strong> actually observe is the fastest way to stop finger-pointing and isolate root cause.
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <h2>1. The 3-Tier Packet Path &amp; Observation Boundaries</h2>
+    <p>
+      Every user transaction crosses three distinct administrative and visibility boundaries before it ever reaches a
+      database disk:
+    </p>
+    <div class="card" style="text-align:center;">
+      <img src="images/three-tier-app-topology.png" alt="3-Tier Application Path and Observation Boundaries" style="max-width:100%; height:auto; border-radius:6px; border:1px solid var(--border);" />
+      <p class="muted" style="font-size:0.85rem; margin:10px 0 0;">
+        Generated with <code>cisco-visio</code> (<a href="diagrams/three-tier-app-topology.vsdx">Download .vsdx</a>)
+      </p>
+    </div>
+    <pre>
+[ Client / Branch ]
+        |
+        v  (1) Service Provider / WAN Edge (MPLS, SD-WAN, ISP)
+        |      Sees: L3/L4 packets, RTT, jitter, QoS drops, MTU/ICMP
+        v
+[ F5 BIG-IP ADC ]  &lt;-- Virtual Server (VIP) + SNAT + iRules + Health Monitors
+        |      Sees: Client-side TCP vs Server-side TCP, TTFB, Pool state, RST origins
+        v
+[ Tier 1: Web ] ---&gt; [ Tier 2: App ] ---&gt; [ Tier 3: Database / NFS ]
+               Host Sees: Socket states (SYN_RECV, CLOSE_WAIT, TIME_WAIT),
+               ephemeral port exhaustion, thread pools, app logs
+    </pre>
+    <p>
+      Because each device only sees its own adjacent segment, a failure in Tier 3 (Database) cascades upward as
+      timeouts in Tier 2, queue buildup on the F5, and "the network is slow" tickets to the Service Provider.
+    </p>
+
+    <h2>2. Scenario A: Tier 3 Database Slowdown or Lock Contention</h2>
+    <p>
+      Suppose a missing index or table lock in the database tier causes SQL queries to jump from 15 ms to 12 seconds.
+      No packets are being dropped anywhere on the wire, yet users report that the application is "down."
+    </p>
+    <ul>
+      <li>
+        <strong>What the Service Provider / WAN sees:</strong> Completely healthy transport. Ping and synthetic probes
+        show normal RTT, zero packet loss, and clean QoS queues. From the ISP's perspective, the network is innocent,
+        though overall throughput drops because TCP connections sit idle waiting on application-layer responses.
+      </li>
+      <li>
+        <strong>What the F5 BIG-IP sees:</strong> Client-side TCP handshakes succeed immediately, and HTTP requests
+        are forwarded to the Web/App pool. However, <strong>Time to First Byte (TTFB)</strong> spikes to 12+ seconds,
+        active concurrent connections climb toward the Virtual Server's connection limit, and eventually the F5's
+        <strong>idle timeout</strong> (default 300s) or HTTP profile timeout fires, sending a <code>TCP RST</code> or
+        <code>504 Gateway Timeout</code>. Crucially, if the F5 health monitor only checks <code>GET /healthz</code> on
+        the web tier without exercising the database, the pool member stays <strong>Green (Available)</strong> even
+        while every real user request fails.
+      </li>
+      <li>
+        <strong>What the Host (Web/App Server) sees:</strong> Worker threads (Apache/Nginx/JVM/IIS) block waiting for
+        database sockets. The OS socket table fills with <code>ESTABLISHED</code> connections to port 1521/5432/3306,
+        and incoming client sockets pile up in the listen backlog (<code>somaxconn</code>) until new connections are
+        dropped or refused.
+      </li>
+    </ul>
+
+    <div class="callout">
+      <strong>Key Takeaway:</strong> When the F5 shows healthy TCP handshakes and green pool members but spiking TTFB,
+      the bottleneck is almost always downstream of the VIP (App or DB tier)—not the Service Provider.
+    </div>
+
+    <h2>3. Scenario B: Asymmetric Routing or Firewall State Drop Between Tiers</h2>
+    <p>
+      Enterprise 3-tier architectures frequently place a stateful firewall between the Web DMZ, the App zone, and the
+      DB zone. If a route change or missing SNAT causes return traffic to bypass the firewall or F5, the three
+      vantage points see wildly different symptoms:
+    </p>
+    <ul>
+      <li>
+        <strong>What the Service Provider / WAN sees:</strong> Asymmetric paths or normal ingress traffic with zero
+        return packets on the expected interface. If the asymmetry is internal to the data center, the SP sees
+        nothing at all except client retransmissions.
+      </li>
+      <li>
+        <strong>What the F5 BIG-IP sees:</strong> If <strong>AutoMap / SNAT</strong> is disabled on a Virtual Server,
+        backend servers reply directly to the client's real IP via their default gateway, bypassing the F5. The F5
+        records a <code>SYN</code> sent to the pool member, never sees a <code>SYN-ACK</code>, and marks the pool
+        member <strong>Down</strong> or times out the connection.
+      </li>
+      <li>
+        <strong>What the Host sees:</strong> The backend host receives the <code>SYN</code>, sends <code>SYN-ACK</code>
+        out its default gateway, and never receives the final <code>ACK</code>—leaving sockets stuck in
+        <code>SYN_RECV</code> until they time out.
+      </li>
+    </ul>
+
+    <h2>4. Scenario C: F5 Pool Member Flapping &amp; Ephemeral Port Exhaustion</h2>
+    <p>
+      When a Tier 1/2 host runs out of ephemeral ports (e.g., high <code>TIME_WAIT</code> churn) or flaps under
+      memory pressure, the symptoms look like intermittent network "blips":
+    </p>
+    <ul>
+      <li>
+        <strong>What the Service Provider / WAN sees:</strong> Bursty traffic followed by sudden drops in volume,
+        often mistaken for a circuit micro-outage.
+      </li>
+      <li>
+        <strong>What the F5 BIG-IP sees:</strong> Rapid <code>Pool member status changed UP &rarr; DOWN &rarr; UP</code>
+        logs in <code>/var/log/ltm</code>. Active connections on the flapping member are reset, and if
+        <strong>Action On Service Down</strong> is set to <code>None</code> instead of <code>Reselect</code> or
+        <code>Reject</code>, clients hang until their own TCP timeout expires.
+      </li>
+      <li>
+        <strong>What the Host sees:</strong> Kernel logs or <code>ss -s</code> show thousands of sockets in
+        <code>TIME_WAIT</code> or <code>CLOSE_WAIT</code>, and outbound calls to Tier 3 fail with
+        <code>EADDRNOTAVAIL</code> (cannot assign requested address).
+      </li>
+    </ul>
+
+    <h2>5. Scenario D: Service Provider Congestion or MTU / MSS Blackhole</h2>
+    <p>
+      When the problem truly <em>is</em> on the WAN or Service Provider side—such as a GRE/IPsec tunnel reducing
+      effective MTU to 1400 bytes while Path MTU Discovery (PMTUD) ICMP messages are blocked—the failure signature
+      flips:
+    </p>
+    <ul>
+      <li>
+        <strong>What the Service Provider / WAN sees:</strong> Interface output drops, QoS tail-drops on theWAN edge,
+        or oversized packets exceeding the tunnel MTU.
+      </li>
+      <li>
+        <strong>What the F5 BIG-IP sees:</strong> Server-side connections to Tier 1/2 are fast and clean. Client-side
+        captures (<code>tcpdump -i 0.0:nnn</code>) show the TLS handshake succeeding up to the Server Hello /
+        Certificate (large packet) and then <strong>stalling with repeated client-side retransmissions</strong>.
+      </li>
+      <li>
+        <strong>What the Host sees:</strong> The host sends the full-sized response, never gets an <code>ACK</code>
+        from the client, and retransmits until it gives up and resets the socket.
+      </li>
+    </ul>
+
+    <h2>6. Cross-Tier Diagnostic Matrix</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Root Cause</th>
+          <th>Service Provider / WAN</th>
+          <th>F5 BIG-IP (ADC)</th>
+          <th>Host (Web / App / DB)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>DB / Tier 3 Slowdown</strong></td>
+          <td>Normal RTT, 0% loss, low throughput</td>
+          <td>High TTFB, green pool, idle-timeout RSTs</td>
+          <td>Thread pool full, <code>ESTABLISHED</code> DB sockets</td>
+        </tr>
+        <tr>
+          <td><strong>Missing SNAT / Asymmetry</strong></td>
+          <td>Normal ingress, missing return</td>
+          <td><code>SYN</code> sent, no <code>SYN-ACK</code>, member down</td>
+          <td>Sockets stuck in <code>SYN_RECV</code></td>
+        </tr>
+        <tr>
+          <td><strong>Host Port / Memory Exhaustion</strong></td>
+          <td>Bursty traffic, sudden volume dips</td>
+          <td>Pool member flapping in <code>/var/log/ltm</code></td>
+          <td>High <code>TIME_WAIT</code>/<code>CLOSE_WAIT</code>, <code>EADDRNOTAVAIL</code></td>
+        </tr>
+        <tr>
+          <td><strong>WAN Congestion / MTU Blackhole</strong></td>
+          <td>Output drops, QoS tail drops, jumbo drops</td>
+          <td>Server-side clean; client-side retransmits</td>
+          <td>Retransmits on large payloads, stalled TLS</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>7. Fast Triage Commands by Vantage Point</h2>
+    <pre>
+# 1. F5 BIG-IP: Inspect client-side vs server-side connection table &amp; RSTs
+tmsh show sys connection cs-client-addr 10.10.50.25
+tcpdump -nni 0.0:nnnp -s0 -w /var/tmp/3tier_debug.pcap host 10.10.50.25
+
+# 2. Linux Host: Check socket states, listen-queue drops, and ephemeral ports
+ss -s
+ss -tanp | awk '{print $1}' | sort | uniq -c | sort -nr
+netstat -s | grep -iE "retrans|listen|reset"
+
+# 3. Service Provider / WAN Router (Cisco IOS-XE): Check drops &amp; QoS
+show interfaces GigabitEthernet0/0/0 | include drops|errors
+show policy-map interface GigabitEthernet0/0/0
+    </pre>
+
+    <footer>
+      Part of the <a href="index.html">network-lexicon</a> knowledge base.
+    </footer>
+  </main>
+</body>
+</html>

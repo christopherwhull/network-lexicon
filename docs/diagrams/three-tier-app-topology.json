@@ -1,0 +1,384 @@
+{
+  "pageWidth": 17,
+  "pageHeight": 11,
+  "diagram": {
+    "title": "3-Tier Application Path & Observation Boundaries",
+    "subtitle": "Service Provider / WAN Edge  ->  F5 BIG-IP ADC  ->  Web / App / DB Tiers",
+    "pageWidth": 17,
+    "pageHeight": 11,
+    "legend": true,
+    "legendUsedOnly": true,
+    "legendYTop": 0.35
+  },
+  "layout": {
+    "legend": {
+      "xFromRight": 8.05
+    }
+  },
+  "nodes": [
+    {
+      "id": "branch-client",
+      "master": "PC",
+      "label": "Branch / Client\n10.99.10.25",
+      "x": 1.5,
+      "y": 1.4,
+      "width": 1.0,
+      "height": 0.75,
+      "labelSide": "above"
+    },
+    {
+      "id": "sp-wan",
+      "master": "Cloud",
+      "label": "Service Provider\nMPLS / ISP WAN",
+      "x": 1.5,
+      "y": 4.97,
+      "width": 1.8,
+      "height": 1.1,
+      "labelSide": "inside",
+      "labelColor": "black",
+      "notes": [
+        "SP / WAN Sees:",
+        "- L3/L4 RTT & jitter",
+        "- QoS tail drops",
+        "- Tunnel MTU / PMTUD"
+      ],
+      "notesSide": "above",
+      "notesOffset": 0.65
+    },
+    {
+      "id": "wan-rtr",
+      "master": "Router",
+      "label": "WAN Edge\n198.51.100.1",
+      "x": 4.0,
+      "y": 4.8,
+      "width": 1.0,
+      "height": 0.75,
+      "labelSide": "below"
+    },
+    {
+      "id": "edge-fw",
+      "master": "PIX Firewall",
+      "label": "Perimeter FW\n198.51.100.2",
+      "x": 6.2,
+      "y": 4.8,
+      "width": 1.0,
+      "height": 0.75,
+      "labelSide": "above"
+    },
+    {
+      "id": "f5-gtm-ext",
+      "master": "Directory server",
+      "label": "External F5 GTM / DNS\napp.example.com",
+      "x": 8.4,
+      "y": 1.4,
+      "width": 1.0,
+      "height": 0.75,
+      "labelSide": "above"
+    },
+    {
+      "id": "f5-adc",
+      "master": "Server switch",
+      "label": "F5 BIG-IP ADC\nVIP 198.51.100.45:443",
+      "x": 8.4,
+      "y": 4.8,
+      "width": 1.0,
+      "height": 0.75,
+      "labelSide": "below",
+      "notes": [
+        "F5 BIG-IP Sees:",
+        "- Client vs Server TCP",
+        "- TTFB & Pool Health",
+        "- SNAT & RST Origins"
+      ],
+      "notesSide": "below",
+      "notesOffset": 1.15
+    },
+    {
+      "id": "web-01",
+      "master": "File server",
+      "label": "Web Tier 01\n10.20.14.11:8443",
+      "x": 10.6,
+      "y": 3.3,
+      "width": 1.0,
+      "height": 0.75,
+      "labelSide": "above"
+    },
+    {
+      "id": "web-02",
+      "master": "File server",
+      "label": "Web Tier 02\n10.20.14.12:8443",
+      "x": 10.6,
+      "y": 6.3,
+      "width": 1.0,
+      "height": 0.75,
+      "labelSide": "below"
+    },
+    {
+      "id": "f5-gtm",
+      "master": "Directory server",
+      "label": "F5 GTM / DNS\napp.internal.example.com",
+      "x": 12.4,
+      "y": 1.4,
+      "width": 1.0,
+      "height": 0.75,
+      "labelSide": "above"
+    },
+    {
+      "id": "tier-fw",
+      "master": "PIX Firewall",
+      "label": "Internal Tier FW\n10.20.18.1",
+      "x": 12.4,
+      "y": 4.8,
+      "width": 1.0,
+      "height": 0.75,
+      "labelSide": "below"
+    },
+    {
+      "id": "f5-internal",
+      "master": "Server switch",
+      "label": "Internal F5 ADC\nVIP 10.20.20.5:8080",
+      "x": 14.0,
+      "y": 4.8,
+      "width": 1.0,
+      "height": 0.75,
+      "labelSide": "below"
+    },
+    {
+      "id": "app-01",
+      "master": "Software based server",
+      "label": "App / API Tier\n10.20.20.10:8080",
+      "x": 15.2,
+      "y": 3.3,
+      "width": 1.0,
+      "height": 0.75,
+      "labelSide": "left",
+      "notes": [
+        "Host Sees:",
+        "- SYN_RECV / TIME_WAIT",
+        "- Ephemeral port churn",
+        "- Thread pool saturation"
+      ],
+      "notesSide": "above",
+      "notesOffset": 0.95
+    },
+    {
+      "id": "jboss-mw",
+      "master": "Software based server",
+      "label": "Middleware (JBoss EAP 8 / WildFly)\n10.20.25.10:8080",
+      "x": 15.2,
+      "y": 6.3,
+      "width": 1.0,
+      "height": 0.75,
+      "labelSide": "below"
+    },
+    {
+      "id": "db-01",
+      "master": "Relational database",
+      "label": "DB Tier (Primary)\n10.30.8.20:1521",
+      "x": 16.4,
+      "y": 7.1,
+      "width": 1.0,
+      "height": 0.75,
+      "labelSide": "below"
+    },
+    {
+      "id": "nfs-01",
+      "master": "Storge server",
+      "label": "NFSv4 Mount\n10.30.9.30:2049",
+      "x": 16.4,
+      "y": 1.5,
+      "width": 1.0,
+      "height": 0.75,
+      "labelSide": "above"
+    }
+  ],
+  "connectors": [
+    {
+      "from": "branch-client",
+      "to": "sp-wan",
+      "linkType": "wan",
+      "bandwidth": "100 Mbps"
+    },
+    {
+      "from": "sp-wan",
+      "to": "wan-rtr",
+      "linkType": "wan",
+      "fromSide": "middle",
+      "diagonal": true,
+      "bandwidth": "1 Gbps"
+    },
+    {
+      "from": "wan-rtr",
+      "to": "edge-fw",
+      "linkType": "routed",
+      "aPort": "Gi0/0/1",
+      "zPort": "outside",
+      "bandwidth": "10 Gbps"
+    },
+    {
+      "from": "edge-fw",
+      "to": "f5-adc",
+      "linkType": "routed",
+      "aPort": "dmz",
+      "zPort": "1.1",
+      "bandwidth": "10 Gbps"
+    },
+    {
+      "from": "branch-client",
+      "to": "f5-gtm-ext",
+      "linkType": "control",
+      "color": "#8E44AD",
+      "arrow": "end",
+      "diagonal": true,
+      "label": "DNS / WideIP",
+      "bandwidth": "1 Gbps"
+    },
+    {
+      "from": "f5-gtm-ext",
+      "to": "f5-adc",
+      "linkType": "control",
+      "color": "#8E44AD",
+      "diagonal": true,
+      "label": "iQuery :4353",
+      "bandwidth": "1 Gbps"
+    },
+    {
+      "from": "f5-adc",
+      "to": "web-01",
+      "linkType": "trunk",
+      "diagonal": true,
+      "label": "SNAT Pool",
+      "bandwidth": "10 Gbps"
+    },
+    {
+      "from": "branch-client",
+      "to": "f5-gtm-ext",
+      "linkType": "control",
+      "color": "#8E44AD",
+      "arrow": "end",
+      "diagonal": true,
+      "label": "DNS / WideIP",
+      "bandwidth": "1 Gbps"
+    },
+    {
+      "from": "f5-gtm-ext",
+      "to": "f5-adc",
+      "linkType": "control",
+      "color": "#8E44AD",
+      "diagonal": true,
+      "label": "iQuery :4353",
+      "bandwidth": "1 Gbps"
+    },
+    {
+      "from": "f5-adc",
+      "to": "web-02",
+      "linkType": "trunk",
+      "diagonal": true,
+      "label": "SNAT Pool",
+      "bandwidth": "10 Gbps"
+    },
+    {
+      "from": "web-01",
+      "to": "f5-gtm",
+      "linkType": "control",
+      "diagonal": true,
+      "label": "DNS / WideIP",
+      "bandwidth": "1 Gbps"
+    },
+    {
+      "from": "web-02",
+      "to": "f5-gtm",
+      "linkType": "control",
+      "diagonal": true,
+      "label": "DNS / WideIP",
+      "bandwidth": "1 Gbps"
+    },
+    {
+      "from": "f5-gtm",
+      "to": "f5-internal",
+      "linkType": "control",
+      "color": "#8E44AD",
+      "diagonal": true,
+      "label": "iQuery :4353",
+      "bandwidth": "1 Gbps"
+    },
+    {
+      "from": "app-01",
+      "to": "f5-gtm",
+      "linkType": "control",
+      "color": "#8E44AD",
+      "arrow": "end",
+      "diagonal": true,
+      "label": "DNS / WideIP",
+      "bandwidth": "1 Gbps"
+    },
+    {
+      "from": "web-01",
+      "to": "tier-fw",
+      "linkType": "routed",
+      "diagonal": true,
+      "bandwidth": "10 Gbps"
+    },
+    {
+      "from": "web-02",
+      "to": "tier-fw",
+      "linkType": "routed",
+      "diagonal": true,
+      "bandwidth": "10 Gbps"
+    },
+    {
+      "from": "tier-fw",
+      "to": "f5-internal",
+      "linkType": "routed",
+      "bandwidth": "10 Gbps"
+    },
+    {
+      "from": "f5-internal",
+      "to": "app-01",
+      "linkType": "trunk",
+      "diagonal": true,
+      "label": "SNAT Pool",
+      "bandwidth": "10 Gbps"
+    },
+    {
+      "from": "f5-internal",
+      "to": "jboss-mw",
+      "linkType": "trunk",
+      "diagonal": true,
+      "label": "SNAT Pool",
+      "bandwidth": "10 Gbps"
+    },
+    {
+      "from": "app-01",
+      "to": "jboss-mw",
+      "linkType": "routed",
+      "diagonal": true,
+      "label": "EJB / REST",
+      "bandwidth": "10 Gbps"
+    },
+    {
+      "from": "app-01",
+      "to": "db-01",
+      "linkType": "routed",
+      "diagonal": true,
+      "label": "SQL :1521",
+      "bandwidth": "25 Gbps"
+    },
+    {
+      "from": "app-01",
+      "to": "nfs-01",
+      "linkType": "routed",
+      "diagonal": true,
+      "label": "NFSv4 :2049",
+      "bandwidth": "25 Gbps"
+    },
+    {
+      "from": "jboss-mw",
+      "to": "db-01",
+      "linkType": "routed",
+      "diagonal": true,
+      "label": "JDBC :1521",
+      "bandwidth": "25 Gbps"
+    }
+  ]
+}
