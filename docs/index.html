@@ -993,7 +993,28 @@ dependencies:
  6  mpls-pe-chi-01.carrier.net (198.51.100.1)    11.40 ms
  7  mpls-pe-dal-01.carrier.net (198.51.100.6)    24.85 ms
  8  fw-dc2-ext.corp.local (10.20.254.1)          25.30 ms
- 9  app-db-01.dc2.corp.local (10.20.40.15)       25.72 ms</code></pre>
+ 9  app-db-01.dc2.corp.local (10.20.40.15)       25.72 ms
+
+# MPLS-labeled path (RFC 4950 ICMP extensions show Label + EXP + TTL)
+$ traceroute 10.20.40.15
+ 1  ce-01.chi.corp.local (10.10.255.1)           0.65 ms
+ 2  pe-01.chi.carrier.net (198.51.100.1)         2.10 ms  [MPLS: Label 24011 Exp 0 S 0 TTL 1 / Label 16002 Exp 0 S 1 TTL 1]
+ 3  p-01.chi.carrier.net (198.51.100.5)          4.80 ms  [MPLS: Label 24088 Exp 0 S 0 TTL 1 / Label 16002 Exp 0 S 1 TTL 1]
+ 4  p-02.dal.carrier.net (198.51.100.9)         18.40 ms  [MPLS: Label 3 (PHP) / Label 16002 Exp 0 S 1 TTL 1]
+ 5  pe-02.dal.carrier.net (198.51.100.13)       21.15 ms
+ 6  ce-02.dal.corp.local (10.20.255.2)          22.30 ms
+
+# IPv6 (ip6.arpa reverse PTRs)
+$ traceroute6 2001:db8:20:40::15
+ 1  gw-idf1-vl10.corp.local (2001:db8:10:10::1)       0.40 ms
+ 2  ds-01-po10.corp.local (2001:db8:10:1::1)          0.78 ms
+ 3  core-01-te1-1.corp.local (2001:db8:10:0::1)       1.10 ms
+ 4  fw-int-01-inside.corp.local (2001:db8:10:fe::2)   1.50 ms
+ 5  rtr-wan-01.corp.local (2001:db8:ff:1::1)          2.02 ms
+ 6  pe-chi-01.carrier.net (2001:db8:ffff:1::1)       11.35 ms
+ 7  pe-dal-01.carrier.net (2001:db8:ffff:2::2)       24.80 ms
+ 8  fw-dc2-ext.corp.local (2001:db8:20:fe::1)        25.28 ms
+ 9  app-db-01.dc2.corp.local (2001:db8:20:40::15)    25.70 ms</code></pre>
     </div>
   </section>
 
