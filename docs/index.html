@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>network-lexicon — Enterprise Network Engineering KB &amp; AI Skill</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --panel-2: #19223c;
+      --border: #263253;
+      --text: #e6ecff;
+      --muted: #9aa8cc;
+      --accent: #4ea1ff;
+      --accent-2: #38d9a9;
+      --warn: #ffb84d;
+      --code-bg: #090d1a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 16, 32, 0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 58px;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.2px; color: #fff; }
+    .brand span { color: var(--accent-2); }
+    .nav-links { display: flex; gap: 18px; font-size: 0.92rem; }
+    .hero {
+      padding: 56px 0 36px;
+      border-bottom: 1px solid var(--border);
+      background: radial-gradient(circle at 20% 0%, rgba(78,161,255,0.14), transparent 55%);
+    }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      background: rgba(56, 217, 169, 0.14); color: var(--accent-2);
+      font-size: 0.8rem; font-weight: 600; margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 12px; font-size: 2.3rem; line-height: 1.18; }
+    .lead { color: var(--muted); font-size: 1.08rem; max-width: 780px; margin: 0 0 24px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+    .btn {
+      display: inline-block; padding: 10px 18px; border-radius: 8px; font-weight: 600;
+      font-size: 0.95rem; border: 1px solid var(--border); background: var(--panel); color: #fff;
+    }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #071022; }
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px;
+    }
+    .stat {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
+    }
+    .stat .num { font-size: 1.45rem; font-weight: 700; color: #fff; }
+    .stat .lbl { font-size: 0.84rem; color: var(--muted); }
+    section { padding: 38px 0; border-bottom: 1px solid var(--border); }
+    h2 { margin: 0 0 14px; font-size: 1.55rem; }
+    h3 { margin: 18px 0 8px; font-size: 1.12rem; color: #fff; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab-btn {
+      cursor: pointer; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel); color: var(--muted); font-weight: 600; font-size: 0.9rem;
+    }
+    .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #071022; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+    }
+    .card h4 { margin: 0 0 6px; font-size: 1.02rem; color: #fff; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    table {
+      width: 100%; border-collapse: collapse; margin: 12px 0 18px; font-size: 0.9rem;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--panel-2); color: #fff; font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    pre, code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--code-bg); border-radius: 6px;
+    }
+    code { padding: 2px 6px; font-size: 0.86em; color: var(--accent-2); }
+    pre { padding: 14px; overflow-x: auto; border: 1px solid var(--border); font-size: 0.86rem; color: #dbe6ff; }
+    footer { padding: 28px 0 42px; color: var(--muted); font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container inner">
+      <div class="brand">network-<span>lexicon</span></div>
+      <div class="nav-links">
+        <a href="#explorer">KB Explorer</a>
+        <a href="#modules">All 13 Modules</a>
+        <a href="#tools">CLI Tools</a>
+        <a href="https://github.com/christopherwhull/network-lexicon">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <div class="badge">AI Agent Skill &amp; Enterprise Networking KB · v1.8.0</div>
+      <h1>Canonical Networking Lexicon, Architecture &amp; CLI Playbooks</h1>
+      <p class="lead">
+        A standalone knowledge base and AI skill for <strong>Cisco</strong> (IOS/IOS-XE, NX-OS, IOS-XR) and
+        <strong>Juniper</strong> (Junos) network engineering—covering topology selection, multi-layer diagramming,
+        IPv4/IPv6 subnetting, OSPF, BGP, MPLS, Spanning Tree, TCP/MSS/buffers, QoS, DHCP/DNS/IP helpers,
+        Syslog, and NetFlow.
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/christopherwhull/network-lexicon">View Repository</a>
+        <a class="btn" href="https://github.com/christopherwhull/network-discovery">Companion: network-discovery</a>
+        <a class="btn" href="https://github.com/christopherwhull/cisco-visio-diagram-generator">Companion: cisco-visio</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="num">13</div><div class="lbl">Reference Modules</div></div>
+        <div class="stat"><div class="num">8</div><div class="lbl">Topology Archetypes</div></div>
+        <div class="stat"><div class="num">2</div><div class="lbl">Stdlib Python CLI Tools</div></div>
+        <div class="stat"><div class="num">Cisco + Junos</div><div class="lbl">Side-by-Side Commands</div></div>
+      </div>
+    </div>
+  </header>
+
+  <section id="explorer">
+    <div class="container">
+      <h2>Interactive Knowledge Explorer</h2>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('arch', this)">Topology &amp; Archetypes</button>
+        <button class="tab-btn" onclick="showTab('diag', this)">Diagramming &amp; Mapping</button>
+        <button class="tab-btn" onclick="showTab('route', this)">Routing, MPLS &amp; STP</button>
+        <button class="tab-btn" onclick="showTab('svc', this)">TCP, QoS &amp; Services</button>
+      </div>
+
+      <div id="arch" class="tab-pane active">
+        <p>8-archetype <strong>Use When / Avoid When</strong> decision matrix plus canonical redundancy terminology (<em>Cross-Connected Redundant Pairs</em>, <em>N+1</em>, <em>Touchdown Segment</em>).</p>
+        <table>
+          <thead><tr><th>Archetype</th><th>Use When</th><th>Avoid When</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Single Switch</strong></td><td>Very small office, &lt;100 m runs, simplicity first</td><td>Outage unacceptable or &gt;1 switch needed</td></tr>
+            <tr><td><strong>Single Switch + Internet</strong></td><td>Small office with minimal hardware</td><td>Need public DMZ or rapid growth (never put Internet on internal VLAN)</td></tr>
+            <tr><td><strong>Touchdown Segment</strong></td><td>Isolating WAN routers behind an ACL/routing boundary</td><td>Huge external router count or extreme WAN throughput</td></tr>
+            <tr><td><strong>Three-Tier</strong></td><td>Large enterprise scaling to 100k+ endpoints</td><td>Small sites or heavy inter-zone firewalling</td></tr>
+            <tr><td><strong>Web-Tier DMZ</strong></td><td>Internet-facing apps with presentation/app/DB tiers</td><td>Internal-only apps; place LB inside perimeter FW</td></tr>
+            <tr><td><strong>Hub-and-Spoke</strong></td><td>Geographically dispersed sites -&gt; central DC</td><td>Heavy spoke-to-spoke VoIP/traffic</td></tr>
+            <tr><td><strong>Ring (Access / Core)</strong></td><td>Minimal-link redundancy across floors/closets</td><td>&gt;16 STP hops or high-throughput real-time traffic</td></tr>
+            <tr><td><strong>Internal Firewalls</strong></td><td>Parallel sensitive zones (PCI, HR, dev/test)</td><td>High east-west throughput across zones</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="diag" class="tab-pane">
+        <div class="grid">
+          <div class="card">
+            <h4>Strict Layer Separation</h4>
+            <p>Draw separate <strong>Layer 3</strong> (subnets, routers, FWs, FHRP ellipses), <strong>Layer 2</strong> (switches, trunks, LACP, STP), and <strong>Layer 1</strong> (ports, media, patch panels, EIA-310 racks). Use <strong>Combined L2/3</strong> only to diagnose hidden L2 cascading or HSRP asymmetry.</p>
+          </div>
+          <div class="card">
+            <h4>Layout Ordering</h4>
+            <p><strong>Security Order:</strong> untrusted Internet at top, privileged LANs at bottom. <strong>Traffic-Flow Order:</strong> clients on one side, servers on the other. Reserve the perpendicular axis for special segments (e.g., vertical Management).</p>
+          </div>
+          <div class="card">
+            <h4>4-Phase Mapping Runbook</h4>
+            <p>1) L3 core-outward crawl (<code>show ip route</code>) -&gt; 2) L2 trunks, CDP/LLDP &amp; MAC-table triage -&gt; 3) L1 cabling, patch panels &amp; racks -&gt; 4) Export to <code>cisco-visio</code> JSON specs.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="route" class="tab-pane">
+        <div class="grid">
+          <div class="card">
+            <h4>OSPF &amp; BGP</h4>
+            <p>OSPFv2/v3 areas, DR/BDR, <code>auto-cost reference-bandwidth 100000</code>, stub/NSSA. eBGP vs. iBGP, route reflectors, <code>next-hop-self</code>, best-path order (Weight -&gt; Local-Pref -&gt; AS-Path -&gt; MED), and read-only advertised/received route playbooks.</p>
+          </div>
+          <div class="card">
+            <h4>MPLS &amp; L3VPN / EVPN</h4>
+            <p>Label Push/Swap/Pop, PHP, LDP (<code>646</code>), MPLS L3VPN (VRF, RD, RT, MP-BGP VPNv4/v6), L2VPN/EVPN, SR-MPLS, and Cisco/Junos verification.</p>
+          </div>
+          <div class="card">
+            <h4>Ethernet Switching &amp; STP</h4>
+            <p>CAM learning/aging, flooding, store-and-forward vs. cut-through, jumbo MTU, storm control, STP/RSTP/MSTP, Root Bridge priority, PortFast, BPDU/Root/Loop Guard.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="svc" class="tab-pane">
+        <div class="grid">
+          <div class="card">
+            <h4>IPv4/IPv6 &amp; TCP/MSS/Buffers</h4>
+            <p>VLSM, CIDR, /31 P2P, IPv6 /48 site -&gt; /64 VLAN -&gt; /127 P2P. TCP BDP, PMTUD blackholes, MSS clamping (<code>1360</code>), microbursts, Bufferbloat, WRED/ECN.</p>
+          </div>
+          <div class="card">
+            <h4>QoS: DSCP, CoS &amp; EXP</h4>
+            <p>802.1p CoS (0–7), DSCP (0–63), MPLS EXP, standard EF/AF/CS mapping, Cisco MQC (<code>class-map</code>/<code>policy-map</code>) vs. Junos <code>class-of-service</code>.</p>
+          </div>
+          <div class="card">
+            <h4>DHCP, DNS, Syslog &amp; NetFlow</h4>
+            <p>DORA, Cisco <code>ip helper-address</code> vs. Junos <code>dhcp-relay</code>, <code>giaddr</code>, DNS records, Syslog severity 0–7, Flexible NetFlow / IPFIX / sFlow.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="modules">
+    <div class="container">
+      <h2>Reference Modules (13)</h2>
+      <div class="grid">
+        <div class="card"><h4><a href="https://github.com/christopherwhull/network-lexicon/blob/main/references/topology-and-architecture.md">topology-and-architecture.md</a></h4><p>Redundancy patterns, campus/DC/WAN architectures, racks/cabling, 8-archetype matrix.</p></div>
+        <div class="card"><h4><a href="https://github.com/christopherwhull/network-lexicon/blob/main/references/protocols-and-routing.md">protocols-and-routing.md</a></h4><p>L2, L3, FHRP, SD-WAN, Wireless, Security &amp; F5 BIG-IP/ADC lexicon.</p></div>
+        <div class="card"><h4><a href="https://github.com/christopherwhull/network-lexicon/blob/main/references/naming-and-abbreviations.md">naming-and-abbreviations.md</a></h4><p>Cisco interface prefixes, site/device naming, RFC 5737/1918/5398 ranges.</p></div>
+        <div class="card"><h4><a href="https://github.com/christopherwhull/network-lexicon/blob/main/references/diagram-methodology.md">diagram-methodology.md</a></h4><p>L3/L2/L1 &amp; Combined L2/3 rules, Security vs. Traffic-Flow order, Visio mapping.</p></div>
+        <div class="card"><h4><a href="https://github.com/christopherwhull/network-lexicon/blob/main/references/network-mapping-runbook.md">network-mapping-runbook.md</a></h4><p>4-phase live network discovery runbook.</p></div>
+        <div class="card"><h4><a href="https://github.com/christopherwhull/network-lexicon/blob/main/references/subnetting-ipv4-ipv6.md">subnetting-ipv4-ipv6.md</a></h4><p>IPv4 CIDR/VLSM/summarization &amp; IPv6 /48-/64-/127 planning.</p></div>
+        <div class="card"><h4><a href="https://github.com/christopherwhull/network-lexicon/blob/main/references/ospf.md">ospf.md</a></h4><p>OSPFv2/v3 areas, LSAs, DR/BDR, stub/NSSA, IOS-XE config &amp; troubleshooting.</p></div>
+        <div class="card"><h4><a href="https://github.com/christopherwhull/network-lexicon/blob/main/references/bgp.md">bgp.md</a></h4><p>eBGP/iBGP, route reflectors, best-path order, policy &amp; security.</p></div>
+        <div class="card"><h4><a href="https://github.com/christopherwhull/network-lexicon/blob/main/references/cisco-commands.md">cisco-commands.md</a></h4><p>Read-only Cisco BGP/OSPF advertised &amp; received route commands.</p></div>
+        <div class="card"><h4><a href="https://github.com/christopherwhull/network-lexicon/blob/main/references/juniper-commands.md">juniper-commands.md</a></h4><p>Read-only Junos BGP/OSPF advertising-protocol &amp; test policy commands.</p></div>
+        <div class="card"><h4><a href="https://github.com/christopherwhull/network-lexicon/blob/main/references/diagnosis-playbook.md">diagnosis-playbook.md</a></h4><p>Missing/leaked route diagnosis trees &amp; Cisco-Junos command map.</p></div>
+        <div class="card"><h4><a href="https://github.com/christopherwhull/network-lexicon/blob/main/references/spanning-tree-and-switching.md">spanning-tree-and-switching.md</a></h4><p>Ethernet frame switching, CAM table, STP/RSTP/MSTP &amp; guards.</p></div>
+        <div class="card"><h4><a href="https://github.com/christopherwhull/network-lexicon/blob/main/references/mpls.md">mpls.md</a></h4><p>MPLS labels, LDP, L3VPN (VRF/RD/RT), L2VPN/EVPN &amp; SR-MPLS.</p></div>
+        <div class="card"><h4><a href="https://github.com/christopherwhull/network-lexicon/blob/main/references/tcp-mss-and-buffers.md">tcp-mss-and-buffers.md</a></h4><p>TCP BDP, MTU/MSS clamping, PMTUD, microbursts, Bufferbloat &amp; WRED/ECN.</p></div>
+        <div class="card"><h4><a href="https://github.com/christopherwhull/network-lexicon/blob/main/references/qos-dscp-cos.md">qos-dscp-cos.md</a></h4><p>DSCP, 802.1p CoS, MPLS EXP &amp; Cisco MQC vs. Junos CoS.</p></div>
+        <div class="card"><h4><a href="https://github.com/christopherwhull/network-lexicon/blob/main/references/dhcp-dns-ip-helper.md">dhcp-dns-ip-helper.md</a></h4><p>DHCP/DHCPv6, DNS, Cisco ip helper-address vs. Junos dhcp-relay.</p></div>
+        <div class="card"><h4><a href="https://github.com/christopherwhull/network-lexicon/blob/main/references/syslog.md">syslog.md</a></h4><p>Syslog transports, severity 0–7, Cisco IOS-XE &amp; Junos config.</p></div>
+        <div class="card"><h4><a href="https://github.com/christopherwhull/network-lexicon/blob/main/references/netflow.md">netflow.md</a></h4><p>NetFlow v5/v9, IPFIX, sFlow, Cisco Flexible NetFlow &amp; Junos inline-jflow.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tools">
+    <div class="container">
+      <h2>Bundled Python CLI Tools (Stdlib Only)</h2>
+      <pre><code># IPv4 / IPv6 Subnetting, VLSM &amp; Summarization
+python scripts/subnet_calc.py info 192.0.2.77/26
+python scripts/subnet_calc.py vlsm 10.10.0.0/24 100 50 25 10 2
+python scripts/subnet_calc.py summarize 10.1.0.0/24 10.1.1.0/24 10.1.2.0/24 10.1.3.0/24
+python scripts/subnet_calc.py plan6 2001:db8::/32 --prefix 48
+
+# Offline Cisco / Junos Route Advertisement Auditor
+python scripts/route_audit.py samples/cisco-advertised.txt --internet --max-len4 24 --aggregate
+python scripts/route_audit.py samples/juniper-advertised.txt --expect samples/intended.txt --max-len6 48</code></pre>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      Maintained by <a href="https://github.com/christopherwhull">Christopher Hull</a> ·
+      <a href="https://github.com/christopherwhull/network-lexicon">christopherwhull/network-lexicon</a>
+    </div>
+  </footer>
+
+  <script>
+    function showTab(id, btn) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>
