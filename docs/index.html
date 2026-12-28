@@ -398,7 +398,52 @@
         </div>
       </div>
 
-      <h3>5. Cross-Platform <code>netstat</code> &amp; Connection Table Commands</h3>
+      <h3>5. Connection Tables Across Firewalls &amp; Load Balancers</h3>
+      <table>
+        <thead>
+          <tr><th>Platform</th><th>Connection / Session Table</th><th>NAT / Translation &amp; Packet Capture</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Check Point (Gaia)</strong></td>
+            <td><code>fw tab -t connections -u</code><br/><code>fw ctl pstat</code> (table capacity/drops)</td>
+            <td><code>fw monitor -e "accept host(192.0.2.50);" -o cp.pcap</code><br/><code>cppcap -i eth0 -w cp.pcap</code></td>
+          </tr>
+          <tr>
+            <td><strong>F5 BIG-IP (TMOS)</strong></td>
+            <td><code>tmsh show sys connection cs-client-addr 192.0.2.50</code><br/><code>tmsh show sys connection ss-server-addr 10.10.20.15 all-properties</code></td>
+            <td><code>tmsh show ltm snat-translation</code><br/><code>tcpdump -ni 0.0:nnnp -s 0 -w /var/tmp/f5.pcap host 192.0.2.50</code></td>
+          </tr>
+          <tr>
+            <td><strong>Cisco ASA / FTD</strong></td>
+            <td><code>show conn address 192.0.2.50</code><br/><code>show conn detail</code> (flags: <code>U</code> up, <code>I</code> inbound, <code>O</code> outbound)</td>
+            <td><code>show xlate</code><br/><code>capture CAP1 interface outside match tcp host 192.0.2.50 any</code><br/><code>packet-tracer input inside tcp 10.10.10.5 12345 203.0.113.10 443</code></td>
+          </tr>
+          <tr>
+            <td><strong>Juniper SRX (Junos)</strong></td>
+            <td><code>show security flow session source-prefix 192.0.2.50</code><br/><code>show security flow session destination-prefix 203.0.113.10 extensive</code></td>
+            <td><code>show security nat source summary</code><br/><code>monitor traffic interface ge-0/0/0 no-resolve</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>6. Multi-Segment Capture Analysis (Client &harr; FW &harr; LB &harr; Server)</h3>
+      <div class="grid">
+        <div class="card">
+          <h4>1. Capture Simultaneously on Every Hop</h4>
+          <p>Sync NTP across devices and capture on <strong>Client</strong>, <strong>FW ingress/egress</strong>, <strong>F5 (<code>0.0:nnnp</code>)</strong>, and <strong>Backend Server</strong> at the same time.</p>
+        </div>
+        <div class="card">
+          <h4>2. Correlate Across NAT / SNAT</h4>
+          <p>When IPs/ports change at a FW or F5 SNAT, match flows using <strong>TCP Seq/Ack numbers</strong>, <strong>TLS ClientHello/SNI</strong>, or F5 <code>:nnnp</code> peer-flow trailers.</p>
+        </div>
+        <div class="card">
+          <h4>3. Isolate the Failing Hop</h4>
+          <p><strong>Seen on ingress, missing on egress</strong> = dropped by that FW/LB. <strong>Seen on egress, missing on peer</strong> = L2/L3 transit drop. <strong><code>RST</code> appears mid-path</strong> = check Source MAC + TTL.</p>
+        </div>
+      </div>
+
+      <h3>7. Cross-Platform <code>netstat</code> &amp; Capture Commands</h3>
       <pre><code># Windows: numeric IPs/ports + owning PID
 netstat -ano | findstr ESTABLISHED
 
