@@ -726,6 +726,27 @@ chrome://net-internals/#dns  -&gt;  Clear host cache</code></pre>
     </div>
   </section>
 
+  <section id="f5-iquery">
+    <div class="container">
+      <h2>F5 Platform: <code>iQuery</code> &amp; GTM (BIG-IP DNS) &harr; LTM Relationship</h2>
+      <div class="grid">
+        <div class="card">
+          <h4>What <code>iQuery</code> Does (TCP <code>4353</code>)</h4>
+          <p><code>iQuery</code> is F5's TLS-authenticated control protocol between <strong>BIG-IP DNS (GTM)</strong> and <strong>BIG-IP LTM</strong> (and across GTM sync-group peers). GTM uses it to pull real-time <strong>Virtual Server</strong> health, capacity metrics, and <strong>LDNS path probes</strong> (RTT/hops) for global DNS load balancing.</p>
+        </div>
+        <div class="card">
+          <h4>Trust, Certificates &amp; Common Failures</h4>
+          <p>Requires mutual SSL trust (<code>bigip_add</code> / <code>gtm_add</code>). If <strong>TCP <code>4353</code></strong> is blocked by a firewall or the BIG-IP device certificate expires, <code>iQuery</code> drops and GTM marks LTM Virtual Servers <strong>unknown/down</strong>, breaking GSLB failover.</p>
+        </div>
+      </div>
+      <pre><code># Verify iQuery &amp; GTM-to-LTM health on BIG-IP DNS (GTM)
+tmsh show gtm iquery
+iqdump &lt;ltm-self-ip&gt;
+tmsh show gtm server &lt;server-name&gt;
+bigip_add &lt;ltm-self-ip&gt;   # exchange device certs over SSH/4353</code></pre>
+    </div>
+  </section>
+
   <section id="tools">
     <div class="container">
       <h2>Bundled Python CLI Tools (Stdlib Only)</h2>
