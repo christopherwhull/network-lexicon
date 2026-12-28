@@ -109,6 +109,12 @@
       "title": "Build telemetry-netflow-and-qos skill",
       "status": "open",
       "notes": "gNMI/OpenConfig streaming telemetry, NetFlow/sFlow/IPFIX anomaly analysis, microburst/buffer-drop counters, and DSCP/ECN/PFC verification."
+    },
+    {
+      "id": "nl-t11",
+      "title": "NetScout (nGeniusONE / InfiniStreamNG / Packet Broker)",
+      "status": "open",
+      "notes": "Document NetScout ASI/nGeniusONE workflows, InfiniStreamNG continuous packet capture fed by passive optical TAPs, packet broker filtering/dedup, and app/network latency triage."
     }
   ]
 }
