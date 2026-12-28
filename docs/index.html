@@ -681,6 +681,39 @@ tcpdump -ni 0.0:nnnp -s 0 -w /var/tmp/f5_peer.pcap host 192.0.2.50</code></pre>
     </div>
   </section>
 
+  <section id="ttl-guide">
+    <div class="container">
+      <h2>TTL: Packets, Connections &amp; DNS Cache</h2>
+      <div class="grid">
+        <div class="card">
+          <h4>IP Packet TTL (Hop Limit)</h4>
+          <p>8-bit counter (<code>0–255</code>) decremented by `1` at every Layer 3 hop; prevents routing loops (drops at <code>0</code> with ICMP <em>Time Exceeded</em>). Defaults: <strong>Linux/macOS/Junos</strong> <code>64</code>, <strong>Windows</strong> <code>128</code>, <strong>Cisco</strong> <code>255</code>. Also used to spot spoofed middlebox <code>RST</code>s.</p>
+        </div>
+        <div class="card">
+          <h4>Connection / Session Idle TTL</h4>
+          <p>Stateful firewalls and LBs purge idle flows after a timer (e.g., TCP established <code>300 s–3600 s</code>, UDP <code>30 s–120 s</code>). Mismatched idle timers between client, FW, and F5 cause silent drops or <code>RST</code>s.</p>
+        </div>
+        <div class="card">
+          <h4>DNS Record TTL &amp; Negative Caching</h4>
+          <p>Seconds a resolver/OS/browser may cache a record (<code>60 s</code> before cutovers, <code>3600 s+</code> steady state). <strong>Negative TTL</strong> (SOA minimum) caches <code>NXDOMAIN</code> responses.</p>
+        </div>
+      </div>
+      <h3>Clearing DNS Caches</h3>
+      <pre><code># Windows (Client)
+ipconfig /displaydns
+ipconfig /flushdns
+
+# macOS
+sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder
+
+# Linux (systemd-resolved)
+resolvectl flush-caches
+
+# Browser (Chrome / Edge)
+chrome://net-internals/#dns  -&gt;  Clear host cache</code></pre>
+    </div>
+  </section>
+
   <section id="tools">
     <div class="container">
       <h2>Bundled Python CLI Tools (Stdlib Only)</h2>
