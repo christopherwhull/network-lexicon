@@ -426,6 +426,21 @@
           </tr>
         </tbody>
       </table>
+      <pre><code># Clearing Connection / Session Tables (ALWAYS filter by IP/port in prod — never flush all!)
+# F5 BIG-IP (tmsh)
+tmsh delete sys connection cs-client-addr 192.0.2.50
+tmsh delete sys connection cs-server-addr 203.0.113.10 cs-server-port 443
+
+# Cisco ASA / FTD
+clear conn address 192.0.2.50
+clear xlate address 192.0.2.50
+
+# Juniper SRX (Junos)
+clear security flow session source-prefix 192.0.2.50
+clear security flow session destination-prefix 203.0.113.10 destination-port 443
+
+# Check Point (Gaia) — delete specific connection or flush (fw tab -t connections -x -y is disruptive!)
+fw tab -t connections -u | grep -i &lt;hex-ip&gt;</code></pre>
 
       <h3>6. Multi-Segment Capture Analysis (Client &harr; FW &harr; LB &harr; Server)</h3>
       <div class="grid">
