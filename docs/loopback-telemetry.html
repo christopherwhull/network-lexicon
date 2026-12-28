@@ -132,6 +132,38 @@ set protocols bgp group IBGP local-address 10.255.0.1</code></pre>
     </div>
   </section>
 
+  <section>
+    <div class="container">
+      <h2>4. Routing, Device Management &amp; Network Automation</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Routing Stability (OSPF, BGP &amp; MPLS)</h3>
+          <p>
+            Using <code>Lo0</code> as the <strong>OSPF/BGP Router ID</strong> prevents router-ID flips when physical
+            interfaces go down. Peering <strong>iBGP / MP-BGP / EVPN</strong> between loopbacks
+            (<code>update-source Loopback0</code>) lets sessions survive any single link failure as long as the IGP
+            has an alternate path.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Single Management Target</h3>
+          <p>
+            SSH, NETCONF, RESTCONF, and gNMI all hit one predictable <code>/32</code> (or <code>/128</code>) IP—never
+            chasing which transit interface is currently reachable during a failover.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Why Automation Loves <code>Lo0</code></h3>
+          <p>
+            Ansible, Nornir, Terraform, and NetBox inventories map <strong>1:1</strong> from hostname
+            (<code>NA-AUS-CORE-01</code>) to <code>Lo0</code>. Golden-config Jinja2 templates stay idempotent, and
+            automated pre/post-change checks always poll the exact same endpoint.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <footer>
     <div class="container">
       <a href="./self-documenting-network.html">&larr; Self-Documenting Network</a> ·
