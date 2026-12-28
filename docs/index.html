@@ -599,6 +599,88 @@ tcpdump -ni 0.0:nnnp -s 0 -w /var/tmp/f5_peer.pcap host 192.0.2.50</code></pre>
     </div>
   </section>
 
+  <section id="qos-tagging">
+    <div class="container">
+      <h2>DSCP, 802.1p CoS &amp; MPLS EXP Tagging</h2>
+      <p style="color: var(--muted); max-width: 860px;">
+        <strong>CoS (802.1p PCP)</strong> is a 3-bit Layer 2 tag (<code>0–7</code>) inside the 802.1Q VLAN header—it is stripped on untagged access ports and across Layer 3 hops.
+        <strong>DSCP</strong> is a 6-bit Layer 3 tag (<code>0–63</code>) in the IPv4/IPv6 header that survives end-to-end routing.
+      </p>
+      <table>
+        <thead>
+          <tr><th>Traffic Class</th><th>DSCP</th><th>Decimal / Hex (ToS)</th><th>802.1p CoS / EXP</th><th>Drop Prec.</th><th>Queue / Treatment</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Network Control</td><td><code>CS6</code></td><td><code>48</code> (<code>0xC0</code>)</td><td><code>6</code></td><td>—</td><td>Routing/control-plane protection</td></tr>
+          <tr><td>Voice (RTP)</td><td><code>EF</code></td><td><code>46</code> (<code>0xB8</code>)</td><td><code>5</code></td><td>—</td><td>Strict Priority Queue (LLQ)</td></tr>
+          <tr><td>Signaling / Broadcast Video</td><td><code>CS5</code> / <code>CS4</code></td><td><code>40</code> (<code>0xA0</code>) / <code>32</code> (<code>0x80</code>)</td><td><code>5</code> / <code>4</code></td><td>—</td><td>Low-jitter real-time</td></tr>
+          <tr><td>Interactive Video</td><td><code>AF41</code> / <code>AF42</code> / <code>AF43</code></td><td><code>34</code> / <code>36</code> / <code>38</code></td><td><code>4</code></td><td>Low / Med / High</td><td>Guaranteed BW + WRED</td></tr>
+          <tr><td>Call Signaling / Critical</td><td><code>CS3</code> / <code>AF31</code></td><td><code>24</code> (<code>0x60</code>) / <code>26</code> (<code>0x68</code>)</td><td><code>3</code></td><td>Low</td><td>Guaranteed BW</td></tr>
+          <tr><td>Transactional Data</td><td><code>AF21</code> / <code>CS2</code></td><td><code>18</code> (<code>0x48</code>) / <code>16</code> (<code>0x40</code>)</td><td><code>2</code></td><td>Low</td><td>Assured forwarding + WRED</td></tr>
+          <tr><td>Scavenger / Bulk</td><td><code>CS1</code> / <code>AF11</code></td><td><code>8</code> (<code>0x20</code>) / <code>10</code> (<code>0x28</code>)</td><td><code>1</code></td><td>Low</td><td>Minimum BW / first to drop</td></tr>
+          <tr><td>Best Effort</td><td><code>DF</code> (<code>CS0</code>)</td><td><code>0</code> (<code>0x00</code>)</td><td><code>0</code></td><td>—</td><td>Default queue</td></tr>
+        </tbody>
+      </table>
+      <div class="grid">
+        <div class="card">
+          <h4>Trust Boundaries &amp; L2/L3 Mutation</h4>
+          <p><strong>Untrusted access ports:</strong> remark/reset markings on ingress (e.g., PCs -&gt; <code>DF</code>), except authenticated IP phones/APs (<code>trust dscp</code> / <code>trust cos</code>). <strong>L2 &harr; L3:</strong> switches map CoS &harr; DSCP at SVIs; MPLS PEs map DSCP &harr; EXP.</p>
+        </div>
+        <div class="card">
+          <h4>Cisco MQC vs. Junos CoS</h4>
+          <p><strong>Cisco:</strong> <code>class-map</code> -&gt; <code>policy-map</code> (<code>set dscp ef</code>, <code>priority percent 20</code>) -&gt; <code>service-policy</code>.<br/>
+          <strong>Junos:</strong> <code>classifiers</code> -&gt; <code>forwarding-classes</code> -&gt; <code>schedulers</code> -&gt; <code>rewrite-rules</code>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ntp-time">
+    <div class="container">
+      <h2>NTP (<code>pool.ntp.org</code>), Anycast Time &amp; Successor Protocols</h2>
+      <div class="grid">
+        <div class="card">
+          <h4><code>pool.ntp.org</code> (GeoDNS + Anycast DNS)</h4>
+          <p>A global volunteer cluster of Stratum 1/2 servers. <code>pool.ntp.org</code> uses <strong>GeoDNS</strong> (short-TTL DNS returning nearby unicast IPs) rather than one global Anycast VIP, avoiding BGP Anycast route flaps. By contrast, <code>time.cloudflare.com</code> and <code>time.google.com</code> run true <strong>Anycast</strong> NTP VIPs.</p>
+        </div>
+        <div class="card">
+          <h4>NTPv4 (RFC 5905, UDP <code>123</code>)</h4>
+          <p><strong>Stratum 0</strong> (GPS/atomic) &rarr; <strong>Stratum 1</strong> (primary) &rarr; <strong>Stratum 2–15</strong>. Uses 4 timestamps (<code>T1–T4</code>) to compute clock offset and round-trip delay. Requires symmetric paths for millisecond accuracy.</p>
+        </div>
+        <div class="card">
+          <h4>Successor Protocols: NTS, PTP &amp; Roughtime</h4>
+          <p><strong>NTS (RFC 8915):</strong> TLS 1.3 key exchange (TCP <code>4460</code>) + AEAD-authenticated NTP (UDP <code>123</code>).<br/>
+          <strong>PTP (IEEE 1588v2):</strong> Hardware-timestamped sub-microsecond sync (UDP <code>319</code>/<code>320</code> or L2 <code>0x88F7</code>).<br/>
+          <strong>Roughtime:</strong> Cryptographically signed, auditable time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="keepalives">
+    <div class="container">
+      <h2>Keepalives Across Every Layer</h2>
+      <p style="color: var(--muted); max-width: 860px;">
+        "Keepalive" is one of the most overloaded terms in networking. Depending on the layer, it either
+        <strong>detects dead peers</strong>, <strong>prevents firewall/NAT idle-timeout drops</strong>, or <strong>reuses connections</strong>.
+      </p>
+      <table>
+        <thead>
+          <tr><th>Layer / Protocol</th><th>Mechanism &amp; Default Timers</th><th>What It Actually Does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>TCP Keepalive</strong> (RFC 1122)</td><td>Empty/1-byte ACK probe after <code>2 hr</code> idle (Linux <code>7200s</code>), 9 retries</td><td>Detects dead peers / keeps FW/NAT state alive; off by default unless app enables <code>SO_KEEPALIVE</code>.</td></tr>
+          <tr><td><strong>HTTP Keep-Alive</strong></td><td><code>Connection: keep-alive</code> (HTTP/1.1 default)</td><td>Reuses one TCP socket for multiple HTTP requests—avoids repeated 3-way &amp; TLS handshakes.</td></tr>
+          <tr><td><strong>BGP Keepalive</strong></td><td><code>60 s</code> keepalive / <code>180 s</code> hold timer</td><td>19-byte BGP header sent over TCP <code>179</code> to prove the peer is alive; pair with <strong>BFD</strong> for sub-second failover.</td></tr>
+          <tr><td><strong>GRE Keepalive</strong></td><td><code>keepalive 10 3</code> (10 s interval, 3 retries)</td><td>Router encapsulates a return GRE packet inside GRE; brings <code>Tunnel0</code> line-protocol down if unreachable.</td></tr>
+          <tr><td><strong>IPsec DPD</strong></td><td>Dead Peer Detection (IKEv1/IKEv2)</td><td>On-demand <code>R-U-THERE</code> / <code>R-U-THERE-ACK</code> when traffic is idle, tearing down stale SAs.</td></tr>
+          <tr><td><strong>F5 / LB Health &amp; Idle</strong></td><td>Monitors (<code>5 s / 16 s</code>) + Profile Idle Timeout (<code>300 s</code>)</td><td>Monitors probe backend pool members; idle timeout purges stale flows (sends <code>RST</code> if enabled).</td></tr>
+          <tr><td><strong>BFD (RFC 5880)</strong></td><td>Sub-second UDP <code>3784</code> (e.g., <code>50 ms &times; 3 = 150 ms</code>)</td><td>Hardware/lightweight keepalive paired with OSPF, BGP, static routes, and SD-WAN tunnels.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
   <section id="tools">
     <div class="container">
       <h2>Bundled Python CLI Tools (Stdlib Only)</h2>
