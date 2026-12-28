@@ -888,6 +888,78 @@ ethtool -L eth0 combined 16              # match RSS queues to CPU cores
     </div>
   </section>
 
+  <section id="app-library">
+    <div class="container">
+      <h2>Enterprise Application Library &amp; CMDB Integration</h2>
+      <p style="color: var(--muted); max-width: 880px;">
+        When <strong>Security is not the enterprise source of truth</strong> for application dependencies,
+        <strong>Networking must maintain an Application Library</strong>. Without an authoritative map of
+        <em>what talks to what, on which ports, through which F5 VIPs and firewalls, and who owns it</em>,
+        firewall rules never retire, 2 AM outage triage stalls, and migrations break.
+      </p>
+
+      <div style="margin: 14px 0; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; overflow-x: auto;">
+        <svg viewBox="0 0 820 200" width="100%" style="max-width: 820px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11.5">
+          <defs>
+            <marker id="al-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ea1ff"/>
+            </marker>
+            <marker id="al-arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38d9a9"/>
+            </marker>
+          </defs>
+          <rect x="20" y="30" width="210" height="140" rx="8" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="125" y="55" fill="#4ea1ff" text-anchor="middle" font-weight="bold">CMDB (What Exists)</text>
+          <text x="125" y="80" fill="#e6ecff" text-anchor="middle">CIs, IPs, Hostnames</text>
+          <text x="125" y="100" fill="#e6ecff" text-anchor="middle">App Owners &amp; SLAs</text>
+          <text x="125" y="120" fill="#e6ecff" text-anchor="middle">Prod / Dev / DR Tags</text>
+          <text x="125" y="145" fill="#9aa8cc" text-anchor="middle">ServiceNow / NetBox</text>
+
+          <rect x="305" y="30" width="210" height="140" rx="8" fill="#090d1a" stroke="#38d9a9" stroke-width="2"/>
+          <text x="410" y="55" fill="#38d9a9" text-anchor="middle" font-weight="bold">Application Library</text>
+          <text x="410" y="80" fill="#e6ecff" text-anchor="middle">Flows (Src -&gt; Dst:Port)</text>
+          <text x="410" y="100" fill="#e6ecff" text-anchor="middle">F5 VIPs, Pools &amp; Monitors</text>
+          <text x="410" y="120" fill="#e6ecff" text-anchor="middle">FW Rules &amp; Zones</text>
+          <text x="410" y="145" fill="#9aa8cc" text-anchor="middle">CAB Impact &amp; Triage</text>
+
+          <rect x="590" y="30" width="210" height="140" rx="8" fill="#19223c" stroke="#ffb84d"/>
+          <text x="695" y="55" fill="#ffb84d" text-anchor="middle" font-weight="bold">Live Telemetry</text>
+          <text x="695" y="80" fill="#e6ecff" text-anchor="middle">NetFlow / IPFIX</text>
+          <text x="695" y="100" fill="#e6ecff" text-anchor="middle">F5 iQuery / Pool Health</text>
+          <text x="695" y="120" fill="#e6ecff" text-anchor="middle">FW Session / Hit Counts</text>
+          <text x="695" y="145" fill="#9aa8cc" text-anchor="middle">Validates Stale CIs</text>
+
+          <line x1="230" y1="75" x2="302" y2="75" stroke="#4ea1ff" stroke-width="2" marker-end="url(#al-arr)"/>
+          <line x1="305" y1="125" x2="233" y2="125" stroke="#38d9a9" stroke-width="2" marker-end="url(#al-arr-g)"/>
+          <line x1="590" y1="100" x2="518" y2="100" stroke="#ffb84d" stroke-width="2" marker-end="url(#al-arr)"/>
+        </svg>
+      </div>
+
+      <h3>Sample Application Library Entry</h3>
+      <pre><code>app_id: APP-1042-BILLING-PORTAL
+cmdb_ci: SVC-BILLING-PROD (Tier-1, Owner: FinTech-Platform, OnCall: #fintech-noc)
+dns_name: billing.example.com (TTL 60s, Split-Horizon)
+f5_vip: 203.0.113.10:443 (VS_BILLING_HTTPS, TLS 1.3 Offload, SNAT AutoMap)
+f5_pool: POOL_BILLING_WEB -> [10.10.20.11:8443, 10.10.20.12:8443]
+f5_monitor: /healthz (HTTP 200 "OK" — checks app + downstream DB)
+dependencies:
+  - FW-EXT-01: Internet -&gt; DMZ-WEB (TCP 443)
+  - FW-INT-01: DMZ-WEB -&gt; APP-TIER (TCP 8443) -&gt; DB-TIER (TCP 5432 PostgreSQL)
+  - Storage: APP-TIER -&gt; NFSv4 (TCP 2049)</code></pre>
+
+      <div class="card" style="border-left: 4px solid var(--warn);">
+        <h4>Callout: "Self-Documenting" Apps &amp; Being Buried at the F5 Healthcheck</h4>
+        <p>
+          Teams often claim an application is <em>"self-documenting"</em> because it exposes <code>/healthz</code>,
+          <code>/readyz</code>, or OpenAPI specs. In reality, that dependency knowledge ends up <strong>buried inside an F5
+          custom HTTP healthcheck</strong> on a Pool—with no owner, no downstream DB/NFS dependency note, and no CMDB link.
+          When the F5 monitor turns red at 2 AM, Networking sees a dead pool but has no idea whether the app crashed,
+          a downstream database timed out, or a firewall blocked port <code>5432</code>.
+        </p>
+      </div>
+    </div>
+  </section>
+
   <section id="tools">
     <div class="container">
       <h2>Bundled Python CLI Tools (Stdlib Only)</h2>
