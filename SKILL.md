@@ -1,0 +1,83 @@
+---
+name: network-lexicon
+description: >
+  Standalone enterprise network engineering lexicon, topology design guide, multi-layer
+  diagramming methodology, and existing-network mapping runbook. Covers canonical
+  terminology across topologies, redundancy patterns, routing, switching, SD-WAN, wireless,
+  security, F5 BIG-IP/ADC, physical rack/cabling infrastructure, topology archetype
+  selection (Use When / Avoid When), L1/L2/L3 & Combined L2/3 diagram separation rules,
+  and step-by-step discovery workflows for Cisco/Visio documentation. Use whenever naming
+  topology patterns, selecting a topology, documenting or mapping an existing network,
+  writing network architecture docs, reviewing Cisco/F5 designs, labeling Visio diagrams,
+  or standardizing network terminology. Triggers on: "what do you call",
+  "networking lexicon", "network terminology", "standard term", "glossary",
+  "cross-connected redundant pairs", "touchdown segment", "web-tier DMZ",
+  "Layer 3 diagram", "Layer 2 diagram", "combined L2/3 diagram", "map existing network",
+  "which topology", "subnet", "CIDR", "VLSM", "IPv6 addressing", "OSPF", "BGP", "iBGP", "eBGP", "route reflector", or whenever consistent enterprise networking vocabulary or diagram
+  methodology is needed in specs, docs, or diagrams.
+---
+
+# Network Lexicon Skill
+
+Provides a canonical, engineer-grade vocabulary, topology selection framework, multi-layer
+diagramming methodology, and network-mapping runbook for enterprise networking across Cisco
+Campus/WAN/SD-WAN/Wireless/Data Center, F5 BIG-IP/ADC, physical rack infrastructure, and
+Visio diagram documentation.
+
+## Core Principles
+
+1. **Use precise functional terms in documentation and diagrams.** Prefer unambiguous
+   engineering names (for example, **Cross-Connected Redundant Pairs** instead of informal
+   visual shorthand like "box with an X" or "bowtie").
+2. **Match vendor-native terminology accurately.** Use Cisco IOS-XE / NX-OS / SD-WAN terms
+   for Cisco gear and F5 TMOS / rSeries / VELOS terms for F5 ADCs without conflating them.
+3. **Keep diagram labels consistent with the lexicon.** Interface abbreviations (`Gi`, `Te`,
+   `Hu`, `Po`, `Vl`, `Lo`), hostname prefixes (`RTR`, `CORE`, `DS`, `AS`, `FW`, `WLC`, `AP`,
+   `LB`), and RFC 5737 documentation IP ranges follow `references/naming-and-abbreviations.md`.
+4. **Extend the lexicon as standards evolve.** When the user adopts a new house term or
+   preferred phrasing, append it to the appropriate `references/*.md` file so future docs,
+   diagrams, and `cisco-visio` specs stay aligned.
+5. **Separate protocol layers and weigh HA complexity.** Draw separate Layer 3, Layer 2,
+   and Layer 1 diagrams (plus rare Combined L2/3 views when diagnosing cross-layer
+   interactions) rather than crowding everything onto one sheet, and evaluate topology
+   choices against HA, security, and operational complexity trade-offs.
+
+## Reference Catalog
+
+Load the specific reference file needed for the current task:
+
+| Reference | Covers |
+|-----------|--------|
+| [`references/topology-and-architecture.md`](./references/topology-and-architecture.md) | Redundancy & pair patterns (**Cross-Connected Redundant Pairs**, Full-Mesh Quad, Bowtie / Clos, N+1, HA complexity & monitoring), 3-Tier & Collapsed Core campus, Spine-Leaf DC, **Touchdown Segment**, **Web-Tier DMZ**, Internal Firewalls, Hub-and-Spoke, Ring, MDF/IDF/Demarc, EIA-310 racks, cabling & optics, and the **8-Archetype Selection Matrix (Use When / Avoid When)** |
+| [`references/protocols-and-routing.md`](./references/protocols-and-routing.md) | L2 switching (VLAN, 802.1Q, Native VLAN hardening, Store-and-Forward vs. Cut-Through, unknown unicast flooding, LACP flow pinning & single-chassis scope, vPC/MLAG, STP 16-hop ceiling), L3 routing (OSPF, BGP, EIGRP, VRF, ECMP, BFD), FHRP (HSRP/VRRP/GLBP + failover alerting), WAN & SD-WAN (TLOC, OMP, overlay/underlay), Wireless (WLC, CAPWAP, PoE), Security & F5 BIG-IP/ADC (single-stage NAT & TLS offload placement) |
+| [`references/naming-and-abbreviations.md`](./references/naming-and-abbreviations.md) | Standard Cisco interface abbreviations, device/site naming conventions, RFC 1918 / RFC 5737 / private ASN ranges, and preferred vs. avoided phrasing for documentation |
+| [`references/diagram-methodology.md`](./references/diagram-methodology.md) | Multi-layer diagram separation (L3, L2, L1, Combined L2/3), Security Order vs. Traffic-Flow Order, Perpendicular-Axis Convention, overlay diagrams, whiteboard shorthand vs. Visio masters, and direct mapping to `cisco-visio` specs |
+| [`references/network-mapping-runbook.md`](./references/network-mapping-runbook.md) | 4-phase discovery runbook for documenting existing networks: L3 core-outward routing crawl, L2 trunk/CDP/LLDP/MAC-table discovery, L1 cabling/patch-panel/cabinet mapping, and handoff to `cisco-visio` specs |
+| [`references/subnetting-ipv4-ipv6.md`](./references/subnetting-ipv4-ipv6.md) | IPv4 CIDR/mask/wildcard/VLSM/summarization, IPv6 addressing (GUA/ULA/link-local, /48-/64-/127 planning), special ranges, planning checklist; verify with [`scripts/subnet_calc.py`](./scripts/subnet_calc.py) |
+| [`references/ospf.md`](./references/ospf.md) | OSPFv2/v3: areas & LSA types, DR/BDR, adjacency checklist, stub/NSSA, cost/reference-bandwidth, IOS-XE config, verification & troubleshooting |
+| [`references/bgp.md`](./references/bgp.md) | eBGP vs. iBGP, route reflectors, next-hop-self, best-path order, local-pref/prepend/MED/communities, IOS-XE config (IPv4/IPv6), policy & security, internet-edge/DC patterns |
+
+## High-Frequency Preferred Terms (Quick Reference)
+
+| Informal / Ambiguous | Preferred Standard Term | Notes |
+|----------------------|-------------------------|-------|
+| "Box with a cross" / "X between pairs" | **Cross-Connected Redundant Pairs** | 2 upper ↔ 2 lower HA devices with vertical + crossing diagonal uplinks (and optional peer links). Use *Full-Mesh Quad ($K_4$)* when emphasizing all 6 links, or *2×2 Clos / Bowtie* when peer links are absent. |
+| "Two uplinks to two switches" | **Dual-Homed** | Single device connected to two upstream devices (e.g. access switch dual-homed to DS-01 & DS-02). |
+| "Two ISPs" | **Dual-Homed WAN** / **Multi-Homed WAN** | *Dual-homed* = 2 circuits (single or dual ISP); *Multi-homed* = 2+ independent ISPs (typically eBGP). |
+| "Bundled link" / "Bonded ports" | **Port-Channel (EtherChannel / LAG)** | Specify `LACP` (802.3ad) when active negotiation is used; `vPC` (Nexus) or `MEC` (StackWise Virtual) across two chassis. |
+| "Virtual gateway" | **FHRP VIP** (`HSRP` / `VRRP` / `GLBP`) | State protocol, group ID, VIP, and Active/Standby priorities. |
+| "Wi-Fi box" / "AP" | **WAP** or **Access Point (AP)** | Use `AP` in compact diagram labels (`AP-01`), `WAP` or `Access Point` in prose; always note PoE standard/watts (`802.3at` / `24W PoE`). |
+| "Server room" / "Closet" | **MDF** (Main Distribution Frame) / **IDF** (Intermediate Distribution Frame) | Use `MDF` for primary building/campus telecom room and `IDF` for floor/wing closets. |
+| "Rack slots" / "Rack height" | **RU** or **U** (EIA-310 Rack Unit, `1.75 in`) | Always number bottom-to-top (`U1` at the bottom, `U42` at the top). |
+| "Load balancer VIP" (F5) | **Virtual Server (VS)** + **Pool** / **Pool Members** / **Nodes** | F5 distinguishes *Node* (IP), *Pool Member* (`IP:port`), and *Virtual Server* (listener). |
+| "WAN transit VLAN" | **Touchdown Segment** | Dedicated VLAN housing external/WAN routers behind an internal router or firewall control point for ACLs, protocol isolation, and route summarization. |
+| "Diagram layout order" | **Security Order** / **Traffic-Flow Order** | *Security Order* places untrusted/Internet at top and most privileged segments at bottom; *Traffic-Flow Order* puts clients on one side and servers on the other. |
+| "Mixed L2+L3 drawing" | **Combined Layer 2/3 Diagram** | Rare diagnostic view exposing hidden L2 cascading or HSRP path asymmetry on L2/L3 switches that look redundant on a pure L3 diagram. |
+| "One extra spare" | **N+1 Redundancy** | Deploying one more device/component than required so a single failure does not impact availability (most effective across separate switches/power feeds). |
+
+## Workflow When Invoked
+
+1. Identify the domain(s) involved (topology & archetype selection, subnetting/addressing, OSPF, BGP, protocols/routing/switching, SD-WAN, wireless, security, F5, physical/rack, naming, multi-layer diagram methodology, or existing-network mapping).
+2. Read the matching reference file(s) under `references/`.
+3. Apply the preferred terms, separation rules, and topology trade-offs consistently across any explanation, design doc, JSON spec, or `cisco-visio` diagram output.
+4. If the user asks to define or standardize a new term, update the appropriate `references/*.md` file (and `SKILL.md` quick reference if high-frequency) and log the update in `C:\Users\chris\Projects\logger.json`.

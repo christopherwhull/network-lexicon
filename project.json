@@ -1,0 +1,40 @@
+{
+  "_rules": {
+    "description": "Rules for maintaining network-lexicon",
+    "version": "Increment minor version (1.x.0) for new reference modules or sections, patch (1.0.x) for edits within existing files",
+    "log_all_changes": "Every change to this file or meaningful skill update must be logged with date (YYYY-MM-DD), time (HH:MM:SS, 24-hour local time), action (3-6 words), and detail (one specific sentence) in C:\\Users\\chris\\Projects\\logger.json",
+    "sanitization": "Use only RFC 5737 / RFC 1918 / RFC 5398 / RFC 6996 documentation ranges in examples; never embed real customer IPs or inventories"
+  },
+  "name": "network-lexicon",
+  "version": "1.1.0",
+  "description": "Standalone enterprise network engineering lexicon, topology archetype selection matrix, multi-layer diagramming methodology (L3/L2/L1 & Combined L2/3), and existing-network mapping runbook for Cisco/F5/Visio documentation.",
+  "owner": {
+    "name": "Christopher Hull",
+    "github": "https://github.com/christopherwhull"
+  },
+  "status": "active",
+  "created": "2026-12-28",
+  "skill_file": "SKILL.md",
+  "readme": "README.md",
+  "references": [
+    "references/topology-and-architecture.md",
+    "references/protocols-and-routing.md",
+    "references/naming-and-abbreviations.md",
+    "references/diagram-methodology.md",
+    "references/network-mapping-runbook.md",
+    "references/subnetting-ipv4-ipv6.md",
+    "references/ospf.md",
+    "references/bgp.md"
+  ],
+  "scripts": [
+    "scripts/subnet_calc.py"
+  ],
+  "hints": {
+    "discovery": {
+      "antigravity": "Registered directly from workspace root via .agents/skills.json (include_only: [\"network-lexicon\"], excluded from .claude/skills entry to prevent duplicates).",
+      "claude_code": "Exposed via NTFS directory junction at .claude/skills/network-lexicon pointing to C:\\Users\\chris\\Projects\\network-lexicon."
+    },
+    "companion_skill": "cisco-visio (.claude/skills/cisco-visio/SKILL.md) consumes these terms, separation rules, and layout conventions when generating .vsdx diagrams and racks.",
+    "source_attribution": "2026-12-28 enrichment distilled from Kevin Dooley, 'The no-sweat guide to network topology' (Auvik Networks Inc., 2024)."
+  }
+}
