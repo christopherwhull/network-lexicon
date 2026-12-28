@@ -159,8 +159,20 @@
             <tr><td><strong>Hub-and-Spoke</strong></td><td>Geographically dispersed sites -&gt; central DC</td><td>Heavy spoke-to-spoke VoIP/traffic</td></tr>
             <tr><td><strong>Ring (Access / Core)</strong></td><td>Minimal-link redundancy across floors/closets</td><td>&gt;16 STP hops or high-throughput real-time traffic</td></tr>
             <tr><td><strong>Internal Firewalls</strong></td><td>Parallel sensitive zones (PCI, HR, dev/test)</td><td>High east-west throughput across zones</td></tr>
+            <tr><td><strong>Spine-Leaf (Clos Fabric)</strong></td><td>Data center east-west traffic, predictable 2-hop latency, L3 ECMP scaling</td><td>Small branch offices or environments requiring L2-only spanning tree</td></tr>
+            <tr><td><strong>Super-Spine / Backbone</strong></td><td>Interconnecting multiple Spine-Leaf pods or campus/WAN core rings</td><td>Single-building flat networks where Collapsed Core suffices</td></tr>
           </tbody>
         </table>
+        <div class="grid">
+          <div class="card">
+            <h4>Spine-Leaf &amp; Super-Spine</h4>
+            <p>Every <strong>Leaf</strong> connects to every <strong>Spine</strong> (full bipartite mesh, equal hop count, L3 ECMP, no leaf-to-leaf or spine-to-spine links). Add a <strong>Super-Spine</strong> tier to scale across multiple DC pods.</p>
+          </div>
+          <div class="card">
+            <h4>Backbone &amp; Collapsed Core</h4>
+            <p><strong>Backbone / Core Rings</strong> link fixed form-factor core switches with high-speed 10G/40G/100G or LACP bundles. <strong>Collapsed Core</strong> merges Core + Distribution into one HA pair for smaller campuses.</p>
+          </div>
+        </div>
       </div>
 
       <div id="diag" class="tab-pane">
