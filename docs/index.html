@@ -390,6 +390,12 @@
           <h4>Why Both IP &amp; MAC Matter on LB / FW Paths</h4>
           <p>A firewall or F5 LB often <strong>spoofs the peer's Source IP</strong> when sending an <code>RST</code> (e.g., idle timeout or strict-TCP drop). Check the <strong>Ethernet Source MAC</strong> and <strong>IP TTL</strong> in <code>tcpdump</code>/Wireshark: a spoofed middlebox <code>RST</code> carries the <strong>LB/FW's MAC</strong> and a different TTL than the real server.</p>
         </div>
+        <div class="card">
+          <h4>Flagging Unexpected <code>RST</code>s</h4>
+          <p><strong>Wireshark:</strong> <code>tcp.flags.reset == 1</code> (look for <code>RST</code> mid-stream without prior <code>FIN</code>).<br/>
+          <strong>tcpdump:</strong> <code>tcpdump -nn -e 'tcp[tcpflags] &amp; tcp-rst != 0'</code> (<code>-e</code> prints Source MAC).<br/>
+          <strong>F5 BIG-IP:</strong> <code>tmsh modify sys db tm.rstcause.log value enable</code> (logs exact reset reason to <code>/var/log/ltm</code>).</p>
+        </div>
       </div>
 
       <h3>5. Cross-Platform <code>netstat</code> &amp; Connection Table Commands</h3>
