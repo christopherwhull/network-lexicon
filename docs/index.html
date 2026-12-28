@@ -508,11 +508,12 @@ netstat -antp | awk '{print $6}' | sort | uniq -c
 show tcp brief
 show system connections
 
-# F5 BIG-IP (tmsh) Connection Table
-tmsh show sys connection
+# F5 BIG-IP (tmsh) Connection Table — Filter &amp; Sort
 tmsh show sys connection cs-client-addr 192.0.2.50
 tmsh show sys connection cs-server-addr 203.0.113.10 cs-server-port 443
-tmsh show sys connection ss-server-addr 10.10.20.15 all-properties
+tmsh show sys connection ss-server-addr 10.10.20.15 ss-server-port 2049 all-properties
+tmsh show sys connection protocol tcp age 300   # filter connections idle/aged &gt;= 300s
+tmsh show sys connection | awk '{print $1}' | cut -d: -f1 | sort | uniq -c | sort -nr | head -20  # top client IPs
 tmsh show ltm virtual &lt;vs-name&gt;
 
 # F5 BIG-IP (tmsh) Syslog &amp; High-Speed Logging (HSL)
