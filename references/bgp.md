@@ -138,6 +138,7 @@ router bgp 64500
 - **Data center:** eBGP-only leaf-spine (unique ASN per leaf or per rack, shared spine ASN) with ECMP (`maximum-paths`), or iBGP/EVPN overlay on an OSPF/eBGP underlay.
 - **Campus/WAN:** OSPF as IGP, iBGP with RR for service/VRF routes, eBGP at the WAN/cloud edge.
 - **SD-WAN interaction:** BGP commonly exchanges service-VPN routes with the LAN/DC; OMP carries them across the overlay.
+- **Null Routing (`Null0` / `discard`) Trash Traffic & RTBH:** Drops unwanted/bogon/DDoS traffic in hardware (ASIC/CEF) at line rate with zero CPU impact. Cisco: `ip route 198.51.100.50 255.255.255.255 Null0` (or BGP RTBH community `65535:666`); Junos: `set routing-options static route 198.51.100.50/32 discard`. Always anchor BGP aggregates with a `Null0`/`discard` route to prevent routing loops.
 
 ## 8. Diagram & Naming Conventions
 - Show ASNs on cloud/router labels (`ISP-1 AS64496`, matching the existing `cisco-visio` sample convention).
