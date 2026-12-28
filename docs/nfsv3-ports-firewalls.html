@@ -87,6 +87,15 @@
           4) The firewall drops the new <code>SYN</code> as out-of-state, locking out mounts until the firewall's idle timer expires or the stale session is cleared.
         </p>
       </div>
+      <div class="card">
+        <h3>The LB + Firewall Trap: Keepalives Lock Out Ports Indefinitely</h3>
+        <p>
+          When a <strong>Load Balancer (e.g., F5)</strong> sits in front of the firewall (or between client and server),
+          <strong>TCP keepalives</strong> or RPC probes keep refreshing the firewall/LB idle timer—so the zombie
+          <code>ESTABLISHED</code> session <strong>never ages out</strong>. Each retry burns another <code>resvport</code>
+          until the entire <code>665–1023</code> pool is locked out permanently until you manually clear the LB and firewall connection tables.
+        </p>
+      </div>
     </div>
   </section>
 
