@@ -368,7 +368,19 @@
         </tbody>
       </table>
 
-      <h3>3. Cross-Platform <code>netstat</code> Commands</h3>
+      <h3>3. SYN Without ACK at Firewalls &amp; Hosts</h3>
+      <div class="grid">
+        <div class="card">
+          <h4><code>SYN</code> Sent, No <code>SYN-ACK</code> (Client in <code>SYN_SENT</code>)</h4>
+          <p>Outbound <code>SYN</code> is blocked by a firewall/ACL, routed into a blackhole, or the destination host's service is down/firewalled (dropped silently instead of sending <code>RST</code>).</p>
+        </div>
+        <div class="card">
+          <h4><code>SYN</code> + <code>SYN-ACK</code>, No Final <code>ACK</code> (Server in <code>SYN_RCVD</code>)</h4>
+          <p>Classic <strong>asymmetric routing</strong> across a stateful firewall (<code>SYN-ACK</code> bypasses the firewall, or <code>ACK</code> hits a different firewall that has no state), <strong>SYN flood</strong>, or client-side drop.</p>
+        </div>
+      </div>
+
+      <h3>4. Cross-Platform <code>netstat</code> &amp; Connection Table Commands</h3>
       <pre><code># Windows: numeric IPs/ports + owning PID
 netstat -ano | findstr ESTABLISHED
 
