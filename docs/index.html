@@ -441,6 +441,10 @@
           <h4>3. Isolate the Failing Hop</h4>
           <p><strong>Seen on ingress, missing on egress</strong> = dropped by that FW/LB. <strong>Seen on egress, missing on peer</strong> = L2/L3 transit drop. <strong><code>RST</code> appears mid-path</strong> = check Source MAC + TTL.</p>
         </div>
+        <div class="card">
+          <h4>4. Wireshark <a href="https://wiki.wireshark.org/TRANSUM">TRANSUM</a> (Network vs. App)</h4>
+          <p>Enable <em>Analyze &rarr; Enabled Protocols &rarr; TRANSUM</em> to split transaction latency into <strong>Service Time</strong> (server/app processing) vs. <strong>Spread / Network Time</strong> (wire/retransmission delay), proving whether slowness is network or application.</p>
+        </div>
       </div>
 
       <h3>7. Cross-Platform <code>netstat</code> &amp; Capture Commands</h3>
