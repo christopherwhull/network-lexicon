@@ -26,6 +26,7 @@ topology* (Auvik, 2024).
 - `references/mpls.md` — MPLS labels, LDP, L3VPN (VRF/RD/RT), L2VPN/EVPN, SR-MPLS, Cisco/Junos verification
 - `references/tcp-mss-and-buffers.md` — TCP mechanics, BDP, MTU/MSS clamping, PMTUD, switch buffers, microbursts, QoS
 - `references/qos-dscp-cos.md` — DSCP, 802.1p CoS, MPLS EXP mapping, and Cisco MQC vs. Junos CoS
+- `references/dhcp-dns-ip-helper.md` — DHCP/DHCPv6, DNS, and IP Helper / DHCP Relay on Cisco & Juniper
 - `scripts/subnet_calc.py` — stdlib subnet/VLSM/summary/IPv6 planning helper
 - `scripts/route_audit.py` — stdlib offline auditor for pasted Cisco/Junos route output (`samples/` included)
 - `project.json` — Standalone project manifest and maintenance rules
