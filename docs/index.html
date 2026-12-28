@@ -747,6 +747,39 @@ bigip_add &lt;ltm-self-ip&gt;   # exchange device certs over SSH/4353</code></pr
     </div>
   </section>
 
+  <section id="unix-tcp-tuning">
+    <div class="container">
+      <h2>Unix/Linux High-Concurrency TCP Tuning (<code>somaxconn</code> &amp; Queues)</h2>
+      <div class="grid">
+        <div class="card">
+          <h4>Handshake Queues (<code>SYN_RCVD</code> &amp; Accept)</h4>
+          <p><strong><code>net.ipv4.tcp_max_syn_backlog</code>:</strong> Max half-open (<code>SYN_RCVD</code>) connections.<br/>
+          <strong><code>net.core.somaxconn</code>:</strong> Max completed connections waiting in the app's <code>accept()</code> queue (silent drops/resets occur if <code>Recv-Q &gt; Send-Q</code>).<br/>
+          <strong><code>net.ipv4.tcp_syncookies = 1</code>:</strong> Prevents SYN queue exhaustion.</p>
+        </div>
+        <div class="card">
+          <h4>Established Connections &amp; Ephemeral Ports</h4>
+          <p><strong>File Descriptors:</strong> Every socket uses 1 FD—raise <code>fs.file-max</code> and <code>ulimit -n</code> (<code>1048576</code>).<br/>
+          <strong>Ephemeral Ports:</strong> Widen <code>ip_local_port_range</code> and enable <code>tcp_tw_reuse = 1</code> for high-rate outbound clients/proxies.</p>
+        </div>
+      </div>
+      <pre><code># /etc/sysctl.d/99-tcp-scale.conf
+net.core.somaxconn = 65535
+net.ipv4.tcp_max_syn_backlog = 65535
+net.core.netdev_max_backlog = 16384
+net.ipv4.tcp_syncookies = 1
+net.ipv4.ip_local_port_range = 1024 65535
+net.ipv4.tcp_tw_reuse = 1
+net.ipv4.tcp_fin_timeout = 15
+fs.file-max = 2097152
+
+# Apply &amp; verify listen-queue overflows
+sysctl --system
+ss -lnt
+nstat -az TcpExtListenOverflows TcpExtListenDrops</code></pre>
+    </div>
+  </section>
+
   <section id="tools">
     <div class="container">
       <h2>Bundled Python CLI Tools (Stdlib Only)</h2>
