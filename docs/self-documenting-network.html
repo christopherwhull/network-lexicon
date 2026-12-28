@@ -70,7 +70,11 @@ interface Vlan20
 ! IPAM Automated PTRs:
 ! 10.10.20.1 -&gt; gw-vl20-hsrp.site10.corp.local
 ! 10.10.20.2 -&gt; ds01-vl20.site10.corp.local
-! 10.10.20.3 -&gt; ds02-vl20.site10.corp.local</code></pre>
+! 10.10.20.3 -&gt; ds02-vl20.site10.corp.local
+
+! WAN Circuit Convention (/30 or /31): Low IP = PE (Provider Edge / GW), High IP = CE (Customer Edge)
+! PE (Provider Edge): Carrier router at the ISP edge -> 198.51.100.1/30 (or .0/31)
+! CE (Customer Edge): Subscriber router on-prem     -> 198.51.100.2/30 (or .1/31)</code></pre>
     </div>
   </section>
 
