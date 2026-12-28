@@ -152,7 +152,7 @@
           <thead><tr><th>Archetype</th><th>Use When</th><th>Avoid When</th></tr></thead>
           <tbody>
             <tr><td><strong>Single Switch</strong></td><td>Very small office, &lt;100 m runs, simplicity first</td><td>Outage unacceptable or &gt;1 switch needed</td></tr>
-            <tr><td><strong>Single Switch + Internet</strong></td><td>Small office with minimal hardware</td><td>Need public DMZ or rapid growth (never put Internet on internal VLAN)</td></tr>
+            <tr><td><strong>Single Switch + Internet</strong></td><td>Small office with minimal hardware</td><td>Need public DMZ or rapid growth (never put Internet on an <em>internal</em> LAN switch; use a dedicated <strong>Internet Demarc Switch</strong> for outside SPANs/HA fan-out)</td></tr>
             <tr><td><strong>Touchdown Segment</strong></td><td>Isolating WAN routers behind an ACL/routing boundary</td><td>Huge external router count or extreme WAN throughput</td></tr>
             <tr><td><strong>Three-Tier</strong></td><td>Large enterprise scaling to 100k+ endpoints</td><td>Small sites or heavy inter-zone firewalling</td></tr>
             <tr><td><strong>Web-Tier DMZ</strong></td><td>Internet-facing apps with presentation/app/DB tiers</td><td>Internal-only apps; place LB inside perimeter FW</td></tr>
