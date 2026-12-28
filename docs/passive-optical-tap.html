@@ -116,6 +116,14 @@
           <p>Install passive optical TAPs <strong>when you rack your high-usage devices</strong>. Because they contain only glass/fiber (no power, fans, CPU, or firmware), their MTBF <strong>exceeds the rack and the roof it sits under</strong>—and you never need a risky maintenance window to break production fiber during an outage.</p>
         </div>
       </div>
+      <h2>3. When You Must Use Switch SPAN (Cisco &amp; Juniper)</h2>
+      <pre style="font-family: ui-monospace, Menlo, Consolas, monospace; background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px; overflow-x: auto; font-size: 0.86rem; color: #dbe6ff;"><code>! Cisco IOS-XE / Catalyst Local SPAN (use RSPAN/ERSPAN for remote capture)
+monitor session 1 source interface Gi1/0/1 both
+monitor session 1 destination interface Gi1/0/48 encapsulation replicate
+
+! Juniper Junos Port Mirroring
+set forwarding-options port-mirroring input rate 1
+set forwarding-options port-mirroring family inet output interface ge-0/0/48.0</code></pre>
     </div>
   </section>
 
