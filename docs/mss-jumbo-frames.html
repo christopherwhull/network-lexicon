@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MSS, Jumbo Frames &amp; Full-Proxy Load Balancers — network-lexicon</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --panel-2: #19223c;
+      --border: #263253;
+      --text: #e6ecff;
+      --muted: #9aa8cc;
+      --accent: #4ea1ff;
+      --accent-2: #38d9a9;
+      --warn: #ffb84d;
+      --code-bg: #090d1a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 16, 32, 0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .inner { display: flex; align-items: center; justify-content: space-between; height: 58px; }
+    .brand { font-weight: 700; font-size: 1.05rem; color: #fff; }
+    .brand span { color: var(--accent-2); }
+    .nav-links { display: flex; gap: 18px; font-size: 0.92rem; }
+    .hero { padding: 48px 0 32px; border-bottom: 1px solid var(--border); }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: rgba(78, 161, 255, 0.14); color: var(--accent);
+      border: 1px solid rgba(78, 161, 255, 0.35);
+      font-size: 0.8rem; font-weight: 600; margin-bottom: 12px;
+    }
+    h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 12px; }
+    h2 { font-size: 1.4rem; margin: 36px 0 12px; color: #fff; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    p { margin: 0 0 14px; }
+    .muted { color: var(--muted); }
+    .callout {
+      border-left: 4px solid var(--warn);
+      background: rgba(255, 184, 77, 0.08);
+      padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 18px 0;
+    }
+    .callout strong { color: var(--warn); }
+    pre {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px 16px; overflow-x: auto;
+      font-size: 0.88rem; line-height: 1.5; color: #d6e4ff;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+    table {
+      width: 100%; border-collapse: collapse; margin: 18px 0;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    th { background: var(--panel-2); color: #fff; font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    ul { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    footer { margin-top: 48px; padding: 24px 0 40px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container inner">
+      <a class="brand" href="index.html">network-<span>lexicon</span></a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="passive-optical-tap.html">Optical TAPs</a>
+        <a href="three-tier-app-troubleshooting.html">3-Tier App</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <span class="badge">Multi-Segment &amp; Transport</span>
+      <h1>MSS, Jumbo Frames &amp; What Happens Beyond the Load Balancer</h1>
+      <p class="muted">
+        How Clients and Servers determine <strong>MSS</strong> and <strong>MTU</strong> during the TCP handshake,
+        where <strong>Firewalls, SDN overlays, and tunnels</strong> break Path MTU Discovery, and why it still
+        matters <strong>beyond a full-proxy Load Balancer</strong>.
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <h2>1. How Client &amp; Server Determine MSS</h2>
+    <p>
+      <strong>MTU</strong> (Maximum Transmission Unit) is a Layer 3 limit (<code>1500 B</code> standard Ethernet,
+      <code>9000 B</code> Jumbo Frames). <strong>MSS</strong> (Maximum Segment Size) is the Layer 4 TCP payload limit
+      calculated from the local interface MTU minus IP and TCP headers:
+    </p>
+    <ul>
+      <li><strong>IPv4 Standard:</strong> <code>1500 - 20 (IPv4) - 20 (TCP) = 1460 B</code> (<code>1448 B</code> with 12 B TCP Timestamps)</li>
+      <li><strong>IPv6 Standard:</strong> <code>1500 - 40 (IPv6) - 20 (TCP) = 1440 B</code></li>
+      <li><strong>Jumbo Frames (9000 B):</strong> <code>9000 - 20 - 20 = 8960 B</code></li>
+    </ul>
+    <p>
+      During the TCP 3-way handshake, the Client sends its receive MSS in the <code>SYN</code>, and the Server sends its
+      receive MSS in the <code>SYN-ACK</code>. <strong>MSS is not negotiated to a single value</strong>—each side simply
+      promises not to send segments larger than the peer's advertised MSS. If an intermediate link has a smaller MTU,
+      <strong>Path MTU Discovery (PMTUD)</strong> relies on <code>DF=1</code> and <code>ICMP Type 3 Code 4 (Fragmentation Needed)</code>
+      to tell the sender to shrink its packet size.
+    </p>
+
+    <h2>2. Where Firewalls, SDN, and Tunnels Get in the Way</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Middlebox / Overlay</th>
+          <th>Overhead / Behavior</th>
+          <th>Failure Mode</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Firewalls + IPsec / GRE</strong></td>
+          <td>Adds 24–80 B encapsulation; blocks ICMP</td>
+          <td><strong>PMTUD Blackhole:</strong> <code>SYN</code>/<code>GET</code> succeed, large TLS certs or SQL/API payloads hang. Fix with <code>ip tcp adjust-mss 1360</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>SDN / VXLAN / Geneve (NSX, ACI)</strong></td>
+          <td>Adds ~50 B outer UDP/VXLAN header</td>
+          <td>If underlay switches are <code>1500 B</code> instead of <code>9000 B</code> (or <code>&ge;1600 B</code>), inner <code>1500 B</code> frames drop silently.</td>
+        </tr>
+        <tr>
+          <td><strong>Jumbo Frame Mismatch</strong></td>
+          <td>Host A at <code>9000 B</code>, Host B or SVI at <code>1500 B</code></td>
+          <td>Asymmetric drops on large responses; small pings (<code>64 B</code>) pass, <code>ping -M do -s 8972</code> fails.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>3. Does It Matter Beyond the Load Balancer?</h2>
+    <div class="callout">
+      <strong>Yes—because F5 BIG-IP (Standard Virtual Server) is a Full TCP Proxy:</strong>
+      The F5 terminates the client-side TCP connection (<code>tcp-wan-optimized</code>) and opens a
+      <strong>separate</strong> server-side TCP connection (<code>tcp-lan-optimized</code>) to the pool member.
+    </div>
+    <ul>
+      <li>
+        <strong>Independent MSS on Each Side:</strong> The client-side leg may clamp to <code>MSS 1360</code> over an
+        IPsec/SD-WAN link, while the server-side leg can negotiate <code>MSS 1460</code> or even Jumbo
+        <code>MSS 8960</code> if the server VLAN is <code>9000 B</code>.
+      </li>
+      <li>
+        <strong>Why It Still Breaks Beyond the LB:</strong> If the F5 server-side VLAN is configured for
+        <code>9000 B</code> Jumbo Frames, but a downstream switch, hypervisor vSwitch, or <strong>Internal Tier Firewall</strong>
+        between Web and App/DB is <code>1500 B</code> and drops ICMP <code>Fragmentation Needed</code>, the
+        <strong>server-side leg blackholes</strong> even though the client-side leg is healthy.
+      </li>
+      <li>
+        <strong>FastL4 Exception:</strong> A <code>FastL4</code> Virtual Server is <em>not</em> a full proxy—it
+        forwards the client's <code>SYN</code> and MSS straight through to the backend host, so end-to-end PMTUD and
+        MSS clamping apply across the entire path.
+      </li>
+    </ul>
+
+    <footer>
+      Part of the <a href="index.html#tcp-netstat">network-lexicon</a> Multi-Segment Troubleshooting guide.
+    </footer>
+  </main>
+</body>
+</html>
