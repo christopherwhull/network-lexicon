@@ -836,7 +836,8 @@ bigip_add &lt;ltm-self-ip&gt;   # exchange device certs over SSH/4353</code></pr
         <div class="card">
           <h4>NFSv3, Low Ports (<code>&lt; 1024</code>) &amp; Port Reuse</h4>
           <p><strong>Privileged Ports:</strong> NFSv3 <code>secure</code> exports require client source ports <strong>&lt; 1024</strong> (<code>resvport</code>), leaving &lt; 400 usable ports—high churn or <code>nconnect</code> quickly hits <code>TIME_WAIT</code> exhaustion.<br/>
-          <strong>NAT/FW Breakage:</strong> PAT rewriting to <code>&ge; 1024</code> fails unless <code>insecure</code> is set in <code>/etc/exports</code> (or migrate to <strong>NFSv4</strong> on TCP <code>2049</code>).</p>
+          <strong>NAT/FW Breakage:</strong> PAT rewriting to <code>&ge; 1024</code> fails unless <code>insecure</code> is set in <code>/etc/exports</code> (or migrate to <strong>NFSv4</strong> on TCP <code>2049</code>).<br/>
+          <a href="./nfsv3-ports-firewalls.html">Read full breakout: Silent Server Restarts &amp; FW Drops &rarr;</a></p>
         </div>
       </div>
       <pre><code># /etc/sysctl.d/99-tcp-scale.conf
@@ -904,7 +905,8 @@ bigip_add &lt;ltm-self-ip&gt;   # exchange device certs over SSH/4353</code></pr
         <div class="card">
           <h4>NFSv3, Low Ports (<code>&lt; 1024</code>) &amp; Port Reuse</h4>
           <p><strong>Privileged Ports:</strong> NFSv3 <code>secure</code> exports require client source ports <strong>&lt; 1024</strong> (<code>resvport</code>), leaving &lt; 400 usable ports—high churn or <code>nconnect</code> quickly hits <code>TIME_WAIT</code> exhaustion.<br/>
-          <strong>NAT/FW Breakage:</strong> PAT rewriting to <code>&ge; 1024</code> fails unless <code>insecure</code> is set in <code>/etc/exports</code> (or migrate to <strong>NFSv4</strong> on TCP <code>2049</code>).</p>
+          <strong>NAT/FW Breakage:</strong> PAT rewriting to <code>&ge; 1024</code> fails unless <code>insecure</code> is set in <code>/etc/exports</code> (or migrate to <strong>NFSv4</strong> on TCP <code>2049</code>).<br/>
+          <a href="./nfsv3-ports-firewalls.html">Read full breakout: Silent Server Restarts &amp; FW Drops &rarr;</a></p>
         </div>
       </div>
       <pre><code># /etc/sysctl.d/99-tcp-scale.conf

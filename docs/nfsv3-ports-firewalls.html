@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NFSv3, Low Ports (&lt; 1024) &amp; Stateful Firewalls — network-lexicon</title>
+  <style>
+    :root {
+      --bg: #0b1020; --panel: #131a2e; --panel-2: #19223c; --border: #263253;
+      --text: #e6ecff; --muted: #9aa8cc; --accent: #4ea1ff; --accent-2: #38d9a9; --warn: #ffb84d; --code-bg: #090d1a;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+    nav { background: rgba(11, 16, 32, 0.94); border-bottom: 1px solid var(--border); padding: 14px 0; }
+    nav .inner { display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-weight: 700; color: #fff; }
+    .brand span { color: var(--accent-2); }
+    header { padding: 42px 0 26px; border-bottom: 1px solid var(--border); }
+    h1 { margin: 0 0 10px; font-size: 2rem; }
+    h2 { margin: 28px 0 12px; font-size: 1.4rem; color: #fff; }
+    section { padding: 26px 0; border-bottom: 1px solid var(--border); }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin: 14px 0; }
+    .card h3 { margin: 0 0 8px; color: #fff; font-size: 1.08rem; }
+    .card p { margin: 0; color: var(--muted); }
+    pre, code { font-family: ui-monospace, Menlo, Consolas, monospace; background: var(--code-bg); border-radius: 6px; }
+    code { padding: 2px 6px; font-size: 0.88em; color: var(--accent-2); }
+    pre { padding: 14px; overflow-x: auto; border: 1px solid var(--border); font-size: 0.86rem; color: #dbe6ff; }
+    footer { padding: 24px 0 40px; color: var(--muted); font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container inner">
+      <div class="brand">network-<span>lexicon</span></div>
+      <div><a href="./index.html#unix-tcp-tuning">&larr; Back to Main KB</a></div>
+    </div>
+  </nav>
+
+  <header>
+    <div class="container">
+      <h1>NFSv3, Privileged Low Ports (&lt; 1024) &amp; Stateful Firewalls</h1>
+      <p style="color: var(--muted); max-width: 820px;">
+        Why silent NFS server restarts (without <code>RST</code>) combined with Linux's tiny <code>resvport</code>
+        pool (<code>665–1023</code>) cause stateful firewalls to block new connections—and how to diagnose and fix it.
+      </p>
+    </div>
+  </header>
+
+  <section>
+    <div class="container">
+      <h2>1. The <code>resvport</code> (&lt; 1024) Bottleneck</h2>
+      <div class="card">
+        <h3>Why Only ~358 Ports Are Available</h3>
+        <p>
+          NFSv3 <code>secure</code> exports trust the client's <code>AUTH_SYS</code> UID/GID because the source port is
+          <code>&lt; 1024</code>. Linux's SunRPC <code>resvport</code> allocator only scans <strong><code>665–1023</code></strong>
+          (~358 ports), minus any ports already bound by local daemons. Heavy mount churn or <code>nconnect=16</code>
+          exhausts this pool into <code>TIME_WAIT</code> while 60,000+ high ephemeral ports sit idle.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <h2>2. Silent NFS Server Restart (No <code>RST</code>) + Firewall Block</h2>
+      <pre><code>Client (resvport 812)              Stateful Firewall                  NFS Server (:2049)
+  |                                        |                                  |
+  |--- [Old Session: ESTABLISHED] --------&gt;|--- [Old Session: ESTABLISHED] --&gt;|
+  |                                        |                                  |  * Server reboots silently
+  |                                        |                                  |    (NO FIN, NO RST sent!)
+  |                                        |  [FW still holds 812 -&gt; 2049     |  [Server TCP table wiped]
+  |                                        |   ESTABLISHED for 300s-3600s]    |
+  |                                        |                                  |
+  |--- New SYN (SrcPort=812, New ISN) ----&gt;|  X DROPPED by Firewall!          |
+  |    (Client reuses low port 812)        |  (SYN on existing ESTABLISHED    |
+  |                                        |   session with mismatched ISN)   |</code></pre>
+      <div class="card">
+        <h3>Why Every Retry Fails</h3>
+        <p>
+          1) The NFS server reboots without sending <code>RST</code>, wiping its own TCP state.<br/>
+          2) The stateful firewall still has the old 4-tuple (<code>ClientIP:812 &rarr; NFS_IP:2049</code>) marked <code>ESTABLISHED</code>.<br/>
+          3) Because the client only has <code>~358</code> low ports, it quickly reuses port <code>812</code> with a <strong>new <code>SYN</code></strong>.<br/>
+          4) The firewall drops the new <code>SYN</code> as out-of-state, locking out mounts until the firewall's idle timer expires or the stale session is cleared.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <h2>3. Diagnosis &amp; Remediation</h2>
+      <pre><code># 1. Check client sockets on 2049 (look for SYN_SENT or TIME_WAIT pileup)
+ss -tanp | grep :2049
+
+# 2. Capture on client &amp; server to prove FW is dropping the new SYN
+tcpdump -nn -e -i eth0 'port 2049'
+
+# 3. Clear stale sessions on the firewall/LB (filter by NFS server IP!)
+# ASA:   clear conn address &lt;nfs-server-ip&gt;
+# SRX:   clear security flow session destination-prefix &lt;nfs-server-ip&gt; destination-port 2049
+# F5:    tmsh delete sys connection ss-server-addr &lt;nfs-server-ip&gt; ss-server-port 2049
+
+# 4. Long-term fixes
+# - Migrate to NFSv4 (TCP 2049, no rpcbind 111, no &lt;1024 requirement with krb5/ACLs)
+# - Or set 'insecure' in /etc/exports + restrict TCP 2049 via firewall ACLs</code></pre>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <a href="./index.html#unix-tcp-tuning">&larr; Back to network-lexicon</a> ·
+      <a href="https://github.com/christopherwhull/network-lexicon">GitHub</a>
+    </div>
+  </footer>
+</body>
+</html>
