@@ -378,7 +378,14 @@ netstat -antp | awk '{print $6}' | sort | uniq -c
 
 # Cisco IOS-XE &amp; Juniper Junos
 show tcp brief
-show system connections</code></pre>
+show system connections
+
+# F5 BIG-IP (tmsh) Connection Table
+tmsh show sys connection
+tmsh show sys connection cs-client-addr 192.0.2.50
+tmsh show sys connection cs-server-addr 203.0.113.10 cs-server-port 443
+tmsh show sys connection ss-server-addr 10.10.20.15 all-properties
+tmsh show ltm virtual &lt;vs-name&gt;</code></pre>
     </div>
   </section>
 
