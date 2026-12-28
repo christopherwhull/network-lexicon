@@ -804,7 +804,14 @@ sysctl -w net.inet.ip.portrange.first=10000
 # Windows Server / Client (ephemeral ports &amp; TIME_WAIT)
 netsh int ipv4 set dynamicport tcp start=10000 num=55535
 netsh int tcp show global
-reg add HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters /v TcpTimedWaitDelay /t REG_DWORD /d 30 /f</code></pre>
+reg add HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters /v TcpTimedWaitDelay /t REG_DWORD /d 30 /f
+
+# NIC Ring Buffers (Intel ixgbe/i40e/ice, Mellanox mlx5_core) — prevent RX/TX ring drops
+ethtool -g eth0                          # check current vs. max RX/TX ring descriptors (often 256/512 vs 4096)
+ethtool -G eth0 rx 4096 tx 4096          # raise ring buffers to absorb microbursts
+ethtool -S eth0 | grep -iE 'drop|miss|err|fifo'
+ethtool -L eth0 combined 16              # match RSS queues to CPU cores
+# Windows: PowerShell -> Set-NetAdapterAdvancedProperty -Name "Ethernet" -DisplayName "Receive Buffers" -DisplayValue 4096</code></pre>
     </div>
   </section>
 
