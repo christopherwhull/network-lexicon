@@ -254,6 +254,71 @@
     </div>
   </section>
 
+  <section id="tcp-netstat">
+    <div class="container">
+      <h2>Deep Dive: TCP 3-Way Handshake, Teardown &amp; <code>netstat</code> State Machine</h2>
+      <p style="color: var(--muted); max-width: 860px;">
+        Every TCP connection transitions through well-defined RFC 9293 states visible in <code>netstat</code>, <code>ss</code>,
+        Cisco <code>show tcp brief</code>, and Junos <code>show system connections</code>. Understanding the exact packet-to-state
+        mapping turns <code>netstat</code> into an instant Layer 4 diagnostic tool.
+      </p>
+
+      <h3>1. The 3-Way Handshake (<code>SYN</code> &rarr; <code>SYN-ACK</code> &rarr; <code>ACK</code>)</h3>
+      <pre><code>Client (Active Open)                                    Server (Passive Open: LISTEN)
+  |                                                       |  [netstat: LISTEN]
+  |--- 1. SYN (Seq=1000, MSS=1460, WS=7, SACK, TS) ------&gt;|  Client -&gt; SYN_SENT
+  |                                                       |  Server -&gt; SYN_RCVD (allocates TCB/backlog)
+  |&lt;-- 2. SYN-ACK (Seq=5000, Ack=1001, MSS=1460, WS=7) ---|
+  |  Client -&gt; ESTABLISHED                                |
+  |--- 3. ACK (Seq=1001, Ack=5001) ----------------------&gt;|  Server -&gt; ESTABLISHED</code></pre>
+      <div class="grid">
+        <div class="card">
+          <h4>Step 1: <code>SYN</code> &rarr; Client <code>SYN_SENT</code></h4>
+          <p>Client picks an Initial Sequence Number (<code>ISN_c = 1000</code>), sends <code>SYN</code> with TCP options (<strong>MSS</strong>, <strong>Window Scale</strong>, <strong>SACK Permitted</strong>, <strong>Timestamps</strong>), and enters <code>SYN_SENT</code>. If stuck here in <code>netstat</code>, packets are dropped by a firewall, ACL, or routing blackhole.</p>
+        </div>
+        <div class="card">
+          <h4>Step 2: <code>SYN-ACK</code> &rarr; Server <code>SYN_RCVD</code></h4>
+          <p>Server (in <code>LISTEN</code>) replies with its own <code>ISN_s = 5000</code> and <code>Ack = ISN_c + 1</code>, placing the half-open connection in the SYN queue (<code>SYN_RCVD</code>). High <code>SYN_RCVD</code> counts indicate SYN floods or asymmetric return routing.</p>
+        </div>
+        <div class="card">
+          <h4>Step 3: <code>ACK</code> &rarr; Both <code>ESTABLISHED</code></h4>
+          <p>Client sends <code>Ack = ISN_s + 1</code> and enters <code>ESTABLISHED</code>. Server moves from <code>SYN_RCVD</code> to <code>ESTABLISHED</code> and promotes the socket to the application's accept queue.</p>
+        </div>
+      </div>
+
+      <h3>2. Graceful 4-Way Teardown &amp; <code>netstat</code> States</h3>
+      <table>
+        <thead>
+          <tr><th><code>netstat</code> State</th><th>Side</th><th>Triggering Event</th><th>Operational Meaning / Troubleshooting</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>LISTEN</code></td><td>Server</td><td>Socket bound &amp; listening</td><td>Normal passive state waiting for inbound <code>SYN</code>.</td></tr>
+          <tr><td><code>SYN_SENT</code></td><td>Client</td><td>Sent <code>SYN</code>, awaiting <code>SYN-ACK</code></td><td>Stuck = firewall drop, wrong port, or no route to server.</td></tr>
+          <tr><td><code>SYN_RCVD</code></td><td>Server</td><td>Received <code>SYN</code>, sent <code>SYN-ACK</code></td><td>Stuck = client <code>ACK</code> lost, asymmetric path, or SYN flood.</td></tr>
+          <tr><td><code>ESTABLISHED</code></td><td>Both</td><td>3-way handshake complete</td><td>Active data transfer; check <code>Recv-Q</code>/<code>Send-Q</code> for buffer stalls.</td></tr>
+          <tr><td><code>FIN_WAIT_1</code></td><td>Initiator</td><td>Sent <code>FIN</code>, awaiting <code>ACK</code></td><td>Waiting for peer to acknowledge close.</td></tr>
+          <tr><td><code>CLOSE_WAIT</code></td><td>Peer</td><td>Received <code>FIN</code>, sent <code>ACK</code></td><td><strong>App bug if piling up:</strong> OS acked <code>FIN</code>, but local app hasn't called <code>close()</code>.</td></tr>
+          <tr><td><code>FIN_WAIT_2</code></td><td>Initiator</td><td>Received <code>ACK</code> for <code>FIN</code></td><td>Waiting for peer's <code>FIN</code> (often paired with peer stuck in <code>CLOSE_WAIT</code>).</td></tr>
+          <tr><td><code>LAST_ACK</code></td><td>Peer</td><td>Sent own <code>FIN</code>, awaiting final <code>ACK</code></td><td>Waiting for final <code>ACK</code> before freeing socket.</td></tr>
+          <tr><td><code>TIME_WAIT</code></td><td>Initiator</td><td>Sent final <code>ACK</code></td><td>Normal <code>2 &times; MSL</code> (60–240 s) cooldown so delayed packets don't corrupt new connections.</td></tr>
+          <tr><td><code>CLOSING</code></td><td>Both</td><td>Simultaneous <code>FIN</code></td><td>Both sides closed at once; awaiting <code>ACK</code>.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>3. Cross-Platform <code>netstat</code> Commands</h3>
+      <pre><code># Windows: numeric IPs/ports + owning PID
+netstat -ano | findstr ESTABLISHED
+
+# Linux: fast socket summary (ss) or classic netstat
+ss -antp
+netstat -antp | awk '{print $6}' | sort | uniq -c
+
+# Cisco IOS-XE &amp; Juniper Junos
+show tcp brief
+show system connections</code></pre>
+    </div>
+  </section>
+
   <section id="tools">
     <div class="container">
       <h2>Bundled Python CLI Tools (Stdlib Only)</h2>
