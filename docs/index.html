@@ -808,6 +808,30 @@ reg add HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters /v TcpTimedWaitD
     </div>
   </section>
 
+  <section id="reserved-ranges">
+    <div class="container">
+      <h2>Reserved, Lab &amp; Documentation IP Ranges (Never Squat on <code>1.1.1.1</code> / <code>2.2.2.2</code>)</h2>
+      <p style="color: var(--muted); max-width: 860px;">
+        Public IPs like <code>1.1.1.1</code> (Cloudflare), <code>2.2.2.2</code> (Orange), and <code>8.8.8.8</code> (Google) are
+        <strong>live Internet addresses</strong>—using them in labs or internal networks causes routing blackholes. Always use IANA/IETF reserved ranges:
+      </p>
+      <table>
+        <thead><tr><th>Purpose</th><th>IPv4 Range</th><th>IPv6 Range</th><th>RFC</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Documentation / Examples</strong></td><td><code>192.0.2.0/24</code>, <code>198.51.100.0/24</code>, <code>203.0.113.0/24</code></td><td><code>2001:db8::/32</code></td><td>RFC 5737 / 3849</td></tr>
+          <tr><td><strong>Lab Benchmarking</strong></td><td><code>198.18.0.0/15</code></td><td><code>2001:2::/48</code></td><td>RFC 2544 / 5180</td></tr>
+          <tr><td><strong>Private (Internal)</strong></td><td><code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code></td><td><code>fc00::/7</code> (<code>fd00::/8</code>)</td><td>RFC 1918 / 4193</td></tr>
+          <tr><td><strong>CGNAT / Shared Space</strong></td><td><code>100.64.0.0/10</code></td><td>—</td><td>RFC 6598</td></tr>
+          <tr><td><strong>Link-Local</strong></td><td><code>169.254.0.0/16</code></td><td><code>fe80::/10</code></td><td>RFC 3927 / 4291</td></tr>
+          <tr><td><strong>Multicast</strong></td><td><code>224.0.0.0/4</code></td><td><code>ff00::/8</code></td><td>RFC 5771 / 4291</td></tr>
+          <tr><td><strong>Loopback</strong></td><td><code>127.0.0.0/8</code></td><td><code>::1/128</code></td><td>RFC 1122 / 4291</td></tr>
+          <tr><td><strong>Reserved (Class E)</strong></td><td><code>240.0.0.0/4</code> (do not use)</td><td>—</td><td>RFC 1112</td></tr>
+          <tr><td><strong>Doc &amp; Private ASNs</strong></td><td colspan="2"><code>64496–64511</code> (Doc, RFC 5398) · <code>64512–65534</code> &amp; <code>4200000000–4294967294</code> (Private, RFC 6996)</td><td>RFC 5398 / 6996</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
   <section id="tools">
     <div class="container">
       <h2>Bundled Python CLI Tools (Stdlib Only)</h2>
