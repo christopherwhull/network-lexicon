@@ -61,6 +61,54 @@
       "title": "Why Network has to fix everyone else's problems",
       "status": "open",
       "notes": "Document MTTI (Mean Time to Innocence): proving whether an issue is network vs. app/DB/OS/storage/DNS using TRANSUM, passive optical TAPs, netstat CLOSE_WAIT, and Application Library/CMDB."
+    },
+    {
+      "id": "nl-t03",
+      "title": "Build f5-bigip-and-adc-ops skill",
+      "status": "open",
+      "notes": "Production F5 BIG-IP / ADC ops: iRules/LTP, SNAT/AutoMap vs. X-Forwarded-For, health-monitor flapping, SSL/TLS SNI/ALPN offload, OneConnect/persistence, vCMP/HA failover."
+    },
+    {
+      "id": "nl-t04",
+      "title": "Build firewall-nat-and-policy-ops skill",
+      "status": "open",
+      "notes": "Multi-vendor (PAN-OS, Check Point, ASA/FTD, FortiOS, SRX) day-2 troubleshooting: NAT/policy shadowing, asymmetric stateful drops, ALG breakage, IKEv2/IPsec DPD tunnel flapping."
+    },
+    {
+      "id": "nl-t05",
+      "title": "Build mtu-and-overlay-troubleshooting skill",
+      "status": "open",
+      "notes": "End-to-end Path-MTU, fragmentation, and overlay overhead (VXLAN, GENEVE, IPsec, GRE, WireGuard), PMTUD blackholes, TCP MSS clamping, and jumbo-frame mismatches."
+    },
+    {
+      "id": "nl-t06",
+      "title": "Build cloud-hybrid-networking skill",
+      "status": "open",
+      "notes": "AWS TGW/Direct Connect, Azure vWAN/ExpressRoute, GCP NCC/Interconnect, BGP-over-IPsec, overlapping RFC 1918 NAT, and hybrid private DNS."
+    },
+    {
+      "id": "nl-t07",
+      "title": "Build bgp-and-peering-ops skill",
+      "status": "open",
+      "notes": "Multi-vendor BGP incident response: route leaks/hijacks, RPKI/ROA, community/local-pref TE, graceful restart, and FlowSpec/RTBH."
+    },
+    {
+      "id": "nl-t08",
+      "title": "Build network-automation-and-netdevops skill",
+      "status": "open",
+      "notes": "Netmiko/NAPALM/Nornir/pyATS, Batfish pre-change validation, Git-backed config drift detection, and automated pre/post-change checks."
+    },
+    {
+      "id": "nl-t09",
+      "title": "Build dns-dhcp-ntp-ops skill",
+      "status": "open",
+      "notes": "Split-horizon DNS, forwarding loops, DNSSEC/RPZ failures, DHCP failover/Option 43/82, anycast DNS, and NTP/PTP clock-skew incidents."
+    },
+    {
+      "id": "nl-t10",
+      "title": "Build telemetry-netflow-and-qos skill",
+      "status": "open",
+      "notes": "gNMI/OpenConfig streaming telemetry, NetFlow/sFlow/IPFIX anomaly analysis, microburst/buffer-drop counters, and DSCP/ECN/PFC verification."
     }
   ]
 }
