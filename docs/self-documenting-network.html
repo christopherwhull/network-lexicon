@@ -102,6 +102,25 @@ interface Vlan20
     </div>
   </section>
 
+  <section>
+    <div class="container">
+      <h2>3. Build a Hostname Generator Early &amp; Stick to It</h2>
+      <p style="color:var(--muted);">
+        Enforce a single, parseable format—<strong><code>&lt;REGION&gt;-&lt;GEO&gt;-&lt;ROLE&gt;-&lt;NN&gt;</code></strong>—so
+        <strong>Region</strong>, <strong>Geographic/Site</strong>, and <strong>Role</strong> are unmistakable in
+        <code>traceroute</code>, Syslog, NetFlow, and CMDB alerts:
+      </p>
+      <pre><code># Format: &lt;REGION&gt;-&lt;GEO&gt;-&lt;ROLE&gt;-&lt;NN&gt;
+NA-AUS-CORE-01    # North America, Austin, Core Switch 01
+EU-LON-FW-02      # Europe, London, Firewall 02
+APAC-TYO-F5-01    # Asia-Pacific, Tokyo, F5 BIG-IP 01
+
+# Bundled stdlib generator (network-lexicon/scripts/hostname_gen.py)
+python scripts/hostname_gen.py NA AUS CORE 1 --domain corp.local
+# -&gt; NA-AUS-CORE-01.corp.local</code></pre>
+    </div>
+  </section>
+
   <footer>
     <div class="container">
       <a href="./index.html#network-hygiene">&larr; Back to network-lexicon</a> ·
