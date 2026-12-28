@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Networking CMDB Schema — network-lexicon</title>
+  <style>
+    :root { --bg:#0b1020; --panel:#131a2e; --panel-2:#19223c; --border:#263253; --text:#e6ecff; --muted:#9aa8cc; --accent:#4ea1ff; --accent-2:#38d9a9; --warn:#ffb84d; --code-bg:#090d1a; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+    a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+    .container { max-width:1040px; margin:0 auto; padding:0 20px; }
+    nav { background:rgba(11,16,32,0.94); border-bottom:1px solid var(--border); padding:14px 0; }
+    nav .inner { display:flex; justify-content:space-between; align-items:center; }
+    .brand { font-weight:700; color:#fff; } .brand span { color:var(--accent-2); }
+    header { padding:42px 0 26px; border-bottom:1px solid var(--border); }
+    h1 { margin:0 0 10px; font-size:2rem; }
+    h2 { margin:28px 0 12px; font-size:1.4rem; color:#fff; }
+    section { padding:26px 0; border-bottom:1px solid var(--border); }
+    table { width:100%; border-collapse:collapse; margin:14px 0; background:var(--panel); border:1px solid var(--border); border-radius:8px; overflow:hidden; font-size:0.92rem; }
+    th, td { padding:10px 12px; border-bottom:1px solid var(--border); text-align:left; vertical-align:top; }
+    th { background:var(--panel-2); color:#fff; }
+    tr:last-child td { border-bottom:none; }
+    code { font-family:ui-monospace,Menlo,Consolas,monospace; background:var(--code-bg); padding:2px 6px; border-radius:6px; font-size:0.86em; color:var(--accent-2); }
+    footer { padding:24px 0 40px; color:var(--muted); font-size:0.88rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container inner">
+      <div class="brand">network-<span>lexicon</span></div>
+      <div><a href="./index.html#app-library">&larr; Back to Main KB</a></div>
+    </div>
+  </nav>
+  <header>
+    <div class="container">
+      <h1>Networking CMDB Schema</h1>
+      <p style="color:var(--muted); max-width:860px;">
+        A complete Configuration Management Database (CMDB) schema for enterprise networking—covering
+        <strong>Routers, Switches, Firewalls, Load Balancers, Firewall Rules, LB Rules, and the Application Library</strong>.
+      </p>
+    </div>
+  </header>
+
+  <section>
+    <div class="container">
+      <h2>1. Infrastructure CIs (Devices)</h2>
+      <table>
+        <thead><tr><th>CI Type</th><th>Required Fields</th><th>Relationships &amp; Hygiene</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Routers</strong></td>
+            <td>Hostname (<code>REGION-GEO-ROLE-NN</code>), <code>Lo0</code> IP &amp; <code>PTR</code>, ASN, OSPF/BGP peers, WAN circuits (<code>PE</code>/<code>CE</code> IPs, circuit ID), model, serial, OS version, Rack/RU, owner.</td>
+            <td>Links to WAN circuits, upstream/downstream switches, and firewalls; <code>Lo0</code> anchors Syslog/SNMP/NetFlow.</td>
+          </tr>
+          <tr>
+            <td><strong>Switches</strong></td>
+            <td>Hostname, <code>Lo0</code>/Mgmt IP &amp; <code>PTR</code>, role (Core/Distro/Access/Demarc), VLANs/SVIs, HSRP/VRRP VIPs (<code>.1/.2/.3</code>), STP Root/Priority, PoE budget, uplinks, Rack/RU.</td>
+            <td>Links to connected routers, firewalls, APs, and servers; tracks <code>to:&lt;Remote&gt;:&lt;Port&gt;</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Firewalls</strong></td>
+            <td>Hostname, HA pair/cluster, security zones/interfaces, NAT/PAT pools, session idle timers, mgmt IP, OS/license, Rack/RU, owner.</td>
+            <td>Parent CI for <strong>Firewall Rules</strong>; links zones to routers, switches, and LBs.</td>
+          </tr>
+          <tr>
+            <td><strong>Load Balancers (F5)</strong></td>
+            <td>Hostname, DSC/HA sync group, Self-IPs, SNAT pools, <code>iQuery</code> peers (TCP <code>4353</code>), partitions, SSL certs &amp; expiration dates, Rack/RU.</td>
+            <td>Parent CI for <strong>LB Rules (VIPs/Pools)</strong>; links to GTM/DNS and backend servers.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <h2>2. Policy &amp; Service CIs (Rules &amp; Application Library)</h2>
+      <table>
+        <thead><tr><th>CI Type</th><th>Required Fields</th><th>Operational Value</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Firewall Rules</strong></td>
+            <td>Rule ID/UUID, Firewall CI, Src Zone/IP, Dst Zone/IP, Port/Proto, Action, <strong>App ID</strong>, Owner, Ticket/CAB, Last Hit Date, Review/Expiry Date.</td>
+            <td>Eliminates orphaned rules; enables safe rule retirement and instant CAB blast-radius checks.</td>
+          </tr>
+          <tr>
+            <td><strong>LB Rules (VIPs, Pools, iRules)</strong></td>
+            <td>VIP Name, VIP IP:Port, SSL Profile/Cert, Pool Name, Pool Members (<code>IP:Port</code>), <strong>Health Monitor</strong> (and what it checks), SNAT, iRules, <strong>App ID</strong>, Owner.</td>
+            <td>Prevents dependency knowledge from being buried inside an F5 <code>/healthz</code> string.</td>
+          </tr>
+          <tr>
+            <td><strong>Application Library</strong></td>
+            <td><strong>App ID</strong>, CMDB Business Service CI, Tier/SLA, On-Call group, DNS/TTL, full flow map (<code>Client &rarr; FW &rarr; F5 VIP &rarr; App &rarr; DB/NFS</code>).</td>
+            <td>Connects every L3/L4/L7 CI to business ownership for 2 AM triage and migrations.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <a href="./index.html#app-library">&larr; Back to network-lexicon</a> ·
+      <a href="./self-documenting-network.html">Self-Documenting Network</a> ·
+      <a href="./loopback-telemetry.html">Loopback Telemetry</a>
+    </div>
+  </footer>
+</body>
+</html>
