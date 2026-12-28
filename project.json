@@ -60,7 +60,7 @@
       "id": "nl-t02",
       "title": "Why Network has to fix everyone else's problems",
       "status": "open",
-      "notes": "Document MTTI (Mean Time to Innocence): proving whether an issue is network vs. app/DB/OS/storage/DNS using TRANSUM, passive optical TAPs, netstat CLOSE_WAIT, and Application Library/CMDB."
+      "notes": "Document MTTI (Mean Time to Innocence): proving whether an issue is network vs. app/DB/OS/storage/DNS using TRANSUM, passive optical TAPs, netstat CLOSE_WAIT, and Application Dictionary/CMDB."
     },
     {
       "id": "nl-t03",

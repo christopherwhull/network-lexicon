@@ -37,7 +37,7 @@
       <h1>Networking CMDB Schema</h1>
       <p style="color:var(--muted); max-width:860px;">
         A complete Configuration Management Database (CMDB) schema for enterprise networking—covering
-        <strong>Routers, Switches, Firewalls, Load Balancers, Firewall Rules, LB Rules, and the Application Library</strong>.
+        <strong>Routers, Switches, Firewalls, Load Balancers, Firewall Rules, LB Rules, and the Application Dictionary</strong>.
       </p>
     </div>
   </header>
@@ -75,7 +75,7 @@
 
   <section>
     <div class="container">
-      <h2>2. Policy &amp; Service CIs (Rules &amp; Application Library)</h2>
+      <h2>2. Policy &amp; Service CIs (Rules &amp; Application Dictionary)</h2>
       <table>
         <thead><tr><th>CI Type</th><th>Required Fields</th><th>Operational Value</th></tr></thead>
         <tbody>
@@ -90,7 +90,7 @@
             <td>Prevents dependency knowledge from being buried inside an F5 <code>/healthz</code> string.</td>
           </tr>
           <tr>
-            <td><strong>Application Library</strong></td>
+            <td><strong>Application Dictionary</strong></td>
             <td><strong>App ID</strong>, CMDB Business Service CI, Tier/SLA, On-Call group, DNS/TTL, full flow map (<code>Client &rarr; FW &rarr; F5 VIP &rarr; App &rarr; DB/NFS</code>).</td>
             <td>Connects every L3/L4/L7 CI to business ownership for 2 AM triage and migrations.</td>
           </tr>

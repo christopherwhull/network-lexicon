@@ -255,7 +255,7 @@
           </div>
           <div class="card">
             <h4><a href="./self-documenting-network.html">Self-Documenting Network</a></h4>
-            <p>Predictable <code>10.&lt;Site&gt;.&lt;VLAN&gt;.0/24</code> + HSRP <code>.1/.2/.3</code> addressing, standardized descriptions, and <a href="#app-library">App Library + CMDB</a>.</p>
+            <p>Predictable <code>10.&lt;Site&gt;.&lt;VLAN&gt;.0/24</code> + HSRP <code>.1/.2/.3</code> addressing, standardized descriptions, and <a href="#app-library">App Dictionary + CMDB</a>.</p>
           </div>
           <div class="card">
             <h4>Exterior Companion Skillsets</h4>
@@ -1134,10 +1134,10 @@ ethtool -L eth0 combined 16              # match RSS queues to CPU cores / vCPUs
 
   <section id="app-library">
     <div class="container">
-      <h2>Enterprise Application Library &amp; CMDB Integration</h2>
+      <h2>Enterprise Application Dictionary &amp; CMDB Integration</h2>
       <p style="color: var(--muted); max-width: 880px;">
         When <strong>Security is not the enterprise source of truth</strong> for application dependencies,
-        <strong>Networking must maintain an Application Library</strong>. Without an authoritative map of
+        <strong>Networking must maintain an Application Dictionary</strong>. Without an authoritative map of
         <em>what talks to what, on which ports, through which F5 VIPs and firewalls, and who owns it</em>,
         firewall rules never retire, 2 AM outage triage stalls, and migrations break.
       </p>
@@ -1160,7 +1160,7 @@ ethtool -L eth0 combined 16              # match RSS queues to CPU cores / vCPUs
           <text x="125" y="145" fill="#9aa8cc" text-anchor="middle">ServiceNow / NetBox</text>
 
           <rect x="305" y="30" width="210" height="140" rx="8" fill="#090d1a" stroke="#38d9a9" stroke-width="2"/>
-          <text x="410" y="55" fill="#38d9a9" text-anchor="middle" font-weight="bold">Application Library</text>
+          <text x="410" y="55" fill="#38d9a9" text-anchor="middle" font-weight="bold">Application Dictionary</text>
           <text x="410" y="80" fill="#e6ecff" text-anchor="middle">Flows (Src -&gt; Dst:Port)</text>
           <text x="410" y="100" fill="#e6ecff" text-anchor="middle">F5 VIPs, Pools &amp; Monitors</text>
           <text x="410" y="120" fill="#e6ecff" text-anchor="middle">FW Rules &amp; Zones</text>
@@ -1179,7 +1179,7 @@ ethtool -L eth0 combined 16              # match RSS queues to CPU cores / vCPUs
         </svg>
       </div>
 
-      <h3>Sample Application Library Entry</h3>
+      <h3>Sample Application Dictionary Entry</h3>
       <pre><code>app_id: APP-1042-BILLING-PORTAL
 cmdb_ci: SVC-BILLING-PROD (Tier-1, Owner: FinTech-Platform, OnCall: #fintech-noc)
 dns_name: billing.example.com (TTL 60s, Split-Horizon)
