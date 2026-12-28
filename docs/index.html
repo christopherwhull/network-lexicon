@@ -577,6 +577,28 @@ tcpdump -ni 0.0:nnnp -s 0 -w /var/tmp/f5_peer.pcap host 192.0.2.50</code></pre>
     </div>
   </section>
 
+  <section id="ntp-time">
+    <div class="container">
+      <h2>NTP (<code>pool.ntp.org</code>), Anycast Time &amp; Successor Protocols</h2>
+      <div class="grid">
+        <div class="card">
+          <h4><code>pool.ntp.org</code> (GeoDNS + Anycast DNS)</h4>
+          <p>A global volunteer cluster of Stratum 1/2 servers. <code>pool.ntp.org</code> uses <strong>GeoDNS</strong> (short-TTL DNS returning nearby unicast IPs) rather than one global Anycast VIP, avoiding BGP Anycast route flaps. By contrast, <code>time.cloudflare.com</code> and <code>time.google.com</code> run true <strong>Anycast</strong> NTP VIPs.</p>
+        </div>
+        <div class="card">
+          <h4>NTPv4 (RFC 5905, UDP <code>123</code>)</h4>
+          <p><strong>Stratum 0</strong> (GPS/atomic) &rarr; <strong>Stratum 1</strong> (primary) &rarr; <strong>Stratum 2–15</strong>. Uses 4 timestamps (<code>T1–T4</code>) to compute clock offset and round-trip delay. Requires symmetric paths for millisecond accuracy.</p>
+        </div>
+        <div class="card">
+          <h4>Successor Protocols: NTS, PTP &amp; Roughtime</h4>
+          <p><strong>NTS (RFC 8915):</strong> TLS 1.3 key exchange (TCP <code>4460</code>) + AEAD-authenticated NTP (UDP <code>123</code>).<br/>
+          <strong>PTP (IEEE 1588v2):</strong> Hardware-timestamped sub-microsecond sync (UDP <code>319</code>/<code>320</code> or L2 <code>0x88F7</code>).<br/>
+          <strong>Roughtime:</strong> Cryptographically signed, auditable time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="tools">
     <div class="container">
       <h2>Bundled Python CLI Tools (Stdlib Only)</h2>
