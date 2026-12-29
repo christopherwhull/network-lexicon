@@ -595,6 +595,27 @@ $env:SSLKEYLOGFILE = "$env:USERPROFILE\sslkeylog.log"
 # Linux / macOS:
 export SSLKEYLOGFILE="$HOME/sslkeylog.log"
 # Wireshark -> Edit -> Preferences -> Protocols -> TLS -> (Pre)-Master-Secret log filename</code></pre>
+
+      <h3>Platform Connection Table Samples</h3>
+      <pre><code># Linux (ss -tanp)
+State      Recv-Q Send-Q Local Address:Port   Peer Address:Port    Process
+ESTAB      0      0      192.0.2.50:8443      203.0.113.10:51892   users:(("java",pid=4120,fd=88))
+TIME-WAIT  0      0      192.0.2.50:8443      203.0.113.10:51890
+
+# Windows (netstat -ano)
+  Proto  Local Address          Foreign Address        State           PID
+  TCP    192.0.2.50:443         203.0.113.10:51892     ESTABLISHED     4120
+  TCP    192.0.2.50:443         203.0.113.10:51890     TIME_WAIT       0
+
+# Cisco IOS / IOS-XE (show tcp brief)
+TCB       Local Address               Foreign Address             (state)
+7F8A1234  192.0.2.1.22                203.0.113.5.54120           ESTAB
+
+# F5 BIG-IP (tmsh show sys connection cs-server-addr 203.0.113.10)
+203.0.113.10:51892  198.51.100.10:443  198.51.100.2:51892  192.0.2.50:8443  tcp  14  (tmm: 0)  none
+
+# Firewall — Cisco ASA (show conn address 192.0.2.50) / PAN-OS (show session all)
+TCP outside 203.0.113.10:51892 inside 192.0.2.50:8443, idle 0:00:04, bytes 18420, flags UIO</code></pre>
     </div>
   </section>
 
