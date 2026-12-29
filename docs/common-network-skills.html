@@ -269,6 +269,138 @@
       </tbody>
     </table>
 
+    <h2>6. Fast Triage Commands by Vantage Point &mdash; Check Logging First</h2>
+    <p>
+      Always check local or centralized logs <strong>before</strong> running packet captures&mdash;most failures
+      leave an immediate trail in Syslog, firewall session/drop logs, F5 <code>/var/log/ltm</code>, or OS event logs.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Vantage Point</th>
+          <th>Check Logging First</th>
+          <th>Fast Triage / State Command</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Cisco (IOS / IOS-XE / NX-OS)</strong></td>
+          <td><code>show logging | last 50</code></td>
+          <td><code>show interface status | i err-disabled|notconnect</code> / <code>show ip bgp summary</code></td>
+        </tr>
+        <tr>
+          <td><strong>Firewall (PAN-OS / ASA / SRX / Check Point)</strong></td>
+          <td>PAN: <code>show log traffic</code><br>ASA: <code>show logging</code><br>SRX: <code>show log messages</code><br>CP: <code>fw log -t</code></td>
+          <td>PAN: <code>show session all filter destination &lt;ip&gt;</code><br>ASA: <code>show conn address &lt;ip&gt;</code><br>SRX: <code>show security flow session destination-prefix &lt;ip&gt;</code><br>CP: <code>fw ctl zdebug + drop</code></td>
+        </tr>
+        <tr>
+          <td><strong>F5 BIG-IP</strong></td>
+          <td><code>tail -n 100 /var/log/ltm</code> (<code>01070638:5</code> / <code>01070727:5</code> / VIP transitions)</td>
+          <td><code>tmsh show sys connection cs-server-addr &lt;vip&gt;</code> / <code>tmsh show ltm pool &lt;pool&gt; members</code></td>
+        </tr>
+        <tr>
+          <td><strong>Linux</strong></td>
+          <td><code>journalctl -xe -n 50</code> / <code>dmesg -T | tail -n 30</code></td>
+          <td><code>ss -s</code> / <code>ss -tanp | grep &lt;ip&gt;</code> / <code>ip -s link</code></td>
+        </tr>
+        <tr>
+          <td><strong>Windows</strong></td>
+          <td><code>Get-WinEvent -LogName System -MaxEvents 20</code></td>
+          <td><code>Get-NetTCPConnection -State SynSent,TimeWait</code> / <code>Test-NetConnection &lt;ip&gt; -Port &lt;port&gt;</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>7. Linux <code>ss</code> (Socket Statistics) Quick Reference</h2>
+    <p>
+      <code>ss</code> replaces <code>netstat</code> on modern Linux and queries kernel netlink sockets directly
+      (fast even with tens of thousands of active connections).
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Command</th>
+          <th>What It Shows</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>ss -s</code></td>
+          <td>Summary counts by protocol and TCP state (<code>ESTAB</code>, <code>TIME-WAIT</code>, <code>SYN-RECV</code>)</td>
+        </tr>
+        <tr>
+          <td><code>ss -tulnp</code></td>
+          <td>All listening TCP/UDP sockets (<code>-l</code>) with numeric ports (<code>-n</code>) and owning PID (<code>-p</code>)</td>
+        </tr>
+        <tr>
+          <td><code>ss -tanp</code></td>
+          <td>All TCP sockets (listening + established) with numeric addresses and processes</td>
+        </tr>
+        <tr>
+          <td><code>ss -tan state time-wait</code></td>
+          <td>Filter by TCP state (<code>established</code>, <code>syn-sent</code>, <code>syn-recv</code>, <code>time-wait</code>, <code>close-wait</code>)</td>
+        </tr>
+        <tr>
+          <td><code>ss -tan dst 10.80.12.10:443</code></td>
+          <td>Filter by destination IP/port (or <code>sport = :443</code> / <code>dport = :8443</code>)</td>
+        </tr>
+        <tr>
+          <td><code>ss -tinp</code></td>
+          <td>Include internal TCP metrics (<code>rtt</code>, <code>cwnd</code>, <code>retrans</code>, <code>Recv-Q</code>/<code>Send-Q</code> backlogs)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>8. Fast Reference Card: <code>netstat</code> vs <code>ss</code> &amp; How to Grep on Each Platform</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Task</th>
+          <th>Linux (<code>ss</code> / <code>grep</code>)</th>
+          <th>Windows (<code>netstat</code> / PowerShell)</th>
+          <th>Cisco (<code>include</code> / <code>exclude</code>)</th>
+          <th>F5 BIG-IP (<code>tmsh</code> / <code>grep</code>)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong><code>netstat</code> vs Modern</strong></td>
+          <td><code>netstat -tulnp</code> &rarr; <code>ss -tulnp</code></td>
+          <td><code>netstat -ano</code> &rarr; <code>Get-NetTCPConnection</code></td>
+          <td><code>show tcp brief</code></td>
+          <td><code>ss -tulnp</code> / <code>tmsh show sys connection</code></td>
+        </tr>
+        <tr>
+          <td><strong>Filter by Port / IP</strong></td>
+          <td><code>ss -tanp | grep ':443'</code></td>
+          <td><code>netstat -ano | findstr :443</code></td>
+          <td><code>show tcp brief | include 443</code></td>
+          <td><code>tmsh show sys connection | grep 443</code></td>
+        </tr>
+        <tr>
+          <td><strong>Case-Insensitive / OR</strong></td>
+          <td><code>grep -iE "down|err"</code></td>
+          <td><code>findstr /i "down err"</code></td>
+          <td><code>show log | include down|err</code></td>
+          <td><code>grep -iE "down|err" /var/log/ltm</code></td>
+        </tr>
+        <tr>
+          <td><strong>Exclude Noise</strong></td>
+          <td><code>grep -v "127.0.0.1"</code></td>
+          <td><code>findstr /v "127.0.0.1"</code></td>
+          <td><code>show run | exclude !</code></td>
+          <td><code>grep -v "127.0.0.1"</code></td>
+        </tr>
+        <tr>
+          <td><strong>Count Matches</strong></td>
+          <td><code>ss -tan | grep -c TIME-WAIT</code></td>
+          <td><code>(netstat -ano | findstr TIME_WAIT).Count</code></td>
+          <td><code>show ip bgp | count</code> (NX-OS)</td>
+          <td><code>tmsh show sys connection | wc -l</code></td>
+        </tr>
+      </tbody>
+    </table>
+
     <footer>
       Part of the <a href="index.html">network-lexicon</a> knowledge base.
     </footer>
