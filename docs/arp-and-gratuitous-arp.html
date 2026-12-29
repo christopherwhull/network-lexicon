@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARP vs. Gratuitous ARP (GARP), Proxy ARP &amp; IPv6 NDP — network-lexicon</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --panel-2: #19223c;
+      --border: #263253;
+      --text: #e6ecff;
+      --muted: #9aa8cc;
+      --accent: #4ea1ff;
+      --accent-2: #38d9a9;
+      --warn: #ffb84d;
+      --danger: #ff6b6b;
+      --code-bg: #090d1a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 16, 32, 0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 58px;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.2px; color: #fff; }
+    .brand span { color: var(--accent-2); }
+    .nav-links { display: flex; gap: 18px; font-size: 0.92rem; }
+    .hero {
+      padding: 48px 0 32px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: rgba(78, 161, 255, 0.14); color: var(--accent);
+      border: 1px solid rgba(78, 161, 255, 0.35);
+      font-size: 0.8rem; font-weight: 600; margin-bottom: 12px;
+    }
+    h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 12px; }
+    h2 { font-size: 1.4rem; margin: 36px 0 12px; color: #fff; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    h3 { font-size: 1.1rem; margin: 22px 0 8px; color: var(--accent-2); }
+    p { margin: 0 0 14px; color: var(--text); }
+    .muted { color: var(--muted); }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 18px 20px; margin: 18px 0;
+    }
+    .callout {
+      border-left: 4px solid var(--warn);
+      background: rgba(255, 184, 77, 0.08);
+      padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 18px 0;
+    }
+    .callout strong { color: var(--warn); }
+    pre {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px 16px; overflow-x: auto;
+      font-size: 0.88rem; line-height: 1.5; color: #d6e4ff;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+    table {
+      width: 100%; border-collapse: collapse; margin: 18px 0;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    th, td {
+      padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border);
+      vertical-align: top; font-size: 0.92rem;
+    }
+    th { background: var(--panel-2); color: #fff; font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    ul { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    footer {
+      margin-top: 48px; padding: 24px 0 40px;
+      border-top: 1px solid var(--border); color: var(--muted); font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container inner">
+      <a class="brand" href="index.html">network-<span>lexicon</span></a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="network-cmdb.html">Network CMDB</a>
+        <a href="self-documenting-network.html">Self-Documenting Network</a>
+        <a href="passive-optical-tap.html">Optical TAPs</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <span class="badge">Layer 2 / Layer 3 Resolution</span>
+      <h1>ARP vs. Gratuitous ARP (GARP), Proxy ARP &amp; IPv6 NDP</h1>
+      <p class="muted">
+        Address Resolution Protocol (ARP, RFC 826) bridges IPv4 addresses to Ethernet MAC addresses on a local
+        broadcast domain. Understanding how <strong>Standard ARP</strong>, <strong>Gratuitous ARP (GARP)</strong>,
+        <strong>Proxy ARP</strong>, and <strong>IPv6 Neighbor Discovery (NDP)</strong> behave is critical for
+        diagnosing HA failovers, switch CAM table updates, and duplicate IP conflicts.
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <h2>1. Standard ARP (Request &amp; Reply)</h2>
+    <p>
+      When a host needs to reach an IPv4 address on its local subnet and does not have an entry in its ARP cache,
+      it performs a two-step exchange:
+    </p>
+    <ul>
+      <li><strong>ARP Request (L2 Broadcast):</strong> Sent to <code>ff:ff:ff:ff:ff:ff</code> asking <em>"Who has &lt;Target IP&gt;? Tell &lt;Sender IP&gt; (&lt;Sender MAC&gt;)"</em>. Every host in the VLAN receives and inspects it.</li>
+      <li><strong>ARP Reply (L2 Unicast):</strong> The target host replies directly to the requester's MAC address: <em>"&lt;Target IP&gt; is at &lt;Target MAC&gt;"</em>.</li>
+    </ul>
+
+    <pre>
+# Inspect ARP tables across platforms
+arp -a                          # Windows / macOS / Linux
+ip neigh show                   # Linux (iproute2)
+show ip arp                     # Cisco IOS / IOS-XE / NX-OS
+show arp no-resolve             # Juniper Junos
+tmsh show net arp               # F5 BIG-IP
+    </pre>
+
+    <h2>2. Gratuitous ARP (GARP)</h2>
+    <p>
+      A <strong>Gratuitous ARP (GARP)</strong> is an <strong>unsolicited</strong> ARP Request or ARP Reply where
+      <strong>Sender IP == Target IP</strong>. Instead of asking who owns an IP, the sender announces its own
+      IP-to-MAC mapping to the entire broadcast domain (<code>ff:ff:ff:ff:ff:ff</code>).
+    </p>
+
+    <div class="card">
+      <h3>Two Primary Use Cases for GARP</h3>
+      <ul>
+        <li><strong>IP Conflict Detection (DAD):</strong> When an interface comes up or acquires an IP, it sends a GARP. If another host replies, a duplicate IP conflict is detected immediately.</li>
+        <li><strong>Updating Switch CAM Tables &amp; Neighbor Caches on Failover:</strong> During <strong>HSRP</strong>, <strong>VRRP</strong>, <strong>GLBP</strong>, or <strong>F5 BIG-IP HA</strong> (floating Self-IP / Virtual Server VIP) failover, the newly active node sends GARPs so upstream L2 switches immediately re-learn the port for the MAC and neighboring routers/hosts refresh their ARP cache without waiting for the ARP timeout.</li>
+      </ul>
+    </div>
+
+    <div class="callout">
+      <strong>Failover Blackhole Tip:</strong> If traffic blackholes right after an F5 or firewall HA failover, run
+      <code>tcpdump -nn -e arp</code> on the VLAN to verify GARPs were actually transmitted and that upstream switches
+      or firewalls did not rate-limit or drop them.
+    </div>
+
+    <h2>3. Proxy ARP (<code>ip proxy-arp</code> Hazards)</h2>
+    <p>
+      <strong>Proxy ARP</strong> (RFC 1027) allows a router to answer ARP requests on behalf of another subnet if it
+      has a route to the destination. While occasionally used in legacy NAT/DMZ designs, it introduces serious
+      operational hazards on modern networks:
+    </p>
+    <ul>
+      <li><strong>Masks subnet mask misconfigurations:</strong> A host configured with <code>/16</code> instead of <code>/24</code> ARPs for an off-subnet IP; Proxy ARP answers, making the broken config appear to work until it hits a router without Proxy ARP.</li>
+      <li><strong>Bloated ARP tables:</strong> Every off-subnet destination gets its own <code>/32</code> ARP entry pointing to the router's MAC, exhausting host or firewall ARP caches.</li>
+      <li><strong>Asymmetric routing &amp; security exposure:</strong> Can bypass intended gateway selection or enable ARP spoofing / MITM attacks. Disable it on routed interfaces with <code>no ip proxy-arp</code> (Cisco IOS).</li>
+    </ul>
+
+    <h2>4. IPv6 Neighbor Discovery (NDP) Equivalent</h2>
+    <p>
+      IPv6 eliminates ARP and L2 broadcasts entirely, replacing them with <strong>Neighbor Discovery Protocol (NDP, RFC 4861)</strong>
+      over <strong>ICMPv6</strong>:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>IPv4 (ARP)</th>
+          <th>IPv6 (NDP / ICMPv6)</th>
+          <th>Behavior &amp; Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>ARP Request (L2 broadcast)</td>
+          <td><strong>Neighbor Solicitation (NS)</strong>, ICMPv6 Type 135</td>
+          <td>Sent to <strong>Solicited-Node Multicast</strong> (<code>ff02::1:ff00:0/104</code> + last 24 bits of target IPv6), minimizing L2 interruption.</td>
+        </tr>
+        <tr>
+          <td>ARP Reply (L2 unicast)</td>
+          <td><strong>Neighbor Advertisement (NA)</strong>, ICMPv6 Type 136</td>
+          <td>Unicast back to the requester's link-local or global address.</td>
+        </tr>
+        <tr>
+          <td>Gratuitous ARP (GARP)</td>
+          <td><strong>Unsolicited NA</strong> (<code>ff02::1</code> All-Nodes Multicast)</td>
+          <td>Sent with <strong>Override (<code>O=1</code>)</strong> and <strong>Solicited (<code>S=0</code>)</strong> flags to update neighbor caches &amp; switch CAM tables on failover.</td>
+        </tr>
+        <tr>
+          <td>GARP for DAD</td>
+          <td><strong>NS for DAD</strong> (<code>::</code> unspecified source)</td>
+          <td>Sent to solicited-node multicast; if an NA comes back, the address is a duplicate.</td>
+        </tr>
+        <tr>
+          <td><code>show ip arp</code> / <code>arp -a</code></td>
+          <td><code>show ipv6 neighbors</code> / <code>ip -6 neigh</code></td>
+          <td>Inspects the IPv6 Neighbor Cache.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <footer>
+      Part of the <a href="index.html">network-lexicon</a> knowledge base.
+    </footer>
+  </main>
+</body>
+</html>
