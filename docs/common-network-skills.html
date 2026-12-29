@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Common Network Skills: Cisco, F5, Linux &amp; Windows — network-lexicon</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --panel-2: #19223c;
+      --border: #263253;
+      --text: #e6ecff;
+      --muted: #9aa8cc;
+      --accent: #4ea1ff;
+      --accent-2: #38d9a9;
+      --code-bg: #090d1a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 16, 32, 0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 58px;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.2px; color: #fff; }
+    .brand span { color: var(--accent-2); }
+    .nav-links { display: flex; gap: 18px; font-size: 0.92rem; }
+    .hero {
+      padding: 48px 0 32px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: rgba(78, 161, 255, 0.14); color: var(--accent);
+      border: 1px solid rgba(78, 161, 255, 0.35);
+      font-size: 0.8rem; font-weight: 600; margin-bottom: 12px;
+    }
+    h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 12px; }
+    h2 { font-size: 1.35rem; margin: 36px 0 12px; color: #fff; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    p { margin: 0 0 14px; color: var(--text); }
+    .muted { color: var(--muted); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; background: var(--code-bg); padding: 2px 5px; border-radius: 4px; }
+    table {
+      width: 100%; border-collapse: collapse; margin: 18px 0;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    th, td {
+      padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border);
+      vertical-align: top; font-size: 0.9rem;
+    }
+    th { background: var(--panel-2); color: #fff; font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    footer {
+      margin-top: 48px; padding: 24px 0 40px;
+      border-top: 1px solid var(--border); color: var(--muted); font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container inner">
+      <a class="brand" href="index.html">network-<span>lexicon</span></a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="siem-logging-equalizer.html">SIEM Equalizer</a>
+        <a href="three-tier-app-troubleshooting.html">3-Tier Troubleshooting</a>
+        <a href="why-network-fixes-everything.html">Why Network Fixes Everything</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <span class="badge">Cross-Platform Reference</span>
+      <h1>Common Network Skills: Cisco, F5, Linux &amp; Windows</h1>
+      <p class="muted">
+        Side-by-side operational commands for verifying interfaces, routing, ARP/MAC tables, listening sockets,
+        DNS, Path MTU, and packet captures across <strong>Cisco (IOS/IOS-XE/NX-OS)</strong>, <strong>F5 BIG-IP</strong>,
+        <strong>Linux</strong>, and <strong>Windows</strong>.
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <h2>1. Interfaces, IP Addresses &amp; Link State</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Task</th>
+          <th>Cisco (IOS / IOS-XE / NX-OS)</th>
+          <th>F5 BIG-IP</th>
+          <th>Linux</th>
+          <th>Windows</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>List IPs / Interfaces</strong></td>
+          <td><code>show ip interface brief</code></td>
+          <td><code>tmsh show net self</code> / <code>ip addr</code></td>
+          <td><code>ip -br addr</code></td>
+          <td><code>Get-NetIPAddress</code> / <code>ipconfig /all</code></td>
+        </tr>
+        <tr>
+          <td><strong>Counters / Errors</strong></td>
+          <td><code>show interface &lt;int&gt;</code></td>
+          <td><code>tmsh show net interface</code></td>
+          <td><code>ip -s link show &lt;dev&gt;</code></td>
+          <td><code>Get-NetAdapterStatistics</code></td>
+        </tr>
+        <tr>
+          <td><strong>Speed / Duplex</strong></td>
+          <td><code>show interface status</code></td>
+          <td><code>tmsh show net interface all-properties</code></td>
+          <td><code>ethtool &lt;dev&gt;</code></td>
+          <td><code>Get-NetAdapter</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>2. Routing Table &amp; Path Verification</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Task</th>
+          <th>Cisco</th>
+          <th>F5 BIG-IP</th>
+          <th>Linux</th>
+          <th>Windows</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Show Routing Table</strong></td>
+          <td><code>show ip route</code></td>
+          <td><code>tmsh show net route</code> / <code>ip route</code></td>
+          <td><code>ip route show</code></td>
+          <td><code>Get-NetRoute</code> / <code>route print</code></td>
+        </tr>
+        <tr>
+          <td><strong>Longest-Match Lookup</strong></td>
+          <td><code>show ip route &lt;prefix&gt;</code></td>
+          <td><code>ip route get &lt;ip&gt;</code></td>
+          <td><code>ip route get &lt;ip&gt;</code></td>
+          <td><code>Find-NetRoute -RemoteIPAddress &lt;ip&gt;</code></td>
+        </tr>
+        <tr>
+          <td><strong>Traceroute</strong></td>
+          <td><code>traceroute &lt;ip&gt; numeric</code></td>
+          <td><code>traceroute -n &lt;ip&gt;</code></td>
+          <td><code>traceroute -n &lt;ip&gt;</code> / <code>mtr -n &lt;ip&gt;</code></td>
+          <td><code>tracert -d &lt;ip&gt;</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>3. ARP, Neighbor Discovery &amp; MAC Tables</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Task</th>
+          <th>Cisco</th>
+          <th>F5 BIG-IP</th>
+          <th>Linux</th>
+          <th>Windows</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>ARP / Neighbor Cache</strong></td>
+          <td><code>show ip arp</code></td>
+          <td><code>tmsh show net arp</code> / <code>ip neigh</code></td>
+          <td><code>ip neigh show</code></td>
+          <td><code>Get-NetNeighbor</code> / <code>arp -a</code></td>
+        </tr>
+        <tr>
+          <td><strong>MAC / FDB Table</strong></td>
+          <td><code>show mac address-table</code></td>
+          <td><code>tmsh show net fdb</code></td>
+          <td><code>bridge fdb show</code></td>
+          <td><em>N/A on host</em></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>4. Listening Ports, Connections &amp; Reachability</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Task</th>
+          <th>Cisco</th>
+          <th>F5 BIG-IP</th>
+          <th>Linux</th>
+          <th>Windows</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Listening Ports</strong></td>
+          <td><code>show control-plane host open-ports</code></td>
+          <td><code>ss -tulnp</code></td>
+          <td><code>ss -tulnp</code></td>
+          <td><code>Get-NetTCPConnection -State Listen</code></td>
+        </tr>
+        <tr>
+          <td><strong>Active Connections</strong></td>
+          <td><code>show tcp brief</code></td>
+          <td><code>tmsh show sys connection</code></td>
+          <td><code>ss -tanp</code></td>
+          <td><code>Get-NetTCPConnection</code> / <code>netstat -ano</code></td>
+        </tr>
+        <tr>
+          <td><strong>TCP Port Test</strong></td>
+          <td><code>telnet &lt;ip&gt; &lt;port&gt;</code></td>
+          <td><code>nc -zv &lt;ip&gt; &lt;port&gt;</code></td>
+          <td><code>nc -zv &lt;ip&gt; &lt;port&gt;</code></td>
+          <td><code>Test-NetConnection &lt;ip&gt; -Port &lt;port&gt;</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>5. DNS, Path MTU &amp; Packet Capture</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Task</th>
+          <th>Cisco</th>
+          <th>F5 BIG-IP</th>
+          <th>Linux</th>
+          <th>Windows</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>DNS Lookup</strong></td>
+          <td><code>ping &lt;fqdn&gt;</code></td>
+          <td><code>dig &lt;fqdn&gt;</code></td>
+          <td><code>dig &lt;fqdn&gt;</code> / <code>resolvectl query</code></td>
+          <td><code>Resolve-DnsName &lt;fqdn&gt;</code></td>
+        </tr>
+        <tr>
+          <td><strong>PMTUD (DF Ping)</strong></td>
+          <td><code>ping &lt;ip&gt; size 1472 df-bit</code></td>
+          <td><code>ping -M do -s 1472 &lt;ip&gt;</code></td>
+          <td><code>ping -M do -s 1472 &lt;ip&gt;</code></td>
+          <td><code>ping -f -l 1472 &lt;ip&gt;</code></td>
+        </tr>
+        <tr>
+          <td><strong>Packet Capture</strong></td>
+          <td><code>monitor capture</code> (EPC)</td>
+          <td><code>tcpdump -nni 0.0:nnnp &lt;filter&gt;</code></td>
+          <td><code>tcpdump -nn -e -i &lt;dev&gt;</code></td>
+          <td><code>pktmon start --capture</code> / Wireshark</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <footer>
+      Part of the <a href="index.html">network-lexicon</a> knowledge base.
+    </footer>
+  </main>
+</body>
+</html>

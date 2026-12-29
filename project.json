@@ -7,7 +7,7 @@
     "sanitization": "Use only RFC 5737 / RFC 1918 / RFC 5398 / RFC 6996 documentation ranges in examples; never embed real customer IPs or inventories"
   },
   "name": "network-lexicon",
-  "version": "1.8.0",
+  "version": "1.8.4",
   "description": "Standalone enterprise network engineering lexicon, topology archetype selection matrix, multi-layer diagramming methodology (L3/L2/L1 & Combined L2/3), and existing-network mapping runbook for Cisco/F5/Visio documentation.",
   "owner": {
     "name": "Christopher Hull",
@@ -116,6 +116,24 @@
       "title": "NetScout (nGeniusONE / InfiniStreamNG / Packet Broker)",
       "status": "open",
       "notes": "Document NetScout ASI/nGeniusONE workflows, InfiniStreamNG continuous packet capture fed by passive optical TAPs, packet broker filtering/dedup, and app/network latency triage."
+    },
+    {
+      "id": "nl-t12",
+      "title": "VPN and APM monitoring and troubleshooting",
+      "status": "open",
+      "notes": "Reference to the other repo for VPN and APM monitoring and troubleshooting."
+    },
+    {
+      "id": "nl-t13",
+      "title": "Common network skills on Cisco, F5, Linux, and Windows",
+      "status": "done",
+      "notes": "Created standalone common-network-skills/SKILL.md and docs/common-network-skills.html with cross-platform command matrices."
+    },
+    {
+      "id": "nl-t14",
+      "title": "Build switchport-ops-and-mab sub-skill",
+      "status": "open",
+      "notes": "Day-2 switchport operations: bounce a port (shut/no shut), check MAB / 802.1X authentication sessions, PoE/err-disable recovery, and port-security."
     }
   ]
 }
