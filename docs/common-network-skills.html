@@ -401,6 +401,44 @@
       </tbody>
     </table>
 
+    <h2>9. HTTP &amp; TLS Handshake Testing (<code>curl</code>, <code>wget</code>, <code>openssl</code>)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Tool</th>
+          <th>Command</th>
+          <th>What It Shows</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong><code>curl</code> (verbose TLS + headers)</strong></td>
+          <td><code>curl -vk https://&lt;host&gt;:443</code></td>
+          <td>Full TLS handshake, negotiated TLS version/cipher, cert chain, and HTTP headers (<code>-k</code> skips cert verify)</td>
+        </tr>
+        <tr>
+          <td><strong><code>curl</code> (force TLS version)</strong></td>
+          <td><code>curl -v --tlsv1.2 --tls-max 1.2 https://&lt;host&gt;</code></td>
+          <td>Test if a server supports/requires TLS 1.2 vs 1.3</td>
+        </tr>
+        <tr>
+          <td><strong><code>wget</code> (debug / spider)</strong></td>
+          <td><code>wget -d --spider https://&lt;host&gt;</code></td>
+          <td>Debug HTTP/TLS negotiation and redirect chain without downloading body (<code>--no-check-certificate</code> to bypass)</td>
+        </tr>
+        <tr>
+          <td><strong><code>openssl</code> (verbose ciphers &amp; TLS errors)</strong></td>
+          <td><code>openssl s_client -connect &lt;host&gt;:443 -servername &lt;host&gt; -showcerts -state -msg</code></td>
+          <td>Step-by-step TLS state machine, SNI, full cert chain, negotiated cipher, and exact alert/handshake failure</td>
+        </tr>
+        <tr>
+          <td><strong><code>openssl</code> (test specific cipher/TLS)</strong></td>
+          <td><code>openssl s_client -connect &lt;host&gt;:443 -tls1_2 -cipher ECDHE-RSA-AES128-GCM-SHA256</code></td>
+          <td>Verify whether a specific TLS version or cipher suite is accepted or rejected</td>
+        </tr>
+      </tbody>
+    </table>
+
     <footer>
       Part of the <a href="index.html">network-lexicon</a> knowledge base.
     </footer>
