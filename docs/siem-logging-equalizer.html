@@ -175,6 +175,33 @@
       </tbody>
     </table>
 
+    <div class="card">
+      <h3>F5 BIG-IP VIP &amp; Pool Member Monitor Messages in the SIEM</h3>
+      <p>
+        One of the highest-value operational feeds to expose to Application and Server teams is F5 BIG-IP LTM
+        state-transition logging (<code>/var/log/ltm</code> forwarded via Syslog/HSL). Instead of opening a ticket
+        asking Networking <em>"Did the load balancer drop our app?"</em>, App and Server teams can immediately see
+        their own backend healthcheck and Virtual Server (VIP) availability transitions:
+      </p>
+      <pre>
+# Pool member marked down by health monitor (01070638:5)
+notice mcpd[7124]: 01070638:5: Pool /Common/pool_app_prod member /Common/10.80.14.22:8443 monitor status down. [ /Common/https_healthcheck: down; last error: /Common/https_healthcheck: No successful responses received before deadline. ]
+
+# Pool member recovered (01070727:5)
+notice mcpd[7124]: 01070727:5: Pool /Common/pool_app_prod member /Common/10.80.14.22:8443 monitor status up.
+
+# Virtual Server (VIP) availability transitions
+notice mcpd[7124]: 01071681:5: Virtual Server /Common/vs_app_prod_443 is now offline (all pool members down).
+notice mcpd[7124]: 01071682:5: Virtual Server /Common/vs_app_prod_443 is now available.
+      </pre>
+      <div class="callout">
+        <strong>Why This Eliminates Blame:</strong>
+        When <code>01070638:5</code> and <code>01070727:5</code> events are searchable in the SIEM, App and Server
+        teams see in real time that their own backend node missed its healthcheck deadline or flapped&mdash;proving
+        the F5 VIP only reacted to the server's health state rather than a network outage.
+      </div>
+    </div>
+
     <h2>2. Why Operational Logging Should Rarely Be Behind Lock and Key</h2>
     <p>
       In too many enterprises, the SIEM is treated as a classified vault owned exclusively by Information Security.

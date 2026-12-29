@@ -1,5 +1,6 @@
 {
   "_rules": {
+    "no_duplicate_html_sections": "Never duplicate sections, headings, or SVG blocks across docs/*.html; always check existing section IDs/headings before inserting and link to canonical subpages instead of repeating content.",
     "description": "Rules for maintaining network-lexicon",
     "version": "Increment minor version (1.x.0) for new reference modules or sections, patch (1.0.x) for edits within existing files",
     "log_all_changes": "Every change to this file or meaningful skill update must be logged with date (YYYY-MM-DD), time (HH:MM:SS, 24-hour local time), action (3-6 words), and detail (one specific sentence) in C:\\Users\\chris\\Projects\\logger.json",
