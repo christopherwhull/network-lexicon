@@ -274,7 +274,7 @@ index IN (net_syslog, f5_hsl, fw_traffic, app_access)
       <li><strong>14:22:08.101</strong> &mdash; <code>fw_traffic</code>: <code>10.24.18.42 &rarr; 10.80.12.10:443</code> allowed (Rule <code>ALLOW-WEB-PROD</code>).</li>
       <li><strong>14:22:08.103</strong> &mdash; <code>f5_hsl</code>: Client handshake complete (2 ms); forwarded to pool member <code>10.80.14.22:8443</code>.</li>
       <li><strong>14:22:18.105</strong> &mdash; <code>app_access</code>: <code>app-node-03</code> logged <code>HikariPool-1 - Connection is not available, request timed out after 10000ms</code>.</li>
-      <li><strong>14:22:18.106</strong> &mdash; <code>f5_hsl</code>: Server-side timeout; F5 sent <code>504 Gateway Timeout</code> to client.</li>
+      <li><strong>14:22:18.106</strong> &mdash; <code>f5_ltm</code>: <code>01070638:5: Pool /Common/app_pool member /Common/app-node-03:8443 monitor status down. [ /Common/https_healthz: down; last error: No successful responses received before deadline ]</code></li>
     </ul>
     <p>
       No tickets bounced. No <code>tcpdump</code> needed. No "prove the network isn't dropping packets." Every team
