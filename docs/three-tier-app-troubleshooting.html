@@ -288,6 +288,11 @@
     </table>
 
     <h2>7. Fast Triage Commands by Vantage Point &mdash; Check Logging First</h2>
+    <div class="callout">
+      <strong>Step 0 &mdash; Confirm Source/Destination &amp; Believed Service:</strong> Always start by verifying the exact
+      <strong>Source IP (<code>from</code>)</strong>, <strong>Destination IP (<code>to</code>)</strong>, and
+      <strong>believed service/port</strong> (an <code>https://</code> URL gives you the destination VIP/FQDN and service port <code>TCP/443</code>).
+    </div>
     <pre>
 # 1. F5 BIG-IP: Check LTM monitor/pool logs, then connection table &amp; RSTs
 tail -n 50 /var/log/ltm | grep -iE "monitor|down|up|reselect"
