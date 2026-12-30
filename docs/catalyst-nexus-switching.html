@@ -403,6 +403,40 @@ interface Port-channel1
     <p><strong>Ethanalyzer</strong> captures only packets to or from the switch's own CPU, such as routing protocols and ARP. It does not see traffic forwarded in hardware. Use SPAN for that.</p>
     <pre>ethanalyzer local interface inband capture-filter "host 192.0.2.10" limit-captured-frames 50</pre>
 
+    <h2 id="image-transfers">Moving Large Image Files on Cisco Switches (TFTP, FTP, SCP)</h2>
+    <p>Modern IOS-XE <code>.bin</code> images are commonly 1 GB or larger. Choosing the right transfer protocol avoids multi-hour copies or mid-transfer failures.</p>
+
+    <h3>Why Default TFTP Fails or Crawls</h3>
+    <p>Default TFTP uses UDP with a 512-byte block size and lock-step acknowledgment (one packet in flight at a time). Over a 1 ms RTT link, 512 bytes per RTT caps throughput around 4 Mbps, and any packet loss stalls the transfer. Worse, older TFTP servers without 16-bit block-counter wraparound support fail at 32 MB (65,535 &times; 512 bytes). On a clean local LAN, increasing the block size reduces round trips by 16&times;:</p>
+    <pre>ip tftp blocksize 8192
+copy tftp://192.0.2.10/cat9k_iosxe.17.09.04a.SPA.bin flash:</pre>
+
+    <h3>FTP for Fast Unencrypted LAN Transfers</h3>
+    <p>When transferring over a trusted management LAN or out-of-band network where encryption is not required, FTP uses TCP streaming and is significantly faster than TFTP:</p>
+    <pre>ip ftp username netadmin
+ip ftp password &lt;password&gt;
+ip ftp passive
+copy ftp://192.0.2.10/cat9k_iosxe.17.09.04a.SPA.bin flash:</pre>
+
+    <h3>SCP for Encrypted Transfers</h3>
+    <p>SCP runs over SSH and is the standard choice across untrusted or routed links. You can pull from the switch or push from a workstation. Note that modern Linux/Windows OpenSSH clients default to SFTP; use <code>-O</code> to force the legacy SCP protocol that IOS/IOS-XE expects:</p>
+    <pre>! Pull from the switch (requires SSH/SCP enabled on the server)
+copy scp://netadmin@192.0.2.10/cat9k_iosxe.17.09.04a.SPA.bin flash:
+
+! Push from a workstation to the switch (enable SCP server on the switch first)
+! Switch:
+ip scp server enable
+
+! Linux / Windows OpenSSH client:
+scp -O cat9k_iosxe.17.09.04a.SPA.bin netadmin@192.0.2.20:flash:cat9k_iosxe.17.09.04a.SPA.bin</pre>
+
+    <h3>Post-Transfer Verification &amp; Catalyst 9000 Install</h3>
+    <p>Always verify the checksum against Cisco's published hash before upgrading, then use the single-step <code>install</code> command on Catalyst 9000 switches:</p>
+    <pre>verify /md5 flash:cat9k_iosxe.17.09.04a.SPA.bin
+verify /sha256 flash:cat9k_iosxe.17.09.04a.SPA.bin
+
+install add file flash:cat9k_iosxe.17.09.04a.SPA.bin activate commit</pre>
+
     <h2 id="compare">IOS-XE vs. NX-OS</h2>
     <div class="scroll cmp"><table><thead><tr><th>Task</th><th>Catalyst (IOS-XE)</th><th>Nexus (NX-OS)</th></tr></thead><tbody>
 <tr><td>Port status</td><td><code>show interfaces status</code></td><td><code>show interface status</code></td></tr>
