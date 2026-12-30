@@ -567,6 +567,70 @@ show ipv6 dhcp guard policy
       <a href="https://www.cisco.com/c/en/us/support/docs/ip/ip-version-6-ipv6/213272-troubleshoot-ipv6-dynamic-address-assign.html">Cisco IPv6 address assignment</a>
     </p>
 
+    <h2 id="dhcp-options">DHCP Special Option / Feature Codes &amp; Examples</h2>
+    <p>
+      Beyond basic IP, subnet mask (Option 1), default gateway (Option 3), and DNS (Option 6), enterprise networks rely on specialized DHCPv4 options for AP discovery, IP telephony, PXE booting, relay-agent tracking, and proxy auto-configuration.
+    </p>
+
+    <div style="overflow-x:auto;"><table>
+      <thead><tr><th>Option</th><th>Name</th><th>Format / Encoding</th><th>Primary Use Case</th></tr></thead>
+      <tbody>
+        <tr><td><strong>43</strong></td><td>Vendor-Specific Information</td><td>Hex TLV: <code>f104&lt;hex-IP&gt;</code> (type <code>f1</code>, length <code>04</code> × N IPs)</td><td>Cisco Lightweight APs discovering WLC management IPs (e.g., <code>10.10.20.5</code> &rarr; <code>f1040a0a1405</code>)</td></tr>
+        <tr><td><strong>60</strong></td><td>Vendor Class Identifier</td><td>ASCII string (e.g., <code>Cisco AP c9120</code>, <code>PXEClient</code>)</td><td>Client identifies hardware/OS type so DHCP server can match conditional Option 43/66/67</td></tr>
+        <tr><td><strong>66</strong></td><td>TFTP Server Name</td><td>ASCII hostname or IPv4 string</td><td>PXE boot server / legacy IP phone provisioning</td></tr>
+        <tr><td><strong>67</strong></td><td>Bootfile Name</td><td>ASCII filename (e.g., <code>pxelinux.0</code>, <code>ipxe.efi</code>)</td><td>Network boot image path paired with Option 66</td></tr>
+        <tr><td><strong>82</strong></td><td>Relay Agent Information</td><td>Sub-options: <code>1</code> (Circuit-ID), <code>2</code> (Remote-ID)</td><td>Switch/router inserts ingress port/VLAN &amp; relay MAC/hostname for per-port IP assignment &amp; DHCP snooping</td></tr>
+        <tr><td><strong>119</strong></td><td>Domain Search</td><td>RFC 3397 DNS wire-format compressed label list (hex)</td><td>Pushes multiple DNS search suffixes (e.g., <code>corp.example.com</code>, <code>lab.example.com</code>)</td></tr>
+        <tr><td><strong>121</strong></td><td>Classless Static Routes</td><td>RFC 3442 compact <code>&lt;prefix-len&gt;&lt;network-octets&gt;&lt;next-hop&gt;</code> (hex)</td><td>Pushes specific static routes to clients (note: Windows/Linux ignore Option 3 if Option 121 is present unless <code>0/0</code> is included)</td></tr>
+        <tr><td><strong>150</strong></td><td>TFTP Server Address</td><td>List of one or more IPv4 addresses</td><td>Cisco IP Phones discovering CUCM / CallManager TFTP servers (supports multiple IPs unlike Option 66)</td></tr>
+        <tr><td><strong>252</strong></td><td>WPAD (Web Proxy Auto-Discovery)</td><td>ASCII URL (e.g., <code>http://wpad.corp.example.com/wpad.dat</code>)</td><td>Browser/OS automatic PAC proxy script discovery</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Cisco IOS-XE <code>ip dhcp pool</code> Examples</h3>
+    <pre>
+! 1. Cisco Wireless APs (Option 43 hex: f104 + 10.10.20.5 = f1040a0a1405; two WLCs = f108...)
+ip dhcp pool WIFI-APS
+ network 10.10.30.0 255.255.255.0
+ default-router 10.10.30.1
+ dns-server 10.10.10.10
+ option 60 ascii "Cisco AP c9120"
+ option 43 hex f104.0a0a.1405
+
+! 2. Cisco IP Phones (Option 150 supports primary + backup TFTP IPs)
+ip dhcp pool VOICE-VLAN20
+ network 10.20.20.0 255.255.255.0
+ default-router 10.20.20.1
+ option 150 ip 10.10.50.11 10.10.50.12
+
+! 3. PXE Boot &amp; WPAD &amp; Classless Static Routes (Options 66, 67, 119, 121, 252)
+ip dhcp pool CORP-WORKSTATIONS
+ network 10.30.0.0 255.255.252.0
+ default-router 10.30.0.1
+ dns-server 10.10.10.10 10.10.10.11
+ domain-name corp.example.com
+ option 66 ascii "10.10.60.20"
+ option 67 ascii "undionly.kpxe"
+ ! Option 119: corp.example.com (wire-format hex)
+ option 119 hex 0463.6f72.7007.6578.616d.706c.6503.636f.6d00
+ ! Option 121: 172.16.0.0/16 via 10.30.0.254 (10.ac10.0a1e.00fe) + 0.0.0.0/0 via 10.30.0.1 (00.0a1e.0001)
+ option 121 hex 10ac.100a.1e00.fe00.0a1e.0001
+ option 252 ascii "http://wpad.corp.example.com/wpad.dat"
+
+! 4. Option 82 Relay Agent Information (IOS-XE L2/L3 relay)
+ip dhcp snooping
+ip dhcp snooping vlan 10,20,30
+ip dhcp snooping information option
+! On untrusted access ports, drop client packets that already contain Option 82
+interface GigabitEthernet1/0/1
+ switchport access vlan 30
+! On trusted uplinks / relay SVI, allow Option 82
+interface Vlan30
+ ip address 10.30.0.1 255.255.252.0
+ ip helper-address 10.10.10.50
+ ip dhcp relay information trusted
+    </pre>
+
     <footer>
       Part of the <a href="index.html">network-lexicon</a> knowledge base.
     </footer>
