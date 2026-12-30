@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Firewall Packet Flow: Check Point, Juniper SRX, Cisco ASA &amp; F5 — network-lexicon</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --panel-2: #19223c;
+      --border: #263253;
+      --text: #e6ecff;
+      --muted: #9aa8cc;
+      --accent: #4ea1ff;
+      --accent-2: #38d9a9;
+      --warn: #ffb84d;
+      --danger: #ff6b6b;
+      --code-bg: #090d1a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 16, 32, 0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 58px;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.2px; color: #fff; }
+    .brand span { color: var(--accent-2); }
+    .nav-links { display: flex; gap: 18px; font-size: 0.92rem; }
+    .hero {
+      padding: 48px 0 32px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: rgba(78, 161, 255, 0.14); color: var(--accent);
+      border: 1px solid rgba(78, 161, 255, 0.35);
+      font-size: 0.8rem; font-weight: 600; margin-bottom: 12px;
+    }
+    h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 12px; }
+    h2 { font-size: 1.4rem; margin: 36px 0 12px; color: #fff; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    h3 { font-size: 1.1rem; margin: 22px 0 8px; color: var(--accent-2); }
+    p { margin: 0 0 14px; color: var(--text); }
+    .muted { color: var(--muted); }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 18px 20px; margin: 18px 0;
+    }
+    .callout {
+      border-left: 4px solid var(--warn);
+      background: rgba(255, 184, 77, 0.08);
+      padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 18px 0;
+    }
+    .callout strong { color: var(--warn); }
+    pre {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px 16px; overflow-x: auto;
+      font-size: 0.88rem; line-height: 1.5; color: #d6e4ff;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+    table {
+      width: 100%; border-collapse: collapse; margin: 18px 0;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    th, td {
+      padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border);
+      vertical-align: top; font-size: 0.92rem;
+    }
+    th { background: var(--panel-2); color: #fff; font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    ul { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    footer {
+      margin-top: 48px; padding: 24px 0 40px;
+      border-top: 1px solid var(--border); color: var(--muted); font-size: 0.88rem;
+    }
+  </style>
+  <link rel="stylesheet" href="./site-nav.css" />
+</head>
+<body>
+  <nav class="site-nav" aria-label="Site">
+    <div class="container inner">
+      <a class="brand" href="./index.html">network-<span>lexicon</span></a>
+      <div class="menus">
+        <a href="./index.html">Home</a>
+        <details name="site-menu"><summary>Reference</summary><div class="menu">
+          <a href="./index.html#explorer">KB Explorer</a>
+          <a href="./index.html#guides">All Guides</a>
+          <a href="./index.html#modules">Reference Modules</a>
+          <a href="./index.html#tcp-netstat">TCP Handshake &amp; netstat</a>
+          <a href="./index.html#transport-addressing">Unicast / Anycast &amp; IP / UDP / TCP</a>
+          <a href="./index.html#packet-headers">Packet Header Layouts</a>
+          <a href="./index.html#multicast">Multicast, PIM &amp; IGMP</a>
+          <a href="./index.html#qos-tagging">QoS: DSCP, CoS &amp; EXP</a>
+          <a href="./index.html#ntp-time">NTP &amp; Time</a>
+          <a href="./index.html#keepalives">Keepalives</a>
+          <a href="./index.html#ttl-guide">TTL &amp; DNS Cache</a>
+          <a href="./index.html#f5-iquery">F5 iQuery</a>
+          <a href="./index.html#unix-tcp-tuning">OS TCP Tuning</a>
+          <a href="./index.html#reserved-ranges">Reserved IP Ranges</a>
+          <a href="./index.html#buffers-llq">Buffers &amp; Priority Queues</a>
+          <a href="./index.html#app-library">Application Dictionary</a>
+          <a href="./index.html#network-hygiene">PTR Hygiene &amp; IPAM</a>
+          <a href="./index.html#tools">Python CLI Tools</a>
+        </div></details>
+        <details name="site-menu" class="here"><summary>Troubleshooting</summary><div class="menu">
+          <a href="./three-tier-app-troubleshooting.html">3-Tier App Troubleshooting</a>
+          <a href="./firewall-packet-flow.html" aria-current="page">Packet Flow Through a Firewall</a>
+          <a href="./common-network-skills.html">Common Network Skills</a>
+          <a href="./siem-logging-equalizer.html">SIEM &amp; Logging as Equalizers</a>
+          <a href="./why-network-fixes-everything.html">Why the Network Team Fixes Everything</a>
+        </div></details>
+        <details name="site-menu"><summary>Protocols</summary><div class="menu">
+          <a href="./arp-and-gratuitous-arp.html">ARP, Gratuitous ARP &amp; NDP</a>
+          <a href="./icmp-redirects.html">ICMP Redirects</a>
+          <a href="./mss-jumbo-frames.html">MSS &amp; Jumbo Frames</a>
+          <a href="./nfsv3-ports-firewalls.html">NFSv3, Low Ports &amp; Firewalls</a>
+        </div></details>
+        <details name="site-menu"><summary>F5</summary><div class="menu">
+          <a href="./f5-big-ip.html">F5 Knowledge Base</a>
+          <a href="./f5-big-ip.html#virtual-servers">Virtual Server Types</a>
+          <a href="./f5-big-ip.html#snat">SNAT, AutoMap &amp; SNAT Pools</a>
+          <a href="./f5-big-ip.html#snat-pool-vs-automap">SNAT Pools vs. AutoMap Self IPs</a>
+          <a href="./f5-big-ip.html#pools">Pools &amp; Load Balancing</a>
+          <a href="./f5-big-ip.html#monitors">Health Monitors</a>
+          <a href="./f5-big-ip.html#tcp-profiles">TCP Profiles &amp; Timeouts</a>
+          <a href="./f5-big-ip.html#ha">High Availability</a>
+          <a href="./f5-big-ip.html#apm-vpn">APM &amp; VPN Sessions</a>
+          <a href="./f5-big-ip.html#ucs-backup">Config Backups Without BIG-IQ</a>
+          <a href="./f5-big-ip.html#sort">Using sort on Logs &amp; Connections</a>
+          <a href="./f5-big-ip.html#f5-triage">Troubleshooting Order</a>
+          <a href="./firewall-packet-flow.html#f5-big-ip">Flow Through LTM &amp; WAF</a>
+          <a href="./index.html#f5-iquery">iQuery, GTM &amp; LTM</a>
+          <a href="./index.html#proxy-correlation">Matching Flows Across Proxies</a>
+        </div></details>
+        <details name="site-menu"><summary>Operations</summary><div class="menu">
+          <a href="./network-cmdb.html">Network CMDB Schema</a>
+          <a href="./self-documenting-network.html">Self-Documenting Network</a>
+          <a href="./loopback-telemetry.html">Loopback Telemetry</a>
+          <a href="./passive-optical-tap.html">Passive Optical TAPs</a>
+          <a href="./cable-headend-drop-insert.html">Cable Headend Drop &amp; Insert</a>
+        </div></details>
+        <a href="https://github.com/christopherwhull/network-lexicon">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <span class="badge">Check Point &middot; Juniper SRX &middot; Cisco ASA &middot; F5 LTM / WAF</span>
+      <h1>How to Check a Packet's Flow Through a Firewall</h1>
+      <p class="muted">Find out whether the packet arrived, what the firewall decided, what NAT changed, and whether it left.</p>
+      <p>
+        <a href="#method">Method</a> &middot; <a href="#check-point">Check Point</a> &middot; <a href="#juniper-srx">Juniper SRX</a> &middot;
+        <a href="#cisco-asa">Cisco ASA</a> &middot; <a href="#f5-big-ip">F5 LTM / WAF</a> &middot; <a href="#compare">Side by side</a> &middot; <a href="#read-results">Reading the result</a>
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <h2 id="method">1. The Method, on Any Firewall</h2>
+    <ol>
+      <li><strong>Write down the flow:</strong> source IP, destination IP, protocol, and destination port, <em>before and after NAT</em>.</li>
+      <li><strong>Check the logs</strong> for that source and destination.</li>
+      <li><strong>Check the session table.</strong> A session means the first packet was allowed. Look for traffic in both directions.</li>
+      <li><strong>Ask the firewall what it would do</strong> with a policy lookup or simulated packet.</li>
+      <li><strong>Capture on ingress and egress</strong> to prove what it actually did.</li>
+      <li><strong>Look at drop reasons</strong> if the packet goes in and does not come out.</li>
+    </ol>
+    <p>All examples below follow one flow:</p>
+    <pre>
+Client 192.0.2.50  -&gt;  203.0.113.10:443 (public)  -&gt;  NAT  -&gt;  10.10.20.11:443 (real server)
+    </pre>
+    <div class="callout">
+      <strong>Two common traps:</strong> filtering only on the public address hides the packet after NAT, and established sessions take a
+      fast path that skips policy lookup. Filter on both addresses, and test with a <em>new</em> connection.
+    </div>
+
+    <h2 id="check-point">2. Check Point (Gaia)</h2>
+    <p><code>fw monitor</code> shows the same packet at each inspection point, so the last letter you see tells you where it stopped.</p>
+    <table>
+      <thead><tr><th>Point</th><th>Position</th><th>If This Is the Last One You See</th></tr></thead>
+      <tbody>
+        <tr><td><code>i</code></td><td>Before inbound inspection</td><td>Dropped inbound: rule, anti-spoofing, or state</td></tr>
+        <tr><td><code>I</code></td><td>After inbound inspection. Destination NAT is normally applied by now</td><td>Routing problem</td></tr>
+        <tr><td><code>o</code></td><td>Before outbound inspection</td><td>Dropped outbound</td></tr>
+        <tr><td><code>O</code></td><td>After outbound inspection. Source NAT is applied by now</td><td>It left the firewall. Look downstream</td></tr>
+        <tr><td><code>e</code> / <code>E</code></td><td>Before and after VPN encryption</td><td><code>e</code> without <code>E</code> means a VPN problem</td></tr>
+      </tbody>
+    </table>
+    <pre>
+# 1. Session table
+fw ctl conntab -sip=192.0.2.50 -dport=443
+
+# 2. Which rule would match?
+fw up_execute src=192.0.2.50 dst=203.0.113.10 ipp=6 dport=443
+
+# 3. Follow the packet. Filter format: "src,sport,dst,dport,protocol" (0 = any)
+#    Request, reply, and the request after NAT:
+fw monitor -F "192.0.2.50,0,203.0.113.10,443,6" -F "10.10.20.11,443,192.0.2.50,0,6" -F "192.0.2.50,0,10.10.20.11,443,6"
+
+# 4. Why was it dropped? (Ctrl+C to stop)
+fw ctl zdebug + drop | grep 192.0.2.50
+
+# 5. Which way would it route?
+ip route get 10.10.20.11
+    </pre>
+    <ul>
+      <li><strong>Use <code>-F</code>, not <code>-e</code>,</strong> on current versions. <code>-F</code> also sees traffic accelerated by SecureXL. Early R80.20 behaves differently, so check your version.</li>
+      <li><strong>A mistyped <code>-F</code> filter may not give an error;</strong> it can capture everything. Stop it if output floods.</li>
+      <li><strong><code>fw ctl zdebug</code></strong> adds CPU load. Keep it short on a busy gateway, and do not run it at the same time as <code>fw monitor -F</code>, because the two can interfere.</li>
+    </ul>
+
+    <h2 id="juniper-srx">3. Juniper SRX (Junos)</h2>
+    <p>For the first packet of a session, NAT and policy run in this order:</p>
+    <pre>
+Screens -&gt; Static NAT -&gt; Destination NAT -&gt; Route lookup (sets egress zone) -&gt; Policy -&gt; Reverse static NAT -&gt; Source NAT -&gt; Session
+    </pre>
+    <p>
+      So security policies match the destination <strong>after</strong> destination NAT (<code>10.10.20.11</code>), and the source <strong>before</strong> source NAT.
+      Later packets match the session and skip these lookups.
+    </p>
+    <pre>
+# 1. Session table. "In" and "Out" lines show both directions, with packet counts
+show security flow session source-prefix 192.0.2.50 destination-port 443
+
+# 2. Which policy would match? (use the address AFTER destination NAT)
+show security match-policies from-zone untrust to-zone dmz source-ip 192.0.2.50 source-port 12345 destination-ip 10.10.20.11 destination-port 443 protocol tcp
+
+# 3. Route, zone, and NAT hits
+show route 10.10.20.11
+show security nat destination rule all
+show security nat source rule all
+
+# 4. Live drops with reasons (newer Junos releases)
+monitor security packet-drop source-prefix 192.0.2.50/32
+
+# 5. Screen drops
+show security screen statistics zone untrust
+    </pre>
+    <p>If that does not explain it, trace the flow. Always set packet filters, and remove the trace afterward:</p>
+    <pre>
+configure
+set security flow traceoptions file flow-trace size 5m files 3
+set security flow traceoptions flag basic-datapath
+set security flow traceoptions packet-filter REQ source-prefix 192.0.2.50/32
+set security flow traceoptions packet-filter REQ destination-prefix 203.0.113.10/32
+set security flow traceoptions packet-filter REPLY source-prefix 10.10.20.11/32
+set security flow traceoptions packet-filter REPLY destination-prefix 192.0.2.50/32
+commit confirmed 10          # reverts by itself in 10 minutes unless you commit again
+
+run show log flow-trace | match "denied|dropped|session created|routed"
+
+rollback 1
+commit                       # removes the trace now
+    </pre>
+    <div class="callout">
+      <strong><code>monitor traffic interface</code> does not show transit traffic.</strong> It captures only packets to or from the SRX itself, so an
+      empty result proves nothing. For transit packets use the flow trace above, <code>forwarding-options packet-capture</code> (branch SRX),
+      or <code>security datapath-debug</code> (high-end SRX). Do not leave datapath-debug and flow traceoptions active together.
+    </div>
+
+    <h2 id="cisco-asa">4. Cisco ASA (and FTD's LINA Engine)</h2>
+    <p><code>packet-tracer</code> simulates a packet and prints each phase, ending in <em>allow</em> or <em>drop</em> with the reason. Start here.</p>
+    <pre>
+# 1. Simulate the packet (use the PUBLIC address, as it arrives)
+packet-tracer input outside tcp 192.0.2.50 12345 203.0.113.10 443 detailed
+
+# 2. Session and NAT tables
+show conn address 192.0.2.50 detail
+show xlate | include 10.10.20.11
+show nat detail
+
+# 3. Capture real packets on both sides (public address outside, real address inside)
+capture CAPOUT interface outside trace match tcp host 192.0.2.50 host 203.0.113.10 eq 443
+capture CAPIN  interface inside  match tcp host 192.0.2.50 host 10.10.20.11 eq 443
+show capture CAPOUT
+show capture CAPOUT packet-number 1 trace      # decision for a REAL packet
+show capture CAPIN
+
+# 4. Capture what the ASA dropped, with reasons
+capture ASPDROP type asp-drop all
+show capture ASPDROP | include 192.0.2.50
+show asp drop
+
+# 5. Clean up
+no capture CAPOUT
+no capture CAPIN
+no capture ASPDROP
+    </pre>
+    <ul>
+      <li><strong>Access lists use the real server address</strong> (<code>10.10.20.11</code>), not the public one, in ASA 8.3 and later.</li>
+      <li><strong><code>packet-tracer</code> is a simulation.</strong> It tests a first packet and cannot show asymmetric routing or a server that never replies. Confirm with captures.</li>
+      <li><strong>Connection flags:</strong> <code>UIO</code> is a healthy connection passing data both ways. <code>saA</code> means the ASA forwarded a <code>SYN</code> and is still waiting for a <code>SYN-ACK</code>.</li>
+      <li><strong>Sequence numbers will not match</strong> between the two captures, because ASA randomizes them by default. See <a href="./index.html#proxy-correlation">Matching Flows Across Firewalls</a>.</li>
+    </ul>
+
+    <h2 id="f5-big-ip">5. F5 BIG-IP (LTM and WAF)</h2>
+    <p>
+      With <strong>LTM</strong> and the <strong>WAF</strong> (Advanced WAF, formerly ASM), the F5 is a full proxy. It decrypts and reads the whole HTTP
+      request before deciding whether to open a connection to the server. So trace the <strong>request</strong>, not just the packet.
+    </p>
+    <table>
+      <thead><tr><th>Step</th><th>What Happens</th><th>If It Stops Here, the Client Sees</th><th>Check</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1. Virtual server</strong></td><td>TCP handshake with the client</td><td>Timeout or <code>RST</code></td><td><code>tmsh show ltm virtual VS_APP</code></td></tr>
+        <tr><td><strong>2. Client SSL</strong></td><td>TLS is decrypted</td><td>Certificate or handshake error</td><td><code>/var/log/ltm</code></td></tr>
+        <tr><td><strong>3. HTTP and iRules</strong></td><td>The request is parsed; iRules and LTM policies run</td><td>Unexpected redirect or reset</td><td>The virtual server's <code>rules</code> and <code>policies</code></td></tr>
+        <tr><td><strong>4. WAF policy</strong></td><td>URL, parameters, headers, and signatures are checked</td><td>Block page with a <strong>Support ID</strong></td><td>WAF event log</td></tr>
+        <tr><td><strong>5. Pool and SNAT</strong></td><td>A member is chosen and a server-side connection opens</td><td>Reset or timeout</td><td><code>tmsh show ltm pool POOL_APP members</code>; <a href="./f5-big-ip.html#snat">SNAT</a></td></tr>
+        <tr><td><strong>6. Server response</strong></td><td>The WAF can also inspect the reply</td><td>Server error, or a block page</td><td>Server logs; WAF event log</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <strong>A WAF block looks like success on the network.</strong> The handshake completes and the client gets a normal HTTP reply, often
+      <code>200 OK</code>, containing the block page. The clue is that the request <em>never appears on the server side</em>.
+    </div>
+
+    <h3>Step by Step</h3>
+    <pre>
+# 1. What is attached to this virtual server? (pool, SNAT, iRules, WAF policy, profiles)
+tmsh list ltm virtual VS_APP
+
+# 2. Which WAF policies exist, and are they blocking or transparent?
+tmsh list asm policy
+
+# 3. Is there a connection, and does it have a server side?
+tmsh show sys connection cs-client-addr 192.0.2.50 all-properties
+
+# 4. Capture client side and server side together
+tcpdump -nni 0.0:nnnp -s0 -w /var/tmp/flow.pcap host 192.0.2.50 and port 443
+
+# 5. Live logs
+tail -f /var/log/ltm /var/log/asm
+
+# 6. Why did the F5 reset connections? (counters by cause)
+tmsh show net rst-cause
+    </pre>
+
+    <h3>Find a WAF Block by Support ID</h3>
+    <ol>
+      <li>Get the Support ID from the user's block page. A screenshot is enough.</li>
+      <li>Go to <strong>Security &gt; Event Logs &gt; Application &gt; Requests</strong> and filter by Support ID.</li>
+      <li>Read the <strong>violation</strong>, the matched signature, and the exact URL or parameter.</li>
+      <li>Decide with the application owner: real attack, or false positive? Fix a false positive for that one parameter or URL, not by turning the policy off.</li>
+    </ol>
+    <p>
+      <strong>No entry?</strong> The logging profile on the virtual server may not record it, or the page came from another device. In
+      <em>transparent</em> mode violations are logged but not blocked, so the cause is elsewhere.
+    </p>
+
+    <h3>Display the Whole Flow With an iRule</h3>
+    <p>This logs each step for one test client, including the WAF result and the SNAT address, to <code>/var/log/ltm</code>.</p>
+    <pre>
+when CLIENT_ACCEPTED {
+    set trace [IP::addr [IP::client_addr] equals 192.0.2.50]
+    set id "[IP::client_addr]:[TCP::client_port]"
+    if { $trace } { log local0. "$id 1-ACCEPTED vip=[IP::local_addr]:[TCP::local_port]" }
+}
+when HTTP_REQUEST {
+    if { $trace } { log local0. "$id 2-REQUEST [HTTP::method] [HTTP::host][HTTP::path]" }
+}
+when ASM_REQUEST_DONE {
+    if { $trace } { log local0. "$id 3-WAF status=[ASM::status] support_id=[ASM::support_id]" }
+}
+when LB_SELECTED {
+    if { $trace } { log local0. "$id 4-POOL member=[LB::server addr]:[LB::server port]" }
+}
+when SERVER_CONNECTED {
+    if { $trace } { log local0. "$id 5-SERVER snat=[IP::local_addr]:[TCP::local_port] to=[IP::server_addr]" }
+}
+when HTTP_RESPONSE {
+    if { $trace } { log local0. "$id 6-RESPONSE [HTTP::status]" }
+}
+    </pre>
+    <pre>
+# Watch it. The last step logged is where the request stopped
+tail -f /var/log/ltm | grep "192.0.2.50"
+    </pre>
+    <ul>
+      <li><strong>Step 3 needs a setting:</strong> turn on <em>Trigger ASM iRule Events</em> in the WAF policy. Without a WAF policy on the virtual server, remove that block.</li>
+      <li><strong>Step 5 may be missing on later requests</strong> because the F5 is reusing an open server connection.</li>
+      <li><strong>Test it outside production first, and remove it when done.</strong> It logs paths but not query strings, which can hold passwords or tokens.</li>
+    </ul>
+
+    <h3>Reading the Capture</h3>
+    <table>
+      <thead><tr><th>What You See</th><th>Where It Stopped</th></tr></thead>
+      <tbody>
+        <tr><td>Nothing arrives from the client</td><td>Before the F5</td></tr>
+        <tr><td><code>SYN</code> in, no answer</td><td>Nothing listening on that IP and port, or a packet filter</td></tr>
+        <tr><td>Request in, reply out, nothing on the server side</td><td>WAF block, iRule, or cached reply</td></tr>
+        <tr><td>Server-side <code>SYN</code> out, no reply</td><td>Beyond the F5: server gateway, or a firewall blocking the SNAT address</td></tr>
+        <tr><td>Both sides complete, with an error status</td><td>The application</td></tr>
+      </tbody>
+    </table>
+    <p>
+      <strong>Using AFM, F5's network firewall module?</strong> It runs before LTM and the WAF. Test its rules with
+      <code>tmsh show net packet-tester security</code>. It does not test the WAF.
+      For sequence numbers across the two sides, see <a href="./index.html#proxy-correlation">Matching Flows Across Firewalls &amp; TCP Proxies</a>.
+    </p>
+
+    <h2 id="compare">6. Side by Side</h2>
+    <table>
+      <thead><tr><th>Question</th><th>Check Point</th><th>Juniper SRX</th><th>Cisco ASA</th><th>F5 LTM / WAF</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Is there a session?</strong></td><td><code>fw ctl conntab</code></td><td><code>show security flow session</code></td><td><code>show conn</code></td><td><code>show sys connection</code></td></tr>
+        <tr><td><strong>What would policy do?</strong></td><td><code>fw up_execute</code></td><td><code>show security match-policies</code></td><td><code>packet-tracer</code></td><td>No simulator for the WAF. Send a test request, then read the event log</td></tr>
+        <tr><td><strong>Follow the real packet</strong></td><td><code>fw monitor -F</code></td><td>Flow <code>traceoptions</code></td><td><code>capture ... trace</code></td><td>Trace iRule; <code>tcpdump -nni 0.0:nnnp</code></td></tr>
+        <tr><td><strong>Why was it dropped?</strong></td><td><code>fw ctl zdebug + drop</code></td><td><code>monitor security packet-drop</code></td><td><code>capture type asp-drop</code></td><td>WAF event log by Support ID; <code>show net rst-cause</code></td></tr>
+        <tr><td><strong>What did NAT do?</strong></td><td>Compare <code>i</code> with <code>I</code>, and <code>o</code> with <code>O</code></td><td>Session <em>In</em> and <em>Out</em> lines</td><td><code>show xlate</code></td><td>Client-side vs. server-side addresses in <code>show sys connection</code></td></tr>
+        <tr><td><strong>Policy matches which destination?</strong></td><td>Original (public) address</td><td>Translated (real) address</td><td>Real address (8.3+)</td><td>WAF policy: the HTTP host and URL, on the virtual server it is attached to</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="read-results">7. Reading the Result</h2>
+    <table>
+      <thead><tr><th>What You See</th><th>What It Means</th><th>Next Step</th></tr></thead>
+      <tbody>
+        <tr><td>Nothing on ingress</td><td>The packet never reached this firewall</td><td>Look upstream: routing, switch, or the other firewall in the pair</td></tr>
+        <tr><td>In, but not out</td><td>This firewall dropped it or has no route</td><td>Drop reason, then route lookup</td></tr>
+        <tr><td>Request goes out, no reply comes back</td><td>The server did not answer, or the reply took another path</td><td>Capture on the server; check its gateway, or <a href="./f5-big-ip.html#snat">SNAT if an F5 is involved</a></td></tr>
+        <tr><td><code>SYN-ACK</code> arrives with no session</td><td>Asymmetric routing: another path carried the <code>SYN</code></td><td>Fix the routing. Do not disable state checking</td></tr>
+        <tr><td>Connects, then stalls on large transfers</td><td>MTU or MSS problem</td><td><a href="./mss-jumbo-frames.html">MSS &amp; Jumbo Frames</a></td></tr>
+        <tr><td>Works, then fails after sitting idle</td><td>The session timed out on the firewall</td><td>Compare idle timers; add <a href="./index.html#keepalives">keepalives</a></td></tr>
+      </tbody>
+    </table>
+    <p>
+      To clear a stuck session safely, see <a href="./index.html#tcp-netstat">Connection Tables Across Firewalls &amp; Load Balancers</a>.
+      For the whole path, see <a href="./three-tier-app-troubleshooting.html">3-Tier App Troubleshooting</a>.
+    </p>
+    <p class="muted">
+      Vendor references:
+      <a href="https://sc1.checkpoint.com/documents/R82/WebAdminGuides/EN/CP_R82_CLI_ReferenceGuide/Content/Topics-CLIG/FWG/fw-monitor.htm">Check Point fw monitor</a> &middot;
+      <a href="https://www.juniper.net/documentation/us/en/software/junos/nat/topics/topic-map/security-nat-overview.html">Juniper NAT processing order</a> &middot;
+      <a href="https://www.cisco.com/c/en/us/support/docs/security/asa-5500-x-series-next-generation-firewalls/113396-asa-packet-flow-00.html">Cisco ASA packet flow</a> &middot;
+      <a href="https://clouddocs.f5.com/cli/tmsh-reference/latest/modules/net/net_packet-tester_security.html">F5 Packet Tester</a>.
+      Syntax varies by version.
+    </p>
+
+    <footer>
+      Part of the <a href="index.html">network-lexicon</a> knowledge base.
+    </footer>
+  </main>
+  <script src="./site-nav.js"></script>
+</body>
+</html>

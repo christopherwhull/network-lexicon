@@ -128,6 +128,7 @@
         </div></details>
         <details name="site-menu"><summary>Troubleshooting</summary><div class="menu">
           <a href="./three-tier-app-troubleshooting.html">3-Tier App Troubleshooting</a>
+          <a href="./firewall-packet-flow.html">Packet Flow Through a Firewall</a>
           <a href="./common-network-skills.html">Common Network Skills</a>
           <a href="./siem-logging-equalizer.html">SIEM &amp; Logging as Equalizers</a>
           <a href="./why-network-fixes-everything.html">Why the Network Team Fixes Everything</a>
@@ -137,6 +138,23 @@
           <a href="./icmp-redirects.html">ICMP Redirects</a>
           <a href="./mss-jumbo-frames.html">MSS &amp; Jumbo Frames</a>
           <a href="./nfsv3-ports-firewalls.html">NFSv3, Low Ports &amp; Firewalls</a>
+        </div></details>
+        <details name="site-menu"><summary>F5</summary><div class="menu">
+          <a href="./f5-big-ip.html">F5 Knowledge Base</a>
+          <a href="./f5-big-ip.html#virtual-servers">Virtual Server Types</a>
+          <a href="./f5-big-ip.html#snat">SNAT, AutoMap &amp; SNAT Pools</a>
+          <a href="./f5-big-ip.html#snat-pool-vs-automap">SNAT Pools vs. AutoMap Self IPs</a>
+          <a href="./f5-big-ip.html#pools">Pools &amp; Load Balancing</a>
+          <a href="./f5-big-ip.html#monitors">Health Monitors</a>
+          <a href="./f5-big-ip.html#tcp-profiles">TCP Profiles &amp; Timeouts</a>
+          <a href="./f5-big-ip.html#ha">High Availability</a>
+          <a href="./f5-big-ip.html#apm-vpn">APM &amp; VPN Sessions</a>
+          <a href="./f5-big-ip.html#ucs-backup">Config Backups Without BIG-IQ</a>
+          <a href="./f5-big-ip.html#sort">Using sort on Logs &amp; Connections</a>
+          <a href="./f5-big-ip.html#f5-triage">Troubleshooting Order</a>
+          <a href="./firewall-packet-flow.html#f5-big-ip">Flow Through LTM &amp; WAF</a>
+          <a href="#f5-iquery">iQuery, GTM &amp; LTM</a>
+          <a href="#proxy-correlation">Matching Flows Across Proxies</a>
         </div></details>
         <details name="site-menu"><summary>Operations</summary><div class="menu">
           <a href="./network-cmdb.html">Network CMDB Schema</a>
@@ -152,7 +170,7 @@
 
   <header class="hero">
     <div class="container">
-      <div class="badge">AI Agent Skill &amp; Enterprise Networking KB · v1.8.6</div>
+      <div class="badge">AI Agent Skill &amp; Enterprise Networking KB · v1.9.0</div>
       <h1>Canonical Networking Lexicon, Architecture &amp; CLI Playbooks</h1>
       <p class="lead">
         A standalone knowledge base and AI skill for <strong>Cisco</strong> (IOS/IOS-XE, NX-OS, IOS-XR) and
@@ -302,7 +320,8 @@
               <a href="https://github.com/christopherwhull/certificate-tracker">certificate-tracker</a> ·
               <a href="./passive-optical-tap.html">packet-capture-and-tls</a> ·
               <a href="./nfsv3-ports-firewalls.html">nfsv3-and-os-tcp-tuning</a> ·
-              <a href="#nl-t12-vpn-asm">VPN / ASM / APM Toolset (<code>nl-t12</code>)</a>
+              <a href="./f5-big-ip.html#apm-vpn">f5-apm-session-report</a> (F5 APM / VPN) ·
+              <a href="./f5-big-ip.html#ucs-backup">f5-ucs-backup</a> (config backups without BIG-IQ)
             </p>
           </div>
         </div>
@@ -313,10 +332,11 @@
 
   <section id="guides">
     <div class="container">
-      <h2>All Guides (13)</h2>
+      <h2>All Guides (15)</h2>
       <h3>Troubleshooting</h3>
       <div class="grid">
         <div class="card"><h4><a href="./three-tier-app-troubleshooting.html">3-Tier App Troubleshooting</a></h4><p>How 3-tier failures look to the Service Provider, F5 GTM/LTM, Firewall, JBoss/API &amp; DB/NFSv4 tiers, with Visio topology.</p></div>
+        <div class="card"><h4><a href="./firewall-packet-flow.html">Packet Flow Through a Firewall</a></h4><p>Trace one connection through Check Point, Juniper SRX, Cisco ASA, and F5 LTM/WAF: sessions, policy lookup, NAT, captures, and drop reasons.</p></div>
         <div class="card"><h4><a href="./common-network-skills.html">Common Network Skills</a></h4><p>Side-by-side cross-platform command matrix for interfaces, routing, ARP/MAC, listening ports, DNS, PMTUD, and packet captures.</p></div>
         <div class="card"><h4><a href="./siem-logging-equalizer.html">SIEM &amp; Logging as Equalizers</a></h4><p>Why centralized logging (Syslog, F5 HSL, FW/OS/App) equalizes NetOps, SysAdmins, App Teams &amp; SecOps, why operational logs shouldn't be locked away, and practical RBAC.</p></div>
         <div class="card"><h4><a href="./why-network-fixes-everything.html">Why the Network Team Fixes Everything</a></h4><p>Executive brief: MTTI vs. MTTR, incident response, multi-segment capture plans, and evidence-based escalation.</p></div>
@@ -327,6 +347,10 @@
         <div class="card"><h4><a href="./icmp-redirects.html">ICMP Redirects</a></h4><p>When a router sends them, MITM risk, HSRP/VRRP/GLBP interaction, and Cisco interface hardening.</p></div>
         <div class="card"><h4><a href="./mss-jumbo-frames.html">MSS &amp; Jumbo Frames</a></h4><p>How client and server set MSS, where firewalls and tunnels interfere, and what changes beyond a full-proxy load balancer.</p></div>
         <div class="card"><h4><a href="./nfsv3-ports-firewalls.html">NFSv3, Low Ports &amp; Firewalls</a></h4><p>NFSv3 resvport (&lt;1024), silent-restart FW lockout, somaxconn &amp; VM/Intel NIC ring buffers.</p></div>
+      </div>
+      <h3>F5 BIG-IP</h3>
+      <div class="grid">
+        <div class="card"><h4><a href="./f5-big-ip.html">F5 BIG-IP Knowledge Base</a></h4><p>SNAT, AutoMap, and SNAT pools in depth, plus virtual server types, load balancing, monitors, TCP profiles, HA, APM/VPN sessions, automated backups, command-line sorting, and troubleshooting.</p></div>
       </div>
       <h3>Operations</h3>
       <div class="grid">
@@ -513,6 +537,7 @@
       </div>
 
       <h3>5. Connection Tables Across Firewalls &amp; Load Balancers</h3>
+      <p><a href="./firewall-packet-flow.html">Step by step: check a packet's flow through Check Point, Juniper SRX, Cisco ASA, or F5 LTM/WAF &rarr;</a></p>
       <table>
         <thead>
           <tr><th>Platform</th><th>Connection / Session Table</th><th>NAT / Translation &amp; Packet Capture</th></tr>
@@ -536,7 +561,7 @@
           <tr>
             <td><strong>Juniper SRX (Junos)</strong></td>
             <td><code>show security flow session source-prefix 192.0.2.50</code><br/><code>show security flow session destination-prefix 203.0.113.10 extensive</code></td>
-            <td><code>show security nat source summary</code><br/><code>monitor traffic interface ge-0/0/0 no-resolve</code></td>
+            <td><code>show security nat source summary</code><br/><code>monitor traffic interface ge-0/0/0 no-resolve</code> (only traffic to/from the SRX itself; <a href="./firewall-packet-flow.html#juniper-srx">transit traffic</a>)</td>
           </tr>
         </tbody>
       </table>

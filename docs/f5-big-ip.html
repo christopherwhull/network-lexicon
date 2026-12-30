@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>F5 BIG-IP Knowledge Base: SNAT, AutoMap, Pools &amp; Monitors — network-lexicon</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --panel-2: #19223c;
+      --border: #263253;
+      --text: #e6ecff;
+      --muted: #9aa8cc;
+      --accent: #4ea1ff;
+      --accent-2: #38d9a9;
+      --warn: #ffb84d;
+      --danger: #ff6b6b;
+      --code-bg: #090d1a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 16, 32, 0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 58px;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.2px; color: #fff; }
+    .brand span { color: var(--accent-2); }
+    .nav-links { display: flex; gap: 18px; font-size: 0.92rem; }
+    .hero {
+      padding: 48px 0 32px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: rgba(78, 161, 255, 0.14); color: var(--accent);
+      border: 1px solid rgba(78, 161, 255, 0.35);
+      font-size: 0.8rem; font-weight: 600; margin-bottom: 12px;
+    }
+    h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 12px; }
+    h2 { font-size: 1.4rem; margin: 36px 0 12px; color: #fff; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    h3 { font-size: 1.1rem; margin: 22px 0 8px; color: var(--accent-2); }
+    p { margin: 0 0 14px; color: var(--text); }
+    .muted { color: var(--muted); }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 18px 20px; margin: 18px 0;
+    }
+    .callout {
+      border-left: 4px solid var(--warn);
+      background: rgba(255, 184, 77, 0.08);
+      padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 18px 0;
+    }
+    .callout strong { color: var(--warn); }
+    pre {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px 16px; overflow-x: auto;
+      font-size: 0.88rem; line-height: 1.5; color: #d6e4ff;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+    table {
+      width: 100%; border-collapse: collapse; margin: 18px 0;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    th, td {
+      padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border);
+      vertical-align: top; font-size: 0.92rem;
+    }
+    th { background: var(--panel-2); color: #fff; font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    ul { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    footer {
+      margin-top: 48px; padding: 24px 0 40px;
+      border-top: 1px solid var(--border); color: var(--muted); font-size: 0.88rem;
+    }
+  </style>
+  <link rel="stylesheet" href="./site-nav.css" />
+</head>
+<body>
+  <nav class="site-nav" aria-label="Site">
+    <div class="container inner">
+      <a class="brand" href="./index.html">network-<span>lexicon</span></a>
+      <div class="menus">
+        <a href="./index.html">Home</a>
+        <details name="site-menu"><summary>Reference</summary><div class="menu">
+          <a href="./index.html#explorer">KB Explorer</a>
+          <a href="./index.html#guides">All Guides</a>
+          <a href="./index.html#modules">Reference Modules</a>
+          <a href="./index.html#tcp-netstat">TCP Handshake &amp; netstat</a>
+          <a href="./index.html#transport-addressing">Unicast / Anycast &amp; IP / UDP / TCP</a>
+          <a href="./index.html#packet-headers">Packet Header Layouts</a>
+          <a href="./index.html#multicast">Multicast, PIM &amp; IGMP</a>
+          <a href="./index.html#qos-tagging">QoS: DSCP, CoS &amp; EXP</a>
+          <a href="./index.html#ntp-time">NTP &amp; Time</a>
+          <a href="./index.html#keepalives">Keepalives</a>
+          <a href="./index.html#ttl-guide">TTL &amp; DNS Cache</a>
+          <a href="./index.html#f5-iquery">F5 iQuery</a>
+          <a href="./index.html#unix-tcp-tuning">OS TCP Tuning</a>
+          <a href="./index.html#reserved-ranges">Reserved IP Ranges</a>
+          <a href="./index.html#buffers-llq">Buffers &amp; Priority Queues</a>
+          <a href="./index.html#app-library">Application Dictionary</a>
+          <a href="./index.html#network-hygiene">PTR Hygiene &amp; IPAM</a>
+          <a href="./index.html#tools">Python CLI Tools</a>
+        </div></details>
+        <details name="site-menu"><summary>Troubleshooting</summary><div class="menu">
+          <a href="./three-tier-app-troubleshooting.html">3-Tier App Troubleshooting</a>
+          <a href="./firewall-packet-flow.html">Packet Flow Through a Firewall</a>
+          <a href="./common-network-skills.html">Common Network Skills</a>
+          <a href="./siem-logging-equalizer.html">SIEM &amp; Logging as Equalizers</a>
+          <a href="./why-network-fixes-everything.html">Why the Network Team Fixes Everything</a>
+        </div></details>
+        <details name="site-menu"><summary>Protocols</summary><div class="menu">
+          <a href="./arp-and-gratuitous-arp.html">ARP, Gratuitous ARP &amp; NDP</a>
+          <a href="./icmp-redirects.html">ICMP Redirects</a>
+          <a href="./mss-jumbo-frames.html">MSS &amp; Jumbo Frames</a>
+          <a href="./nfsv3-ports-firewalls.html">NFSv3, Low Ports &amp; Firewalls</a>
+        </div></details>
+        <details name="site-menu" class="here"><summary>F5</summary><div class="menu">
+          <a href="./f5-big-ip.html" aria-current="page">F5 Knowledge Base</a>
+          <a href="./f5-big-ip.html#virtual-servers">Virtual Server Types</a>
+          <a href="./f5-big-ip.html#snat">SNAT, AutoMap &amp; SNAT Pools</a>
+          <a href="./f5-big-ip.html#snat-pool-vs-automap">SNAT Pools vs. AutoMap Self IPs</a>
+          <a href="./f5-big-ip.html#pools">Pools &amp; Load Balancing</a>
+          <a href="./f5-big-ip.html#monitors">Health Monitors</a>
+          <a href="./f5-big-ip.html#tcp-profiles">TCP Profiles &amp; Timeouts</a>
+          <a href="./f5-big-ip.html#ha">High Availability</a>
+          <a href="./f5-big-ip.html#apm-vpn">APM &amp; VPN Sessions</a>
+          <a href="./f5-big-ip.html#ucs-backup">Config Backups Without BIG-IQ</a>
+          <a href="./f5-big-ip.html#sort">Using sort on Logs &amp; Connections</a>
+          <a href="./f5-big-ip.html#f5-triage">Troubleshooting Order</a>
+          <a href="./firewall-packet-flow.html#f5-big-ip">Flow Through LTM &amp; WAF</a>
+          <a href="./index.html#f5-iquery">iQuery, GTM &amp; LTM</a>
+          <a href="./index.html#proxy-correlation">Matching Flows Across Proxies</a>
+        </div></details>
+        <details name="site-menu"><summary>Operations</summary><div class="menu">
+          <a href="./network-cmdb.html">Network CMDB Schema</a>
+          <a href="./self-documenting-network.html">Self-Documenting Network</a>
+          <a href="./loopback-telemetry.html">Loopback Telemetry</a>
+          <a href="./passive-optical-tap.html">Passive Optical TAPs</a>
+          <a href="./cable-headend-drop-insert.html">Cable Headend Drop &amp; Insert</a>
+        </div></details>
+        <a href="https://github.com/christopherwhull/network-lexicon">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <span class="badge">F5 BIG-IP LTM</span>
+      <h1>F5 BIG-IP Knowledge Base: SNAT, AutoMap, Pools, Monitors &amp; Profiles</h1>
+      <p class="muted">
+        How BIG-IP LTM handles a connection, where the source address changes, and how to prove what happened when it breaks.
+      </p>
+      <p>
+        <a href="#virtual-servers">Virtual servers</a> &middot; <a href="#snat">SNAT &amp; AutoMap</a> &middot;
+        <a href="#pools">Pools</a> &middot; <a href="#monitors">Monitors</a> &middot;
+        <a href="#tcp-profiles">TCP profiles</a> &middot; <a href="#ha">HA</a> &middot; <a href="#apm-vpn">APM &amp; VPN</a> &middot; <a href="#ucs-backup">Backups</a> &middot; <a href="#sort">Using sort</a> &middot; <a href="#f5-triage">Troubleshooting</a>
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <h2 id="virtual-servers">1. Virtual Server Types</h2>
+    <p>Start here, because the virtual server type decides whether you are looking at one TCP connection or two.</p>
+    <table>
+      <thead><tr><th>Type</th><th>TCP Behavior</th><th>Use For</th><th>Watch Out</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Standard</strong></td><td>Full proxy: separate client-side and server-side connections</td><td>HTTP, TLS offload, iRules, persistence by cookie</td><td>Sequence numbers, MSS, and retransmits are unrelated between sides</td></tr>
+        <tr><td><strong>Performance (Layer 4)</strong></td><td>FastL4: one connection forwarded at Layer 4</td><td>High throughput, no Layer 7 features needed</td><td>No HTTP profile, so no <code>X-Forwarded-For</code></td></tr>
+        <tr><td><strong>Forwarding (IP)</strong></td><td>Routes packets; no pool</td><td>Letting servers reach other networks through the F5</td><td>Often paired with SNAT for outbound traffic</td></tr>
+      </tbody>
+    </table>
+    <p>Comparing captures from both sides? See <a href="./index.html#proxy-correlation">Matching Flows Across Firewalls &amp; TCP Proxies</a>.</p>
+
+    <h2 id="snat">2. SNAT, AutoMap &amp; SNAT Pools</h2>
+    <p>
+      A virtual server always changes the <strong>destination</strong>, from the VIP to a pool member.
+      <strong>SNAT</strong> (Secure Network Address Translation) also changes the <strong>source</strong>, from the client's IP to one the F5 owns.
+      Its main job is to make the server's reply come back through the F5.
+    </p>
+
+    <h3>Why Replies Go Missing Without SNAT</h3>
+    <div style="margin: 14px 0; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; overflow-x: auto;">
+      <svg viewBox="0 0 820 330" width="100%" style="min-width: 640px; max-width: 820px; display: block; margin: 0 auto;" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12" role="img" aria-label="Without SNAT the server replies directly to the client and the client resets the connection. With SNAT the reply returns through the F5.">
+        <defs>
+          <marker id="f-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9z" fill="#4ea1ff"/></marker>
+          <marker id="f-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9z" fill="#38d9a9"/></marker>
+          <marker id="f-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9z" fill="#ff6b6b"/></marker>
+        </defs>
+        <text x="15" y="18" fill="#ff6b6b" font-weight="bold">No SNAT, server's gateway is not the F5: broken</text>
+        <g fill="#19223c" stroke="#4ea1ff"><rect x="15" y="34" width="140" height="44" rx="6"/><rect x="340" y="34" width="140" height="44" rx="6"/><rect x="665" y="34" width="140" height="44" rx="6"/></g>
+        <g fill="#fff" text-anchor="middle"><text x="85" y="53">Client</text><text x="410" y="53">F5 VIP</text><text x="735" y="53">Server</text></g>
+        <g fill="#9aa8cc" text-anchor="middle" font-size="11"><text x="85" y="69">192.0.2.50</text><text x="410" y="69">203.0.113.10</text><text x="735" y="69">10.10.20.11</text></g>
+        <line x1="155" y1="56" x2="338" y2="56" stroke="#4ea1ff" stroke-width="2" marker-end="url(#f-b)"/><text x="247" y="48" fill="#4ea1ff" text-anchor="middle">to 203.0.113.10</text>
+        <line x1="480" y1="56" x2="663" y2="56" stroke="#4ea1ff" stroke-width="2" marker-end="url(#f-b)"/><text x="572" y="48" fill="#4ea1ff" text-anchor="middle">src 192.0.2.50</text>
+        <path d="M735 78 V118 H85 V80" fill="none" stroke="#ff6b6b" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#f-r)"/>
+        <text x="410" y="110" fill="#ff6b6b" text-anchor="middle">Reply from 10.10.20.11 bypasses the F5</text>
+        <text x="410" y="138" fill="#9aa8cc" text-anchor="middle">Client expected 203.0.113.10, so it drops the reply or sends RST</text>
+        <line x1="15" y1="160" x2="805" y2="160" stroke="#263253"/>
+        <text x="15" y="188" fill="#38d9a9" font-weight="bold">With SNAT: reply returns through the F5</text>
+        <g fill="#19223c" stroke="#38d9a9"><rect x="15" y="206" width="140" height="60" rx="6"/><rect x="340" y="206" width="140" height="60" rx="6"/><rect x="665" y="206" width="140" height="60" rx="6"/></g>
+        <g fill="#fff" text-anchor="middle"><text x="85" y="233">Client</text><text x="410" y="233">F5 VIP</text><text x="735" y="233">Server</text></g>
+        <g fill="#9aa8cc" text-anchor="middle" font-size="11"><text x="85" y="250">192.0.2.50</text><text x="410" y="250">SNAT 10.10.20.5</text><text x="735" y="250">10.10.20.11</text></g>
+        <line x1="155" y1="222" x2="338" y2="222" stroke="#4ea1ff" stroke-width="2" marker-end="url(#f-b)"/><text x="247" y="214" fill="#4ea1ff" text-anchor="middle">to 203.0.113.10</text>
+        <line x1="480" y1="222" x2="663" y2="222" stroke="#4ea1ff" stroke-width="2" marker-end="url(#f-b)"/><text x="572" y="214" fill="#4ea1ff" text-anchor="middle">src 10.10.20.5</text>
+        <line x1="665" y1="250" x2="482" y2="250" stroke="#38d9a9" stroke-width="2" marker-end="url(#f-g)"/><text x="572" y="268" fill="#38d9a9" text-anchor="middle">to 10.10.20.5</text>
+        <line x1="340" y1="250" x2="157" y2="250" stroke="#38d9a9" stroke-width="2" marker-end="url(#f-g)"/><text x="247" y="268" fill="#38d9a9" text-anchor="middle">from 203.0.113.10</text>
+        <text x="410" y="306" fill="#9aa8cc" text-anchor="middle">Trade-off: the server now sees 10.10.20.5 as the client</text>
+      </svg>
+    </div>
+
+    <h3>Do You Need SNAT?</h3>
+    <table>
+      <thead><tr><th>Situation</th><th>SNAT?</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Servers use the F5 (floating self IP) as their default gateway</td><td><strong>No</strong></td><td>Replies already return through the F5, and servers see the real client IP</td></tr>
+        <tr><td>Servers use a router or firewall as their gateway (one-arm F5)</td><td><strong>Yes</strong></td><td>Replies would bypass the F5</td></tr>
+        <tr><td>Client and server are on the same subnet</td><td><strong>Yes</strong></td><td>The server replies directly on the local subnet, even if the F5 is its gateway</td></tr>
+        <tr><td>A server calls a VIP whose pool is in its own subnet (hairpin)</td><td><strong>Yes</strong></td><td>Same reason. Often works for outside users and fails only between servers</td></tr>
+        <tr><td>nPath / direct server return</td><td><strong>No</strong></td><td>The reply is meant to bypass the F5. Requires FastL4 and the VIP on a non-ARPing server loopback</td></tr>
+      </tbody>
+    </table>
+
+    <h3>The SNAT Options</h3>
+    <table>
+      <thead><tr><th>Option</th><th>Source the Server Sees</th><th>Best For</th><th>Watch Out</th></tr></thead>
+      <tbody>
+        <tr><td><strong>None</strong></td><td>Real client IP</td><td>F5 is the servers' gateway</td><td>A global SNAT object can still translate the traffic</td></tr>
+        <tr><td><strong>AutoMap</strong> (Auto SNAT)</td><td>An F5 self IP, chosen automatically</td><td>Small and medium virtual servers</td><td>Every AutoMap virtual server on that VLAN shares the same addresses and ports</td></tr>
+        <tr><td><strong>SNAT pool</strong></td><td>An address from a list you define</td><td>High connection counts, per-application firewall rules, clear attribution</td><td>Addresses must be reserved in IPAM and routed back to the F5</td></tr>
+        <tr><td><strong>SNAT object</strong> (<code>ltm snat</code>)</td><td>Self IP, SNAT pool, or fixed address, by originating subnet</td><td>Servers starting <em>outbound</em> connections</td><td>An origin of <code>0.0.0.0/0</code> affects far more than intended</td></tr>
+        <tr><td><strong>iRule</strong> (<code>snat</code> command)</td><td>Whatever the rule selects</td><td>SNAT only for some clients</td><td>Overrides the virtual server setting and is easy to miss when troubleshooting</td></tr>
+      </tbody>
+    </table>
+    <pre>
+# See what a virtual server is doing now
+tmsh list ltm virtual VS_APP source-address-translation rules
+
+# AutoMap
+tmsh modify ltm virtual VS_APP source-address-translation { type automap }
+
+# SNAT pool
+tmsh create ltm snatpool SNATPOOL_APP members add { 10.10.20.21 10.10.20.22 }
+tmsh modify ltm virtual VS_APP source-address-translation { type snat pool SNATPOOL_APP }
+
+# No SNAT
+tmsh modify ltm virtual VS_APP source-address-translation { type none }
+
+# Outbound SNAT for servers behind the F5
+tmsh create ltm snat SNAT_OUTBOUND automap origins add { 10.10.20.0/24 }
+
+tmsh save sys config
+    </pre>
+
+    <h3>How AutoMap Picks an Address</h3>
+    <p>AutoMap uses the first group below that has an address available:</p>
+    <ol>
+      <li>Floating self IPs on the egress VLAN (the VLAN facing the server)</li>
+      <li>Floating self IPs on other VLANs</li>
+      <li>Non-floating self IPs on the egress VLAN</li>
+      <li>Non-floating self IPs on other VLANs</li>
+    </ol>
+    <p>If the chosen group has several addresses on the egress VLAN, the F5 spreads connections across them.</p>
+    <div class="callout">
+      <strong>Common AutoMap mistake:</strong> no <em>floating</em> self IP on the server VLAN. The F5 then uses a floating address from
+      a <em>different</em> VLAN, and the server's reply can take another path. Create a floating self IP on every VLAN where SNAT traffic leaves.
+    </div>
+
+    <h3 id="snat-pool-vs-automap">SNAT Pools vs. Self IPs with AutoMap</h3>
+    <p>
+      Both do the same translation. The difference is <strong>whose address is used</strong>: AutoMap borrows the F5's own self IPs,
+      while a SNAT pool uses addresses set aside only for translation.
+    </p>
+    <table>
+      <thead><tr><th>Question</th><th>AutoMap (Self IPs)</th><th>SNAT Pool</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Who picks the address?</strong></td><td>The F5, using the order above</td><td>You list them; the F5 picks from the list</td></tr>
+        <tr><td><strong>Who shares the ports?</strong></td><td>Every AutoMap virtual server leaving on that VLAN</td><td>Only virtual servers assigned to that pool</td></tr>
+        <tr><td><strong>How do you add capacity?</strong></td><td>Add floating self IPs on the egress VLAN. This affects every AutoMap virtual server there</td><td>Add addresses to the pool. Other applications are unaffected</td></tr>
+        <tr><td><strong>Does it survive failover?</strong></td><td>Only if a <em>floating</em> self IP was used</td><td>Yes, when its addresses are in a floating traffic group</td></tr>
+        <tr><td><strong>Can a firewall rule identify the application?</strong></td><td>No, applications look alike</td><td>Yes, with one pool per application</td></tr>
+        <tr><td><strong>What must be in place?</strong></td><td>A floating self IP on each server VLAN</td><td>Reserved, unused addresses that servers can route back to the F5</td></tr>
+        <tr><td><strong>Where do health monitors come from?</strong></td><td colspan="2">The non-floating self IP in both cases, so firewalls must allow it <em>and</em> the SNAT address</td></tr>
+      </tbody>
+    </table>
+    <pre>
+Server VLAN 10.10.20.0/24
+
+10.10.20.2   F5-A non-floating self IP   health monitors from unit A
+10.10.20.3   F5-B non-floating self IP   health monitors from unit B
+10.10.20.5   Floating self IP            AutoMap source; servers' gateway if routed through the F5
+10.10.20.21  SNATPOOL_APP                app traffic only
+10.10.20.22  SNATPOOL_APP                app traffic only
+
+Firewall rule toward the servers must allow:
+  AutoMap    -> .2, .3 (monitors) and .5 (users)
+  SNAT pool  -> .2, .3 (monitors) and .21, .22 (users)
+    </pre>
+    <p><strong>Which to use:</strong> start with AutoMap for small, low-volume virtual servers. Use a SNAT pool when any of these is true:</p>
+    <ul>
+      <li>Open connections to one server could approach 64,000.</li>
+      <li>Firewall rules or logs need to tell applications apart.</li>
+      <li>One busy application must not use up ports that others need.</li>
+    </ul>
+    <p><strong>Moving from AutoMap to a SNAT pool:</strong></p>
+    <ol>
+      <li>Reserve the addresses in IPAM and confirm nothing answers on them.</li>
+      <li>Allow them through firewalls and server allow-lists <em>before</em> the change.</li>
+      <li>Create the pool, then assign it to the virtual server.</li>
+      <li>Test with a new connection. Existing connections keep the old address until they close.</li>
+      <li>Remove the old self IP from user-traffic rules once those connections are gone. Keep the monitor rules.</li>
+    </ol>
+    <div class="callout">
+      <strong>Pool addresses outside the server subnet:</strong> this works, but servers or their router need a route for those addresses pointing
+      to the F5's floating self IP. Avoid mixing subnets in one pool:
+      <a href="https://cdn.f5.com/product/bugtracker/ID761282.html">F5 Bug ID 761282</a> describes the F5 choosing a pool address from the wrong network after self IP changes.
+    </div>
+
+    <h3>Port Exhaustion &amp; Sizing</h3>
+    <p>
+      Each SNAT address has roughly <strong>64,000 source ports per destination</strong> (server <code>IP:port</code> and protocol).
+      What counts is connections open at the same time, including idle ones:
+    </p>
+    <pre>
+connections open to one server = new connections per second x average lifetime in seconds
+SNAT addresses needed          = that number / 64,000, rounded up, plus headroom
+
+Example: 500 new/s x 300 s idle timeout = 150,000 open  ->  3 addresses minimum
+    </pre>
+    <ul>
+      <li><strong>Symptom:</strong> intermittent connection failures under load, with <code>Inet port exhaustion</code> in <code>/var/log/ltm</code>.</li>
+      <li><strong>Fix:</strong> use a SNAT pool with more addresses, or add floating self IPs on the egress VLAN if you use AutoMap. Confirm the virtual server actually references the pool.</li>
+      <li><strong>Also check:</strong> long idle timeouts holding ports open, and clients that never close. OneConnect reduces server-side connections for HTTP.</li>
+      <li><strong>Headroom matters:</strong> ports are divided among TMMs, so failures can begin before the theoretical limit.</li>
+      <li><strong>Source Port setting:</strong> <code>preserve</code> (default) keeps the client's port when it is free and picks another when it is not. Avoid <code>preserve-strict</code> with SNAT: a busy port becomes a failed connection.</li>
+    </ul>
+
+    <h3>Keeping the Real Client IP</h3>
+    <table>
+      <thead><tr><th>Method</th><th>Works For</th><th>Requirements</th></tr></thead>
+      <tbody>
+        <tr><td><strong><code>X-Forwarded-For</code></strong></td><td>HTTP, and HTTPS decrypted on the F5</td><td>HTTP profile on the virtual server. The application must log the header</td></tr>
+        <tr><td><strong>PROXY protocol</strong></td><td>Non-HTTP TCP</td><td>F5 iRule support, and a server that expects the PROXY header. Without that, it breaks the connection</td></tr>
+        <tr><td><strong>F5 request logging / HSL</strong></td><td>Any virtual server you can log</td><td>Log client IP, SNAT IP, <em>and SNAT port</em> to the <a href="./siem-logging-equalizer.html">SIEM</a></td></tr>
+        <tr><td><strong>Remove SNAT</strong></td><td>Everything</td><td>The F5 must be the servers' gateway, with no same-subnet clients</td></tr>
+      </tbody>
+    </table>
+    <pre>
+# HTTP profile that inserts X-Forwarded-For (swap it in for the virtual server's current HTTP profile)
+tmsh create ltm profile http http_xff defaults-from http insert-xforwarded-for enabled
+    </pre>
+    <div class="callout">
+      <strong>Do not trust <code>X-Forwarded-For</code> blindly:</strong> a client can send its own. Have the F5 remove any incoming copy at the
+      edge, and have servers accept the header only from the F5's SNAT addresses.
+    </div>
+
+    <h3>SNAT Only When Needed (iRule)</h3>
+    <p>Keeps the real client IP for everyone except clients on the server's own subnet. Set the virtual server's SNAT to <em>None</em> first.</p>
+    <pre>
+when LB_SELECTED {
+    if { [IP::addr "[IP::client_addr]/24" equals "[LB::server addr]/24"] } {
+        snat automap
+    }
+}
+    </pre>
+
+    <h3>What SNAT Changes for Everyone Else</h3>
+    <ul>
+      <li><strong>Firewalls:</strong> rules between the F5 and servers must allow the SNAT addresses, not the clients. Record them in the <a href="./index.html#app-library">Application Dictionary</a>.</li>
+      <li><strong>Health monitors do not use SNAT:</strong> they come from the F5's <em>non-floating</em> self IP. A pool can be green while every user fails, because the firewall allows the self IP but not the SNAT pool.</li>
+      <li><strong>Server allow-lists and rate limits:</strong> all users appear to be a few addresses, so one busy user can get everyone blocked.</li>
+      <li><strong>Persistence:</strong> SNAT on this F5 does not affect source-address persistence, because the F5 still sees the real client. SNAT or a proxy <em>upstream</em> does: many users arrive as one address and stick to one server. Use cookie persistence instead.</li>
+    </ul>
+
+    <h3>SNAT Troubleshooting</h3>
+    <table>
+      <thead><tr><th>Symptom</th><th>Likely Cause</th><th>Check</th></tr></thead>
+      <tbody>
+        <tr><td>VIP never connects; server shows <code>SYN_RCVD</code></td><td>Reply bypasses the F5</td><td>Server's default gateway; enable SNAT</td></tr>
+        <tr><td>Works from outside, fails from the server subnet</td><td>Same-subnet or hairpin traffic without SNAT</td><td>Use the iRule above, or AutoMap</td></tr>
+        <tr><td>Pool is green, users time out</td><td>Firewall allows the self IP but not the SNAT address</td><td>Firewall deny logs for the SNAT address</td></tr>
+        <tr><td>Fails intermittently at peak</td><td>Port exhaustion</td><td><code>grep -i "port exhaustion" /var/log/ltm</code></td></tr>
+        <tr><td>Breaks after failover</td><td>AutoMap used a non-floating self IP</td><td><code>tmsh list net self address vlan traffic-group</code></td></tr>
+        <tr><td>SNAT is <em>None</em>, but the source still changes</td><td>Global SNAT object or iRule</td><td><code>tmsh list ltm snat</code>; the virtual server's <code>rules</code></td></tr>
+        <tr><td>New SNAT setting seems ignored</td><td>Existing connections keep their old translation</td><td>Test with a new connection</td></tr>
+      </tbody>
+    </table>
+    <pre>
+# Which SNAT address is this client using? (compare client-side and server-side addresses)
+tmsh show sys connection cs-client-addr 192.0.2.50
+
+# Server log shows only the SNAT IP and port. Which client was it? (only while the connection is open)
+tmsh show sys connection ss-client-addr 10.10.20.21 ss-client-port 40512
+
+# Connections per SNAT address
+tmsh show ltm snat-translation
+
+# Capture both sides of one client's connection
+tcpdump -nni 0.0:nnnp -s0 -w /var/tmp/snat.pcap host 192.0.2.50
+    </pre>
+
+    <h2 id="pools">3. Pools &amp; Load Balancing Methods</h2>
+    <table>
+      <thead><tr><th>Method</th><th>Best For</th><th>Watch Out</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Round Robin</strong> (default)</td><td>Similar servers with short, uniform requests</td><td>Ignores a slow or overloaded member</td></tr>
+        <tr><td><strong>Ratio</strong></td><td>Mixed server sizes</td><td>Weights do not adapt when a member slows down</td></tr>
+        <tr><td><strong>Least Connections (member)</strong></td><td>Web, app, and database tiers with varied request times</td><td>A recovered member starts at zero connections and can be flooded. Set <strong>Slow Ramp Time</strong></td></tr>
+        <tr><td><strong>Fastest</strong></td><td>Pools where Layer 7 response time matters</td><td>Counts outstanding Layer 7 requests, so it needs a Layer 7 profile</td></tr>
+        <tr><td><strong>Least Sessions</strong></td><td>Pools using persistence</td><td>Works only with persistence enabled</td></tr>
+      </tbody>
+    </table>
+    <p>
+      <strong>Action On Service Down</strong> decides what happens to existing connections when a member fails. The default, <em>None</em>, leaves
+      them until they time out. <em>Reject</em> resets them so clients can retry at once. <em>Reselect</em> moves them to another member and suits only
+      stateless traffic.
+    </p>
+
+    <h2 id="monitors">4. Health Monitors</h2>
+    <ul>
+      <li><strong>Timing:</strong> set <code>Timeout = (3 x Interval) + 1</code>, such as 5 and 16 seconds, so one lost probe does not mark a member down.</li>
+      <li><strong>Test the application, not just the port:</strong> a TCP monitor passes when the web server is listening but its database is unreachable.</li>
+      <li><strong>Receive Disable String:</strong> lets an application return, for example, <code>MAINTENANCE</code> to drain connections instead of dropping them.</li>
+      <li><strong>Test from the F5 itself,</strong> since the probe's source is its self IP, not the SNAT address.</li>
+    </ul>
+    <pre>
+Send String:    GET /healthz HTTP/1.1\r\nHost: app.example.com\r\nConnection: Close\r\n\r\n
+Receive String: 200 OK
+    </pre>
+    <p>For who owns what a healthcheck tests, see <a href="./index.html#app-library">Application Dictionary &amp; CMDB</a>.</p>
+
+    <h2 id="tcp-profiles">5. TCP Profiles &amp; Idle Timeouts</h2>
+    <table>
+      <thead><tr><th>Profile</th><th>Side</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>tcp-wan-optimized</code></td><td>Client</td><td>Higher latency and packet loss</td></tr>
+        <tr><td><code>tcp-lan-optimized</code></td><td>Server</td><td>Low-latency data center links</td></tr>
+        <tr><td><code>fastL4</code></td><td>Both</td><td>Layer 4 forwarding, no per-side tuning</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li><strong>Idle Timeout</strong> is <code>300</code> seconds by default. Quiet database, SSH, or message-queue sessions are closed at five minutes unless you raise it or send keepalives more often.</li>
+      <li>Raising it has a cost: idle connections hold SNAT ports longer. Give long-lived applications their own profile and SNAT pool.</li>
+      <li>Keep the F5's timeout shorter than the firewall's, so the F5 closes the connection cleanly before the firewall silently forgets it.</li>
+    </ul>
+    <p>See also <a href="./mss-jumbo-frames.html">MSS &amp; Jumbo Frames</a> and <a href="./index.html#keepalives">Keepalives</a>.</p>
+
+    <h2 id="ha">6. High Availability</h2>
+    <table>
+      <thead><tr><th>Address</th><th>Moves on Failover?</th><th>Use It For</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Non-floating self IP</strong></td><td>No, one per unit</td><td>Health monitors and unit-to-unit traffic</td></tr>
+        <tr><td><strong>Floating self IP</strong></td><td>Yes, with its traffic group</td><td>Servers' default gateway and AutoMap</td></tr>
+        <tr><td><strong>VIPs and SNAT pool addresses</strong></td><td>Yes, when in a floating traffic group</td><td>Client and server traffic</td></tr>
+      </tbody>
+    </table>
+    <p>
+      Keep a VIP, its SNAT addresses, and the servers' gateway in the <strong>same traffic group</strong>, or they can end up active on different units.
+      After failover, neighbors learn the new location from <a href="./arp-and-gratuitous-arp.html">Gratuitous ARP</a>. Existing connections are
+      lost unless connection mirroring is enabled.
+    </p>
+
+    <h2 id="apm-vpn">7. APM &amp; VPN Sessions</h2>
+    <p>
+      <strong>APM</strong> (Access Policy Manager) handles VPN and web access logins. Every login gets an <strong>8-character session ID</strong>,
+      which ties together the log lines, the user's variables, and the connection.
+    </p>
+    <h3>Script: Report Every Session for a User</h3>
+    <p>
+      <a href="https://github.com/christopherwhull/f5-apm-session-report"><strong>f5-apm-session-report</strong></a> answers
+      &ldquo;when did this user connect, from where, and what happened?&rdquo; It searches current and rotated APM logs plus the live session
+      database, then saves a folder for each session.
+      <a href="https://christopherwhull.github.io/f5-apm-session-report/">Documentation</a>
+    </p>
+    <pre>
+# From your workstation
+scp f5-apm-session-report.sh root@&lt;bigip&gt;:/shared/scripts/
+
+# On the BIG-IP, in bash (not tmsh)
+chmod 750 /shared/scripts/f5-apm-session-report.sh
+/shared/scripts/f5-apm-session-report.sh jdoe       # CORP\\jdoe and jdoe@corp.example.com also work
+cat /shared/session-reports/jdoe/summary.txt
+    </pre>
+    <table>
+      <thead><tr><th>File</th><th>What It Tells You</th></tr></thead>
+      <tbody>
+        <tr><td><code>summary.txt</code></td><td>One line per session: ID, active or ended, first and last seen, client IP</td></tr>
+        <tr><td><code>&lt;sessionid&gt;/apm.log.txt</code></td><td>Every log line for that session, oldest first</td></tr>
+        <tr><td><code>&lt;sessionid&gt;/session-info.txt</code></td><td>The session's summary</td></tr>
+        <tr><td><code>&lt;sessionid&gt;/session-variables.txt</code></td><td>Active sessions only: user, group, and posture-check variables</td></tr>
+        <tr><td><code>&lt;sessionid&gt;/access-info.txt</code></td><td>Active sessions only: APM access details</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <strong>Limits:</strong> it sees only logs still on that BIG-IP, so run it on each HA unit and use the <a href="./siem-logging-equalizer.html">SIEM</a> for
+      older sessions. Reports contain user names and IP addresses. Delete them when finished.
+    </div>
+    <h3>Manual Checks</h3>
+    <pre>
+grep -i "jdoe" /var/log/apm                  # find the session ID
+grep "5a3f1b2c" /var/log/apm                 # everything that session did
+sessiondump --allkeys | grep "^5a3f1b2c"     # variables, while it is active
+tmsh show apm access-info                    # active sessions
+    </pre>
+    <h3>Common VPN Problems</h3>
+    <table>
+      <thead><tr><th>Symptom</th><th>Where to Look</th></tr></thead>
+      <tbody>
+        <tr><td>Login rejected</td><td>The session's log: AD authentication result, then which policy branch ended in <em>Deny</em></td></tr>
+        <tr><td>Fails the posture check</td><td>Session variables for the endpoint checks</td></tr>
+        <tr><td>Connects, but reaches nothing</td><td>ACLs, split-tunnel networks, and whether internal routers can return traffic to the VPN lease pool. If not, use <a href="#snat">SNAT</a> in the Network Access settings</td></tr>
+        <tr><td>Reaches some sites, stalls on others</td><td><a href="./mss-jumbo-frames.html">MTU / MSS</a> inside the tunnel</td></tr>
+        <tr><td>New users cannot connect</td><td>Lease pool out of addresses, or session license limit reached</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="ucs-backup">8. Automated Config Backups Without BIG-IQ</h2>
+    <p>
+      A <strong>UCS archive</strong> holds the BIG-IP's configuration, certificates, private keys, and license.
+      <a href="https://github.com/christopherwhull/f5-ucs-backup"><strong>f5-ucs-backup</strong></a> creates an encrypted one every night on the BIG-IP itself,
+      with no BIG-IQ needed. <a href="https://christopherwhull.github.io/f5-ucs-backup/">Documentation</a>
+    </p>
+    <ul>
+      <li>Saves <code>&lt;hostname&gt;_&lt;date&gt;_&lt;time&gt;.ucs</code> to <code>/shared/backup</code></li>
+      <li>Keeps the newest 3 copies and deletes older ones</li>
+      <li>Stops if <code>/shared</code> has less than 250 MB free</li>
+      <li>Installs its own daily 2:00 AM cron job on the first run, and logs results to syslog</li>
+    </ul>
+    <pre>
+# From your workstation
+scp f5_ucs_backup.sh root@&lt;bigip&gt;:/shared/scripts/
+
+# On the BIG-IP: set your own passphrase BEFORE the first run
+( umask 077; vi /config/passph )             # one line: your passphrase
+chmod +x /shared/scripts/f5_ucs_backup.sh
+
+# First run: makes a backup and installs the cron job. Optional: copies to keep, minimum free MB
+/shared/scripts/f5_ucs_backup.sh 5 500
+
+# Verify
+ls -lh /shared/backup
+crontab -l
+grep f5_ucs_backup /var/log/messages
+    </pre>
+    <div class="callout">
+      <strong>Set the passphrase first.</strong> If <code>/config/passph</code> does not exist, the script creates it with a default that is public on
+      GitHub, and encrypts the first backup with it. That backup contains your private keys.
+    </div>
+    <h3>What You Still Need to Do</h3>
+    <ul>
+      <li><strong>Copy backups off the box.</strong> The script stores them locally, so a failed disk loses the backups too. Have a backup server pull them over SCP.</li>
+      <li><strong>Store the passphrase in a password vault.</strong> Without it the archive cannot be restored.</li>
+      <li><strong>Run it on every HA unit.</strong> Each unit's archive is its own.</li>
+      <li><strong>Alert when no success message arrives.</strong> Watch for <code>UCS backup created successfully</code> in the <a href="./siem-logging-equalizer.html">SIEM</a>.</li>
+      <li><strong>Test a restore</strong> on a lab unit, and take a fresh backup before every upgrade.</li>
+    </ul>
+    <pre>
+# Restore. This REPLACES the running configuration: use a maintenance window
+tmsh load sys ucs /shared/backup/&lt;file&gt;.ucs passphrase "&lt;passphrase&gt;"
+
+# Replacement hardware: keep the new unit's license
+tmsh load sys ucs /shared/backup/&lt;file&gt;.ucs passphrase "&lt;passphrase&gt;" no-license
+    </pre>
+
+    <h2 id="sort">9. Using <code>sort</code> on Connections, Counters &amp; Logs</h2>
+    <p>Run these in <strong>bash</strong>, not <code>tmsh</code>. Most follow one pattern: pick a field, count duplicates, put the largest first.</p>
+    <pre>
+... | awk '{print $FIELD}' | sort | uniq -c | sort -rn | head -20
+    </pre>
+    <table>
+      <thead><tr><th>Option</th><th>Meaning</th><th>Use For</th></tr></thead>
+      <tbody>
+        <tr><td><code>sort -rn</code></td><td>Numeric, largest first</td><td>Counts and raw counters</td></tr>
+        <tr><td><code>sort -k6,6rn</code></td><td>By field 6 only</td><td>One column of a table</td></tr>
+        <tr><td><code>sort -rh</code></td><td>Understands <code>K</code>, <code>M</code>, <code>G</code></td><td><code>tmsh</code> output without <code>raw</code>, or <code>du -h</code></td></tr>
+        <tr><td><code>sort -V</code></td><td>Version order</td><td>IPv4 addresses, so <code>.9</code> comes before <code>.10</code></td></tr>
+        <tr><td><code>sort -k1,1M -k2,2n -k3,3</code></td><td>Month, day, time</td><td>Merging log files</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <strong><code>uniq -c</code> only counts neighbors.</strong> Always <code>sort</code> before it. And use <code>sort -n</code> for numbers: plain
+      <code>sort</code> puts <code>9</code> after <code>100</code>.
+    </div>
+
+    <h3>Connection Table</h3>
+    <p>Save the table once, then sort the file. Repeatedly dumping a large table adds load to the F5.</p>
+    <pre>
+tmsh show sys connection | grep -E ' (tcp|udp) ' > /var/tmp/conns.txt
+
+# Fields:  $1 client        $2 virtual server   $3 SNAT address   $4 pool member     $5 proto  $6 idle seconds
+#          192.0.2.50:51892 203.0.113.10:443    10.10.20.5:51892  10.10.20.11:8443   tcp       14
+
+# Top client IPs
+awk '{print $1}' /var/tmp/conns.txt | cut -d: -f1 | sort | uniq -c | sort -rn | head -20
+
+# Busiest virtual servers
+awk '{print $2}' /var/tmp/conns.txt | sort | uniq -c | sort -rn | head -20
+
+# Connections per pool member: is load balancing even?
+awk '{print $4}' /var/tmp/conns.txt | sort | uniq -c | sort -rn
+
+# SNAT port use: connections per SNAT address AND member. Near 64,000 means exhaustion
+awk '{split($3,s,":"); print s[1], "-&gt;", $4}' /var/tmp/conns.txt | sort | uniq -c | sort -rn | head
+
+# Longest-idle connections
+sort -k6,6rn /var/tmp/conns.txt | head -20
+
+# Unique client IPs in address order
+awk '{print $1}' /var/tmp/conns.txt | cut -d: -f1 | sort -Vu
+
+rm /var/tmp/conns.txt
+    </pre>
+    <p>These assume IPv4. IPv6 entries separate the port with a dot, so <code>cut -d:</code> does not work on them.</p>
+
+    <h3>Counters</h3>
+    <p>
+      Add <code>raw</code> for exact numbers instead of <code>1.2M</code>, and <code>field-fmt</code> for one value per line.
+      Counters are totals since the last reset, so compare two readings to see what is happening <em>now</em>.
+    </p>
+    <pre>
+# Virtual servers by current connections
+tmsh show ltm virtual raw field-fmt | awk '/^ltm virtual/ {v=$3} $1=="clientside.cur-conns" {print $2, v}' | sort -rn | head
+
+# Virtual servers by total bits in
+tmsh show ltm virtual raw field-fmt | awk '/^ltm virtual/ {v=$3} $1=="clientside.bits-in" {print $2, v}' | sort -rn | head
+
+# Pool members by current connections
+tmsh show ltm pool members raw field-fmt | awk '
+  /^ltm pool/ {p=$3; m=""}
+  $1 ~ /:/ &amp;&amp; $2=="{" {m=$1}
+  $1=="}" {m=""}
+  m!="" &amp;&amp; $1=="serverside.cur-conns" {print $2, p, m}' | sort -rn | head -20
+
+# Why is the F5 sending resets? Most common cause first
+tmsh show net rst-cause | awk '$NF ~ /^[0-9]+$/ &amp;&amp; $NF &gt; 0 {n=$NF; $NF=""; print n, $0}' | sort -rn | head
+
+# Interfaces with the most drops
+tmsh show net interface raw field-fmt | awk '/^net interface/ {i=$3} $1=="counters.drops-all" {print $2, i}' | sort -rn
+    </pre>
+
+    <h3>Logs</h3>
+    <pre>
+# Most frequent message IDs
+grep -oE '[0-9a-f]{8}:[0-7]:' /var/log/ltm | sort | uniq -c | sort -rn | head
+
+# Pool members that go down most often (flapping)
+grep '01070638' /var/log/ltm | grep -oE 'Pool [^ ]+ member [^ ]+' | sort | uniq -c | sort -rn | head
+
+# Messages per hour: when did it start?
+awk '{print $1, $2, substr($3,1,2) ":00"}' /var/log/ltm | uniq -c
+
+# Busiest hours, including rotated logs
+zcat -f /var/log/ltm* | awk '{print $1, $2, substr($3,1,2) ":00"}' | sort | uniq -c | sort -rn | head
+
+# One timeline from the LTM, APM, and WAF logs
+sort -s -k1,1M -k2,2n -k3,3 /var/log/ltm /var/log/apm /var/log/asm | tail -100
+
+# Largest log files
+du -h /var/log/* | sort -rh | head
+    </pre>
+    <ul>
+      <li><strong>Logs have no year,</strong> so a timeline that crosses New Year sorts January before December.</li>
+      <li><strong>Field layout varies by TMOS version.</strong> Look at a few raw lines first and adjust the field numbers.</li>
+      <li><strong>Large files:</strong> <code>LC_ALL=C sort</code> is much faster.</li>
+    </ul>
+
+    <h2 id="f5-triage">10. Troubleshooting Order</h2>
+    <ol>
+      <li><strong>Logs:</strong> <code>tail -n 100 /var/log/ltm</code> for monitor, failover, and port exhaustion messages.</li>
+      <li><strong>State:</strong> <code>tmsh show ltm virtual VS_APP</code> and <code>tmsh show ltm pool POOL_APP members</code>.</li>
+      <li><strong>Connection table:</strong> does the client's connection exist, and does it have a server side?</li>
+      <li><strong>Capture both sides:</strong> <code>0.0:nnnp</code>, then find where the exchange stops.</li>
+      <li><strong>Reset cause:</strong> the <code>:nnn</code> trailer shows why the F5 sent an <code>RST</code>.</li>
+    </ol>
+    <p>
+      More: <a href="./firewall-packet-flow.html#f5-big-ip">Request flow through LTM and WAF, step by step</a> &middot;
+      <a href="./index.html#tcp-netstat">F5 capture flags and connection table commands</a> &middot;
+      <a href="./index.html#f5-iquery">iQuery, GTM &amp; LTM</a> &middot;
+      <a href="./three-tier-app-troubleshooting.html">3-Tier App Troubleshooting</a> &middot;
+      <a href="./siem-logging-equalizer.html">F5 messages in the SIEM</a>
+    </p>
+    <p class="muted">
+      Command reference: F5 tmsh docs for <a href="https://clouddocs.f5.com/cli/tmsh-reference/latest/modules/ltm/ltm_snat.html">ltm snat</a> and
+      <a href="https://clouddocs.f5.com/cli/tmsh-reference/latest/modules/ltm/ltm_snatpool.html">ltm snatpool</a>.
+      Defaults vary by TMOS version, so confirm on your system.
+    </p>
+
+    <footer>
+      Part of the <a href="index.html">network-lexicon</a> knowledge base.
+    </footer>
+  </main>
+  <script src="./site-nav.js"></script>
+</body>
+</html>

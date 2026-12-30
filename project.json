@@ -7,7 +7,7 @@
     "sanitization": "Use only RFC 5737 / RFC 1918 / RFC 5398 / RFC 6996 documentation ranges in examples; never embed real customer IPs or inventories"
   },
   "name": "network-lexicon",
-  "version": "1.8.6",
+  "version": "1.9.0",
   "description": "Standalone enterprise network engineering lexicon, topology archetype selection matrix, multi-layer diagramming methodology (L3/L2/L1 & Combined L2/3), and existing-network mapping runbook for Cisco/F5/Visio documentation.",
   "owner": {
     "name": "Christopher Hull",
@@ -120,8 +120,8 @@
     {
       "id": "nl-t12",
       "title": "VPN and APM monitoring and troubleshooting",
-      "status": "open",
-      "notes": "Reference to the other repo for VPN and APM monitoring and troubleshooting."
+      "status": "done",
+      "notes": "Documented in docs/f5-big-ip.html#apm-vpn, linking to https://github.com/christopherwhull/f5-apm-session-report."
     },
     {
       "id": "nl-t13",
