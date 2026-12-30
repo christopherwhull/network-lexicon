@@ -631,6 +631,39 @@ interface Vlan30
  ip dhcp relay information trusted
     </pre>
 
+    <h2 id="ios-lab-dhcp-server">Cisco IOS/IOS-XE Switch as a Lab DHCP Server</h2>
+    <p>
+      In lab environments or small isolated VLANs, a Layer 3 Cisco IOS/IOS-XE switch can act as the authoritative DHCPv4 server directly on its SVI without an external Windows/Linux DHCP server or <code>ip helper-address</code>.
+    </p>
+
+    <pre>
+! Enable the DHCP server and relay agent (enabled by default on most IOS/IOS-XE images)
+service dhcp
+
+! Exclude static infrastructure IPs (gateway, switches, servers) before creating the pool
+ip dhcp excluded-address 10.10.10.1 10.10.10.20
+
+! Define the DHCP pool for VLAN 10
+ip dhcp pool LAB_NET
+ network 10.10.10.0 255.255.255.0
+ default-router 10.10.10.1
+ dns-server 10.10.10.10 8.8.8.8
+ lease 1 0 0
+
+! SVI in the same subnet serves as the default gateway and receives client DHCP broadcasts
+interface Vlan10
+ description Lab Clients VLAN
+ ip address 10.10.10.1 255.255.255.0
+ no shutdown
+    </pre>
+
+    <h3>Verification &amp; Troubleshooting</h3>
+    <pre>
+show ip dhcp binding
+show ip dhcp pool
+debug ip dhcp server packet
+    </pre>
+
     <footer>
       Part of the <a href="index.html">network-lexicon</a> knowledge base.
     </footer>
