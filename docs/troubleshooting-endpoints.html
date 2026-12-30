@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Troubleshooting Endpoints: nmap, netstat, nslookup &amp; nbtstat — network-lexicon</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --panel-2: #19223c;
+      --border: #263253;
+      --text: #e6ecff;
+      --muted: #9aa8cc;
+      --accent: #4ea1ff;
+      --accent-2: #38d9a9;
+      --warn: #ffb84d;
+      --danger: #ff6b6b;
+      --code-bg: #090d1a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 16, 32, 0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 58px;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.2px; color: #fff; }
+    .brand span { color: var(--accent-2); }
+    .nav-links { display: flex; gap: 18px; font-size: 0.92rem; }
+    .hero {
+      padding: 48px 0 32px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: rgba(78, 161, 255, 0.14); color: var(--accent);
+      border: 1px solid rgba(78, 161, 255, 0.35);
+      font-size: 0.8rem; font-weight: 600; margin-bottom: 12px;
+    }
+    h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 12px; }
+    h2 { font-size: 1.4rem; margin: 36px 0 12px; color: #fff; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    h3 { font-size: 1.1rem; margin: 22px 0 8px; color: var(--accent-2); }
+    p { margin: 0 0 14px; color: var(--text); }
+    .muted { color: var(--muted); }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 18px 20px; margin: 18px 0;
+    }
+    .callout {
+      border-left: 4px solid var(--warn);
+      background: rgba(255, 184, 77, 0.08);
+      padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 18px 0;
+    }
+    .callout strong { color: var(--warn); }
+    pre {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px 16px; overflow-x: auto;
+      font-size: 0.88rem; line-height: 1.5; color: #d6e4ff;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+    table {
+      width: 100%; border-collapse: collapse; margin: 18px 0;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    th, td {
+      padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border);
+      vertical-align: top; font-size: 0.92rem;
+    }
+    th { background: var(--panel-2); color: #fff; font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    ul { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    footer {
+      margin-top: 48px; padding: 24px 0 40px;
+      border-top: 1px solid var(--border); color: var(--muted); font-size: 0.88rem;
+    }
+  </style>
+  <link rel="stylesheet" href="./site-nav.css" />
+</head>
+<body>
+  <nav class="site-nav" aria-label="Site">
+    <div class="container inner">
+      <a class="brand" href="./index.html">network-<span>lexicon</span></a>
+      <div class="menus">
+        <a href="./index.html">Home</a>
+        <details name="site-menu"><summary>Reference</summary><div class="menu">
+          <a href="./index.html#explorer">KB Explorer</a>
+          <a href="./index.html#guides">All Guides</a>
+          <a href="./index.html#modules">Reference Modules</a>
+          <a href="./index.html#tcp-netstat">TCP Handshake &amp; netstat</a>
+          <a href="./index.html#transport-addressing">Unicast / Anycast &amp; IP / UDP / TCP</a>
+          <a href="./index.html#packet-headers">Packet Header Layouts</a>
+          <a href="./index.html#multicast">Multicast, PIM &amp; IGMP</a>
+          <a href="./index.html#qos-tagging">QoS: DSCP, CoS &amp; EXP</a>
+          <a href="./index.html#ntp-time">NTP &amp; Time</a>
+          <a href="./index.html#keepalives">Keepalives</a>
+          <a href="./index.html#ttl-guide">TTL &amp; DNS Cache</a>
+          <a href="./index.html#f5-iquery">F5 iQuery</a>
+          <a href="./index.html#unix-tcp-tuning">OS TCP Tuning</a>
+          <a href="./index.html#reserved-ranges">Reserved IP Ranges</a>
+          <a href="./index.html#buffers-llq">Buffers &amp; Priority Queues</a>
+          <a href="./index.html#app-library">Application Dictionary</a>
+          <a href="./index.html#network-hygiene">PTR Hygiene &amp; IPAM</a>
+          <a href="./index.html#tools">Python CLI Tools</a>
+        </div></details>
+        <details name="site-menu" class="here"><summary>Troubleshooting</summary><div class="menu">
+          <a href="./three-tier-app-troubleshooting.html">3-Tier App Troubleshooting</a>
+          <a href="./troubleshooting-endpoints.html" aria-current="page">Troubleshooting Endpoints</a>
+          <a href="./firewall-packet-flow.html">Packet Flow Through a Firewall</a>
+          <a href="./wireshark-column-layouts.html">Wireshark Column Layouts</a>
+          <a href="./common-network-skills.html">Common Network Skills</a>
+          <a href="./siem-logging-equalizer.html">SIEM &amp; Logging as Equalizers</a>
+          <a href="./why-network-fixes-everything.html">Why the Network Team Fixes Everything</a>
+        </div></details>
+        <details name="site-menu"><summary>Protocols</summary><div class="menu">
+          <a href="./arp-and-gratuitous-arp.html">ARP, Gratuitous ARP &amp; NDP</a>
+          <a href="./catalyst-nexus-switching.html">Catalyst &amp; Nexus Switching</a>
+          <a href="./icmp-redirects.html">ICMP Redirects</a>
+          <a href="./mss-jumbo-frames.html">MSS &amp; Jumbo Frames</a>
+          <a href="./multicast-command-reference.html">Multicast Commands: IOS &amp; NX-OS</a>
+          <a href="./nfsv3-ports-firewalls.html">NFSv3, Low Ports &amp; Firewalls</a>
+        </div></details>
+        <details name="site-menu"><summary>F5</summary><div class="menu">
+          <a href="./f5-big-ip.html">F5 Knowledge Base</a>
+          <a href="./f5-big-ip.html#virtual-servers">Virtual Server Types</a>
+          <a href="./f5-big-ip.html#snat">SNAT, AutoMap &amp; SNAT Pools</a>
+          <a href="./f5-big-ip.html#snat-pool-vs-automap">SNAT Pools vs. AutoMap Self IPs</a>
+          <a href="./f5-big-ip.html#pools">Pools &amp; Load Balancing</a>
+          <a href="./f5-big-ip.html#monitors">Health Monitors</a>
+          <a href="./f5-big-ip.html#tcp-profiles">TCP Profiles &amp; Timeouts</a>
+          <a href="./f5-big-ip.html#ha">High Availability</a>
+          <a href="./f5-big-ip.html#apm-vpn">APM &amp; VPN Sessions</a>
+          <a href="./f5-big-ip.html#ucs-backup">Config Backups Without BIG-IQ</a>
+          <a href="./f5-big-ip.html#sort">Using sort on Logs &amp; Connections</a>
+          <a href="./f5-big-ip.html#f5-triage">Troubleshooting Order</a>
+          <a href="./firewall-packet-flow.html#f5-big-ip">Flow Through LTM &amp; WAF</a>
+          <a href="./index.html#f5-iquery">iQuery, GTM &amp; LTM</a>
+          <a href="./index.html#proxy-correlation">Matching Flows Across Proxies</a>
+        </div></details>
+        <details name="site-menu"><summary>Operations</summary><div class="menu">
+          <a href="./network-cmdb.html">Network CMDB Schema</a>
+          <a href="./self-documenting-network.html">Self-Documenting Network</a>
+          <a href="./loopback-telemetry.html">Loopback Telemetry</a>
+          <a href="./passive-optical-tap.html">Passive Optical TAPs</a>
+          <a href="./rack-weight-power.html">Rack Weight &amp; Power</a>
+          <a href="./cable-headend-drop-insert.html">Cable Headend Drop &amp; Insert</a>
+        </div></details>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <div class="badge">Endpoint Diagnostics &amp; Host Triage</div>
+      <h1>Troubleshooting Endpoints: <code>nmap</code>, <code>netstat</code>, <code>nslookup</code> &amp; <code>nbtstat</code></h1>
+      <p class="muted">
+        Fast, practical endpoint verification for network engineers: proving port reachability, TLS certificates, local socket states, DNS resolution, and Windows NetBIOS name tables before escalating to packet captures.
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="callout">
+      <strong>Triage Rule:</strong> Always separate <em>name resolution</em> (<code>nslookup</code> / <code>dig</code> / <code>nbtstat</code>), <em>local socket state</em> (<code>netstat</code> / <code>ss</code>), and <em>remote path/port reachability</em> (<code>nmap</code>). Most "network outages" are a closed listener, a stale DNS/NetBIOS cache, or a firewall silently dropping SYNs.
+    </div>
+
+    <h2 id="nmap">1. <code>nmap</code> &mdash; Port/Service Reachability, TLS/Cert Checks &amp; OS/MAC Discovery</h2>
+    <p>
+      Use <code>nmap</code> from a jump host or client to distinguish between <strong>open</strong> (SYN-ACK), <strong>closed</strong> (RST &mdash; path is open, service is down), and <strong>filtered</strong> (no reply &mdash; firewall/ACL drop). See the full <a href="./nmap-troubleshooting.html">Nmap Troubleshooting Guide</a> for deeper scan options and XML output.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Goal</th>
+          <th>Command</th>
+          <th>What to Look For</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>TCP port &amp; service reachability</td>
+          <td><code>nmap -Pn -sT -p 80,443,8080 -sV 10.10.50.25</code></td>
+          <td><code>open</code> vs <code>closed</code> (RST) vs <code>filtered</code> (drop); <code>-sV</code> confirms banner/service</td>
+        </tr>
+        <tr>
+          <td>TLS / certificate &amp; cipher check</td>
+          <td><code>nmap -Pn -p 443 --script ssl-cert,ssl-enum-ciphers app.corp.local</code></td>
+          <td>Certificate CN/SAN, expiration date, issuer chain, and TLS 1.2/1.3 cipher suites</td>
+        </tr>
+        <tr>
+          <td>OS &amp; MAC / OUI discovery (L2)</td>
+          <td><code>nmap -sn 10.10.50.0/24</code> &nbsp;|&nbsp; <code>nmap -O 10.10.50.25</code></td>
+          <td>ARP/MAC vendor OUI on local subnet; TCP/IP stack OS fingerprint (requires root/Admin)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="netstat">2. <code>netstat</code> &amp; <code>ss</code> &mdash; Listening Ports, Socket States, PIDs &amp; Routing</h2>
+    <p>
+      Run <code>netstat</code> (Windows/Linux) or <code>ss</code> (modern Linux) directly on the endpoint to verify whether the application is actually listening, which PID owns the socket, and whether connections are piling up in <code>TIME_WAIT</code>, <code>CLOSE_WAIT</code>, or <code>SYN_RECV</code>. Review <a href="./index.html#tcp-netstat">TCP Handshake &amp; netstat</a> and <a href="./common-network-skills.html">Common Network Skills</a> for cross-platform equivalents.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Check</th>
+          <th>Linux (<code>ss</code> / <code>netstat</code>)</th>
+          <th>Windows (<code>netstat</code>)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Listening ports &amp; owning PID</td>
+          <td><code>ss -tulnp</code> &nbsp;|&nbsp; <code>netstat -tulnp</code></td>
+          <td><code>netstat -ano | findstr LISTENING</code></td>
+        </tr>
+        <tr>
+          <td>All TCP sockets + PIDs</td>
+          <td><code>ss -tanp</code></td>
+          <td><code>netstat -ano -p TCP</code></td>
+        </tr>
+        <tr>
+          <td>Count states (<code>ESTABLISHED</code>, <code>TIME_WAIT</code>, <code>CLOSE_WAIT</code>, <code>SYN_RECV</code>)</td>
+          <td><code>ss -tan | awk '{print $1}' | sort | uniq -c | sort -nr</code></td>
+          <td><code>netstat -ano | findstr /R "ESTABLISHED TIME_WAIT CLOSE_WAIT SYN_RECEIVED"</code></td>
+        </tr>
+        <tr>
+          <td>Kernel routing table (numeric)</td>
+          <td><code>netstat -rn</code> &nbsp;|&nbsp; <code>ip route show</code></td>
+          <td><code>netstat -rn</code> &nbsp;|&nbsp; <code>route print</code></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="card">
+      <h3>Key Socket States to Watch</h3>
+      <ul>
+        <li><code>SYN_RECV</code> / <code>SYN_RECEIVED</code>: Half-open handshakes &mdash; asymmetric routing, firewall dropping returning ACKs, or SYN flood.</li>
+        <li><code>TIME_WAIT</code>: Normal post-close cooldown (2&times;MSL). High counts indicate short-lived connections or ephemeral port exhaustion.</li>
+        <li><code>CLOSE_WAIT</code>: Remote peer closed, but the local application has not called <code>close()</code> &mdash; classic application socket leak.</li>
+      </ul>
+    </div>
+
+    <h2 id="nslookup">3. <code>nslookup</code> &amp; <code>dig</code> &mdash; DNS Lookups, Specific Resolvers &amp; PTR Hygiene</h2>
+    <p>
+      Always test both the host's configured resolver and an authoritative/alternate DNS server to isolate split-horizon DNS, stale caches, or missing reverse records. See <a href="./index.html#network-hygiene">PTR Hygiene &amp; IPAM</a> for reverse-DNS best practices.
+    </p>
+    <pre>
+# nslookup (Windows &amp; Linux): A, AAAA, PTR, MX, TXT, SRV
+nslookup app.corp.local
+nslookup -type=AAAA app.corp.local
+nslookup -type=PTR 10.10.50.25
+nslookup -type=MX corp.local 8.8.8.8
+nslookup -type=TXT corp.local
+nslookup -type=SRV _ldap._tcp.dc._msdcs.corp.local
+
+# dig (Linux / macOS / BIND tools): query a specific DNS server directly
+dig @10.10.1.10 app.corp.local A +short
+dig @10.10.1.10 -x 10.10.50.25 +short          # Reverse PTR lookup
+dig @1.1.1.1 corp.local MX +noall +answer
+dig @10.10.1.10 _kerberos._tcp.corp.local SRV +short
+    </pre>
+
+    <h2 id="nbtstat">4. <code>nbtstat</code> &mdash; Windows NetBIOS Name Table, Cache &amp; Sessions</h2>
+    <p>
+      In Windows environments, legacy SMB/CIFS, printer shares, and fallback name resolution still use NetBIOS over TCP/IP (NBT, UDP/137-138, TCP/139). When DNS is clean but Windows still resolves the wrong host or fails SMB authentication, inspect NetBIOS alongside <a href="./arp-and-gratuitous-arp.html">ARP, Gratuitous ARP &amp; NDP</a>.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Flag</th>
+          <th>Command</th>
+          <th>Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>-n</code></td>
+          <td><code>nbtstat -n</code></td>
+          <td>List local NetBIOS name table (workstation, domain, file server service)</td>
+        </tr>
+        <tr>
+          <td><code>-a</code> / <code>-A</code></td>
+          <td><code>nbtstat -a FILESRV01</code> &nbsp;|&nbsp; <code>nbtstat -A 10.10.50.30</code></td>
+          <td>Query remote NetBIOS name table by hostname (<code>-a</code>) or IP address (<code>-A</code>)</td>
+        </tr>
+        <tr>
+          <td><code>-c</code></td>
+          <td><code>nbtstat -c</code></td>
+          <td>Display the local NetBIOS name cache (remote names &rarr; IP mappings)</td>
+        </tr>
+        <tr>
+          <td><code>-s</code> / <code>-S</code></td>
+          <td><code>nbtstat -s</code> &nbsp;|&nbsp; <code>nbtstat -S</code></td>
+          <td>List active NetBIOS sessions by name (<code>-s</code>) or IP address (<code>-S</code>)</td>
+        </tr>
+        <tr>
+          <td><code>-RR</code></td>
+          <td><code>nbtstat -RR</code></td>
+          <td>Release and re-register local NetBIOS names with WINS / broadcast (run as Admin)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="supporting-articles">5. Supporting Articles</h2>
+    <ul>
+      <li><a href="./nmap-troubleshooting.html">Nmap Troubleshooting Guide</a> &mdash; Deep dive on scan types, TLS scripts, OS fingerprinting, and XML output.</li>
+      <li><a href="./common-network-skills.html">Common Network Skills</a> &mdash; Cross-platform CLI commands across Cisco, F5 BIG-IP, Linux, and Windows.</li>
+      <li><a href="./three-tier-app-troubleshooting.html">3-Tier App Troubleshooting</a> &mdash; End-to-end triage across service provider, F5 BIG-IP, and host tiers.</li>
+      <li><a href="./wireshark-column-layouts.html">Wireshark Column Layouts</a> &mdash; Packet-level analysis when endpoint tools point to a wire issue.</li>
+      <li><a href="./arp-and-gratuitous-arp.html">ARP, Gratuitous ARP &amp; NDP</a> &mdash; L2/L3 neighbor resolution and duplicate-IP troubleshooting.</li>
+      <li><a href="./index.html#tcp-netstat">TCP Handshake &amp; netstat Reference</a> &mdash; Interactive state machine and socket state reference.</li>
+    </ul>
+
+    <footer>
+      Part of the <a href="index.html">network-lexicon</a> knowledge base.
+    </footer>
+  </main>
+  <script src="./site-nav.js"></script>
+</body>
+</html>
