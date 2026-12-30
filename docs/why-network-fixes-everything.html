@@ -337,7 +337,9 @@
       adjacencies, and firewall/ADC health-monitor state.</li>
       <li><strong>Execute Multi-Segment Capture (10&ndash;20 min):</strong> Trigger synchronized captures (NTP/PTP
       aligned) at the pre-staged segment boundaries.</li>
-      <li><strong>Correlate &amp; Compute MTTI (20&ndash;30 min):</strong> Match TCP sequence numbers across segments,
+      <li><strong>Correlate &amp; Compute MTTI (20&ndash;30 min):</strong> Match flows across segments
+      (TCP sequence numbers do not carry across an F5 full proxy or an ISN-randomizing firewall; see
+      <a href="./index.html#proxy-correlation">what to match on by device type</a>),
       run TRANSUM / RTT vs. Service Time split, and identify exact drop or delay boundary.</li>
       <li><strong>Resolve or Hand Off With Proof:</strong> If network, remediate. If app/DB/OS/storage, deliver
       the annotated PCAP, timestamps, and 5-tuple to the owning team and exit the war room.</li>

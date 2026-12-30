@@ -152,7 +152,7 @@
 
   <header class="hero">
     <div class="container">
-      <div class="badge">AI Agent Skill &amp; Enterprise Networking KB · v1.8.5</div>
+      <div class="badge">AI Agent Skill &amp; Enterprise Networking KB · v1.8.6</div>
       <h1>Canonical Networking Lexicon, Architecture &amp; CLI Playbooks</h1>
       <p class="lead">
         A standalone knowledge base and AI skill for <strong>Cisco</strong> (IOS/IOS-XE, NX-OS, IOS-XR) and
@@ -565,8 +565,9 @@ fw tab -t connections -u | grep -i &lt;hex-ip&gt;</code></pre>
           <a href="./mss-jumbo-frames.html">MSS, Jumbo Frames &amp; Beyond the LB &rarr;</a></p>
         </div>
         <div class="card">
-          <h4>2. Correlate Across NAT / SNAT</h4>
-          <p>When IPs/ports change at a FW or F5 SNAT, match flows using <strong>TCP Seq/Ack numbers</strong>, <strong>TLS ClientHello/SNI</strong>, or F5 <code>:nnnp</code> peer-flow trailers.</p>
+          <h4>2. Correlate Across NAT, Firewalls &amp; Proxies</h4>
+          <p><strong>Do not assume TCP Seq/Ack numbers match on both sides.</strong> They survive plain NAT, but some firewalls rewrite them, and an F5 Standard virtual server opens a completely separate server-side connection. TLS ClientHello matches only if nothing in the path terminates TLS.<br/>
+          <a href="#proxy-correlation">What to match on, by device type &rarr;</a></p>
         </div>
         <div class="card">
           <h4>3. Isolate the Failing Hop</h4>
@@ -575,6 +576,40 @@ fw tab -t connections -u | grep -i &lt;hex-ip&gt;</code></pre>
         <div class="card">
           <h4>4. Wireshark <a href="https://wiki.wireshark.org/TRANSUM">TRANSUM</a> (Network vs. App)</h4>
           <p>Enable <em>Analyze &rarr; Enabled Protocols &rarr; TRANSUM</em> to split transaction latency into <strong>Service Time</strong> (server/app processing) vs. <strong>Spread / Network Time</strong> (wire/retransmission delay), proving whether slowness is network or application.</p>
+        </div>
+      </div>
+
+      <h3 id="proxy-correlation">Matching Flows Across Firewalls &amp; TCP Proxies</h3>
+      <p style="color: var(--muted); max-width: 860px;">
+        NAT rewrites addresses and ports. It does not, by itself, change TCP sequence numbers. The device doing the NAT often does,
+        so first ask: <strong>is this one TCP connection being translated, or two separate connections?</strong>
+      </p>
+      <table>
+        <thead><tr><th>Device in Path</th><th>TCP Seq/Ack</th><th>TLS ClientHello</th><th>Match Flows Using</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Plain NAT, no ISN randomization</strong><br/>(e.g., FortiGate flow-based by default)</td><td>Same on both sides</td><td>Same</td><td>Raw Seq/Ack, plus the NAT/session table</td></tr>
+          <tr><td><strong>Firewall that randomizes ISNs</strong><br/>(Cisco ASA / FTD by default)</td><td><strong>Rewritten.</strong> Raw values differ, but by a constant offset in each direction</td><td>Same, unless the firewall decrypts</td><td><em>Relative</em> Seq/Ack from the <code>SYN</code>, payload bytes, <code>show conn</code> + <code>show xlate</code></td></tr>
+          <tr><td><strong>F5 FastL4 virtual server</strong></td><td>Preserved by default; changes if <em>Generate Initial Sequence Number</em> is enabled</td><td>Same</td><td>Raw Seq/Ack, <code>:nnnp</code></td></tr>
+          <tr><td><strong>F5 Standard virtual server</strong><br/>(full TCP proxy, no SSL profiles)</td><td><strong>Unrelated.</strong> Two connections, each with its own ISNs, options, window, segmentation, ACKs, and retransmits</td><td>Same bytes, possibly split into different segments</td><td><code>:nnnp</code> on the F5, payload bytes, ClientHello Random</td></tr>
+          <tr><td><strong>F5 with SSL profiles, or a decrypting firewall</strong></td><td><strong>Unrelated</strong></td><td><strong>Different, or absent.</strong> Re-encryption creates a new ClientHello; TLS offload sends none to the server</td><td><code>:nnnp</code> on the F5, <code>X-Forwarded-For</code> or a request ID, decrypted payload</td></tr>
+        </tbody>
+      </table>
+      <div class="grid">
+        <div class="card" style="border-left: 4px solid var(--warn);">
+          <h4>What a Proxy Changes About the Diagnosis</h4>
+          <p>An <code>ACK</code> on the client side proves only that the <strong>F5</strong> received the data, not the server. A retransmit on one side has no counterpart on the other. Analyze each side as its own connection, then compare request and response timing between them.</p>
+        </div>
+        <div class="card">
+          <h4>Limits of <code>:nnnp</code></h4>
+          <p>The peer-flow trailer exists only in captures taken <strong>on the F5</strong>. A TAP, firewall, or server capture will not have it. Use the F5 capture to learn the server-side IP and port, then filter the other captures on those. In Wireshark, <code>f5ethtrailer.anyflowid == &lt;flow-id&gt;</code> finds both sides.</p>
+        </div>
+        <div class="card">
+          <h4>OneConnect Breaks 1:1 Matching</h4>
+          <p>With <strong>OneConnect</strong>, one server-side connection is reused for requests from many clients. No connection-level field identifies the client, so match each HTTP request using <code>X-Forwarded-For</code> or a unique request ID header inserted by the F5 and logged by the application.</p>
+        </div>
+        <div class="card">
+          <h4>Check Your Firewall, Don't Assume</h4>
+          <p>Behavior varies by vendor, inspection mode, and version, and any device answering with SYN cookies also picks its own ISN. Capture one <code>SYN</code> on ingress and egress: if the raw sequence number changes, do not match on it. Turn off <em>Relative sequence numbers</em> in Wireshark's TCP preferences first, or every flow appears to start at <code>0</code>.</p>
         </div>
       </div>
 
