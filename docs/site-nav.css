@@ -1,0 +1,24 @@
+/* Shared site menu: used by every page in docs/ */
+html { scroll-padding-top: 84px; }
+nav.site-nav { position: sticky; top: 0; z-index: 50; background: #0b1020; border-bottom: 1px solid #263253; }
+nav.site-nav .inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; height: auto; min-height: 58px; padding-top: 8px; padding-bottom: 8px; }
+nav.site-nav .brand { font-weight: 700; font-size: 1.05rem; color: #fff; }
+nav.site-nav .brand span { color: #38d9a9; }
+nav.site-nav .menus { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 0.92rem; }
+nav.site-nav summary, nav.site-nav .menus > a { display: block; padding: 7px 11px; border-radius: 6px; color: #e6ecff; cursor: pointer; list-style: none; text-decoration: none; }
+nav.site-nav summary::-webkit-details-marker { display: none; }
+nav.site-nav summary::after { content: " \25BE"; color: #9aa8cc; }
+nav.site-nav summary:hover, nav.site-nav .menus > a:hover, nav.site-nav details[open] > summary { background: #19223c; }
+nav.site-nav details.here > summary { color: #38d9a9; }
+@media (min-width: 701px) { nav.site-nav details { position: relative; } }
+nav.site-nav .menu { color-scheme: dark; position: absolute; right: 0; top: calc(100% + 6px); width: 340px; max-width: calc(100vw - 40px); max-height: 75vh; overflow-y: auto; padding: 8px; background: #131a2e; border: 1px solid #263253; border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.5); }
+nav.site-nav .menu a { display: block; padding: 7px 10px; border-radius: 6px; color: #e6ecff; text-decoration: none; }
+nav.site-nav .menu a:hover { background: #19223c; }
+nav.site-nav .menu a[aria-current] { color: #38d9a9; font-weight: 700; }
+nav.site-nav a:focus-visible, nav.site-nav summary:focus-visible { outline: 2px solid #4ea1ff; }
+@media (max-width: 700px) {
+  html { scroll-padding-top: 130px; }
+  nav.site-nav .menus { width: 100%; }
+  nav.site-nav .menu { left: 0; right: auto; }
+  nav.site-nav summary, nav.site-nav .menus > a { padding: 6px 8px; }
+}

@@ -71,15 +71,54 @@
     li { margin-bottom: 6px; }
     footer { margin-top: 48px; padding: 24px 0 40px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.88rem; }
   </style>
+  <link rel="stylesheet" href="./site-nav.css" />
 </head>
 <body>
-  <nav>
+  <nav class="site-nav" aria-label="Site">
     <div class="container inner">
-      <a class="brand" href="index.html">network-<span>lexicon</span></a>
-      <div class="nav-links">
-        <a href="index.html">Home</a>
-        <a href="passive-optical-tap.html">Optical TAPs</a>
-        <a href="three-tier-app-troubleshooting.html">3-Tier App</a>
+      <a class="brand" href="./index.html">network-<span>lexicon</span></a>
+      <div class="menus">
+        <a href="./index.html">Home</a>
+        <details name="site-menu"><summary>Reference</summary><div class="menu">
+          <a href="./index.html#explorer">KB Explorer</a>
+          <a href="./index.html#guides">All Guides</a>
+          <a href="./index.html#modules">Reference Modules</a>
+          <a href="./index.html#tcp-netstat">TCP Handshake &amp; netstat</a>
+          <a href="./index.html#transport-addressing">Unicast / Anycast &amp; IP / UDP / TCP</a>
+          <a href="./index.html#packet-headers">Packet Header Layouts</a>
+          <a href="./index.html#multicast">Multicast, PIM &amp; IGMP</a>
+          <a href="./index.html#qos-tagging">QoS: DSCP, CoS &amp; EXP</a>
+          <a href="./index.html#ntp-time">NTP &amp; Time</a>
+          <a href="./index.html#keepalives">Keepalives</a>
+          <a href="./index.html#ttl-guide">TTL &amp; DNS Cache</a>
+          <a href="./index.html#f5-iquery">F5 iQuery</a>
+          <a href="./index.html#unix-tcp-tuning">OS TCP Tuning</a>
+          <a href="./index.html#reserved-ranges">Reserved IP Ranges</a>
+          <a href="./index.html#buffers-llq">Buffers &amp; Priority Queues</a>
+          <a href="./index.html#app-library">Application Dictionary</a>
+          <a href="./index.html#network-hygiene">PTR Hygiene &amp; IPAM</a>
+          <a href="./index.html#tools">Python CLI Tools</a>
+        </div></details>
+        <details name="site-menu"><summary>Troubleshooting</summary><div class="menu">
+          <a href="./three-tier-app-troubleshooting.html">3-Tier App Troubleshooting</a>
+          <a href="./common-network-skills.html">Common Network Skills</a>
+          <a href="./siem-logging-equalizer.html">SIEM &amp; Logging as Equalizers</a>
+          <a href="./why-network-fixes-everything.html">Why the Network Team Fixes Everything</a>
+        </div></details>
+        <details name="site-menu" class="here"><summary>Protocols</summary><div class="menu">
+          <a href="./arp-and-gratuitous-arp.html">ARP, Gratuitous ARP &amp; NDP</a>
+          <a href="./icmp-redirects.html">ICMP Redirects</a>
+          <a href="./mss-jumbo-frames.html" aria-current="page">MSS &amp; Jumbo Frames</a>
+          <a href="./nfsv3-ports-firewalls.html">NFSv3, Low Ports &amp; Firewalls</a>
+        </div></details>
+        <details name="site-menu"><summary>Operations</summary><div class="menu">
+          <a href="./network-cmdb.html">Network CMDB Schema</a>
+          <a href="./self-documenting-network.html">Self-Documenting Network</a>
+          <a href="./loopback-telemetry.html">Loopback Telemetry</a>
+          <a href="./passive-optical-tap.html">Passive Optical TAPs</a>
+          <a href="./cable-headend-drop-insert.html">Cable Headend Drop &amp; Insert</a>
+        </div></details>
+        <a href="https://github.com/christopherwhull/network-lexicon">GitHub</a>
       </div>
     </div>
   </nav>
@@ -216,5 +255,6 @@
       Part of the <a href="index.html#tcp-netstat">network-lexicon</a> Multi-Segment Troubleshooting guide.
     </footer>
   </main>
+  <script src="./site-nav.js"></script>
 </body>
 </html>
