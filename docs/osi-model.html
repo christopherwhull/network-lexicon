@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OSI Model Quick Review: Layer 0 through Layer 8 — network-lexicon</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --panel-2: #19223c;
+      --border: #263253;
+      --text: #e6ecff;
+      --muted: #9aa8cc;
+      --accent: #4ea1ff;
+      --accent-2: #38d9a9;
+      --warn: #ffb84d;
+      --danger: #ff6b6b;
+      --code-bg: #090d1a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 16, 32, 0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 58px;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.2px; color: #fff; }
+    .brand span { color: var(--accent-2); }
+    .hero {
+      padding: 48px 0 32px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: rgba(78, 161, 255, 0.14); color: var(--accent);
+      border: 1px solid rgba(78, 161, 255, 0.35);
+      font-size: 0.8rem; font-weight: 600; margin-bottom: 12px;
+    }
+    h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 12px; }
+    h2 { font-size: 1.4rem; margin: 36px 0 12px; color: #fff; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    h3 { font-size: 1.1rem; margin: 22px 0 8px; color: var(--accent-2); }
+    p { margin: 0 0 14px; color: var(--text); }
+    .muted { color: var(--muted); }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 18px 20px; margin: 18px 0;
+    }
+    .layer-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px; margin: 20px 0;
+    }
+    .layer-card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 18px 20px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .layer-card.l0 { border-top: 3px solid var(--muted); }
+    .layer-card.l1-2 { border-top: 3px solid var(--accent-2); }
+    .layer-card.l3-4 { border-top: 3px solid var(--accent); }
+    .layer-card.l5-7 { border-top: 3px solid #a78bfa; }
+    .layer-card.l8 { border-top: 3px solid var(--warn); }
+    .layer-tag {
+      display: inline-block; font-size: 0.78rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--accent-2); margin-bottom: 6px;
+    }
+    .layer-card.l0 .layer-tag { color: var(--muted); }
+    .layer-card.l3-4 .layer-tag { color: var(--accent); }
+    .layer-card.l5-7 .layer-tag { color: #a78bfa; }
+    .layer-card.l8 .layer-tag { color: var(--warn); }
+    .layer-card h3 { margin: 0 0 8px; color: #fff; font-size: 1.12rem; }
+    .layer-card p { font-size: 0.93rem; color: var(--muted); margin: 0 0 12px; }
+    .layer-links {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      padding-top: 10px; border-top: 1px solid var(--border);
+      font-size: 0.88rem; font-weight: 600;
+    }
+    .callout {
+      border-left: 4px solid var(--warn);
+      background: rgba(255, 184, 77, 0.08);
+      padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 18px 0;
+    }
+    .callout strong { color: var(--warn); }
+    pre {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px 16px; overflow-x: auto;
+      font-size: 0.88rem; line-height: 1.5; color: #d6e4ff;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+    table {
+      width: 100%; border-collapse: collapse; margin: 18px 0;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    th, td {
+      padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border);
+      vertical-align: top; font-size: 0.92rem;
+    }
+    th { background: var(--panel-2); color: #fff; font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    ul { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    footer {
+      margin-top: 48px; padding: 24px 0 40px;
+      border-top: 1px solid var(--border); color: var(--muted); font-size: 0.88rem;
+    }
+  </style>
+  <link rel="stylesheet" href="./site-nav.css" />
+</head>
+<body>
+  <nav class="site-nav" aria-label="Site">
+    <div class="container inner">
+      <a class="brand" href="./index.html">network-<span>lexicon</span></a>
+      <div class="menus">
+        <a href="./index.html">Home</a>
+        <details name="site-menu" class="here"><summary>Reference</summary><div class="menu">
+          <a href="./index.html#explorer">KB Explorer</a>
+          <a href="./index.html#guides">All Guides</a>
+          <a href="./osi-model.html" aria-current="page">OSI Model (L0&ndash;L8)</a>
+          <a href="./index.html#modules">Reference Modules</a>
+          <a href="./index.html#tools">Python CLI Tools</a>
+        </div></details>
+        <details name="site-menu"><summary>L1&ndash;L2 (Physical &amp; Data Link)</summary><div class="menu">
+          <a href="./passive-optical-tap.html">Passive Optical TAPs</a>
+          <a href="./rack-weight-power.html">Rack Weight &amp; Power</a>
+          <a href="./catalyst-nexus-switching.html">Catalyst &amp; Nexus Switching</a>
+          <a href="./arp-and-gratuitous-arp.html">ARP, Gratuitous ARP &amp; NDP</a>
+          <a href="./cable-headend-drop-insert.html">Cable Headend Drop &amp; Insert</a>
+        </div></details>
+        <details name="site-menu"><summary>L3&ndash;L4 (Network &amp; Transport)</summary><div class="menu">
+          <a href="./icmp-redirects.html">ICMP Redirects</a>
+          <a href="./mss-jumbo-frames.html">MSS &amp; Jumbo Frames</a>
+          <a href="./multicast-command-reference.html">Multicast Commands: IOS &amp; NX-OS</a>
+          <a href="./nfsv3-ports-firewalls.html">NFSv3, Low Ports &amp; Firewalls</a>
+        </div></details>
+        <details name="site-menu"><summary>L5&ndash;L7 (Session, TLS &amp; App)</summary><div class="menu">
+          <a href="./f5-big-ip.html">F5 Knowledge Base</a>
+          <a href="./f5-client-vs-server-side.html">Client-Side vs. Server-Side Full Proxy</a>
+          <a href="./index.html#app-library">Application Dictionary</a>
+        </div></details>
+        <details name="site-menu"><summary>Troubleshooting</summary><div class="menu">
+          <a href="./three-tier-app-troubleshooting.html">3-Tier App Troubleshooting</a>
+          <a href="./troubleshooting-endpoints.html">Troubleshooting Endpoints</a>
+          <a href="./firewall-packet-flow.html">Packet Flow Through a Firewall</a>
+          <a href="./wireshark-column-layouts.html">Wireshark Column Layouts</a>
+          <a href="./nmap-troubleshooting.html">Nmap Discovery &amp; Troubleshooting</a>
+          <a href="./common-network-skills.html">Common Network Skills</a>
+          <a href="./siem-logging-equalizer.html">SIEM &amp; Logging as Equalizers</a>
+          <a href="./why-network-fixes-everything.html">Why the Network Team Fixes Everything</a>
+        </div></details>
+        <a href="https://github.com/christopherwhull/network-lexicon">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <div class="badge">OSI Model Quick Review &bull; L0&ndash;L8</div>
+      <h1>OSI Model Quick Review: Layer 0 through Layer 8</h1>
+      <p class="lead">
+        A practical, field-ready reference for enterprise network engineers. Covers the classic 7-layer OSI stack
+        plus <strong>Layer 0</strong> (physical facilities, power, and rack mechanics) and <strong>&ldquo;Layer 8&rdquo;</strong>
+        (the human, political, and organizational layer where most outages actually stall).
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <h2>1. At-a-Glance Stack Summary</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Layer</th>
+          <th>Name</th>
+          <th>PDU / Unit</th>
+          <th>Core Protocols &amp; Artifacts</th>
+          <th>Primary Triage Focus</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>L0</strong></td>
+          <td>Physical Infrastructure</td>
+          <td>Watts, BTU, RU, lbs</td>
+          <td>A+B power feeds, UPS, HVAC, rack rails, badge access</td>
+          <td>Dual-PSU diversity, breaker trips, thermal throttling</td>
+        </tr>
+        <tr>
+          <td><strong>L1</strong></td>
+          <td>Physical</td>
+          <td>Bits / Optical symbols</td>
+          <td>SMF/MMF, SFP/QSFP DOM (dBm), patch panels, passive optical TAPs</td>
+          <td>RX/TX light levels, CRC/FCS errors, dirty fiber,polarity</td>
+        </tr>
+        <tr>
+          <td><strong>L2</strong></td>
+          <td>Data Link</td>
+          <td>Frames</td>
+          <td>MAC, 802.1Q VLANs, trunks, STP/RSTP, vPC/MLAG, ARP/GARP, CDP/LLDP</td>
+          <td>MAC flapping, STP TCNs, VLAN mismatch, ARP/CAM staleness</td>
+        </tr>
+        <tr>
+          <td><strong>L3</strong></td>
+          <td>Network</td>
+          <td>Packets</td>
+          <td>IPv4/IPv6, OSPF, BGP, MPLS, ICMP Redirects, PMTUD, Firewalls/NAT</td>
+          <td>Asymmetric routing, missing routes, ICMP Type 5, DF/MTU drops</td>
+        </tr>
+        <tr>
+          <td><strong>L4</strong></td>
+          <td>Transport</td>
+          <td>Segments / Datagrams</td>
+          <td>TCP/UDP, SYN/ACK/RST, MSS, Jumbo Frames, <code>ss</code>/<code>netstat</code>, F5 TCP profiles</td>
+          <td>SYN drops, retransmits, MSS blackholes, ephemeral port exhaustion</td>
+        </tr>
+        <tr>
+          <td><strong>L5</strong></td>
+          <td>Session</td>
+          <td>Sessions / Dialogs</td>
+          <td>TLS/mTLS sessions, NFSv3/v4, F5 persistence &amp; APM/VPN</td>
+          <td>Idle timeouts, NFS resvport (&lt;1024) exhaustion, sticky session loss</td>
+        </tr>
+        <tr>
+          <td><strong>L6</strong></td>
+          <td>Presentation</td>
+          <td>Formatted / Encrypted Data</td>
+          <td>TLS encryption, cipher suites, X.509 certs, UTF-8/JSON/ASN.1</td>
+          <td>Cipher mismatch, expired/untrusted CA, SNI/ALPN failures</td>
+        </tr>
+        <tr>
+          <td><strong>L7</strong></td>
+          <td>Application</td>
+          <td>Messages / APDUs</td>
+          <td>HTTP/REST, DNS, DHCP, JBoss/DB, <code>/healthz</code>, Application Dictionaries</td>
+          <td>HTTP 5xx, slow DB queries, DNS NXDOMAIN, dependency failures</td>
+        </tr>
+        <tr>
+          <td><strong>&ldquo;L8&rdquo;</strong></td>
+          <td>Human &amp; Organizational</td>
+          <td>Tickets &amp; Escalations</td>
+          <td>Ticket ping-pong, SIEM silos, Application Dictionary ownership</td>
+          <td>Proving innocence with logs/pcaps, aligning teams on shared truth</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>2. Layer-by-Layer Deep Dive</h2>
+    <div class="layer-grid">
+      <div class="layer-card l0">
+        <div>
+          <span class="layer-tag">Layer 0</span>
+          <h3>Physical Infrastructure</h3>
+          <p>
+            A+B power diversity, UPS runtime, PDU breaker capacity, rack weight &amp; RU budgets,
+            hot/cold aisle HVAC, and physical security. If L0 fails, nothing above it boots.
+          </p>
+        </div>
+        <div class="layer-links">
+          <a href="./rack-weight-power.html">Rack Weight &amp; Power &rarr;</a>
+        </div>
+      </div>
+
+      <div class="layer-card l1-2">
+        <div>
+          <span class="layer-tag">Layer 1</span>
+          <h3>Physical</h3>
+          <p>
+            Optics DOM/DDM (TX/RX dBm), single-mode (SMF) vs. multi-mode (MMF) fiber,
+            structured patch panels, and passive optical TAPs for lossless out-of-band capture.
+          </p>
+        </div>
+        <div class="layer-links">
+          <a href="./passive-optical-tap.html">Passive Optical TAPs &rarr;</a>
+        </div>
+      </div>
+
+      <div class="layer-card l1-2">
+        <div>
+          <span class="layer-tag">Layer 2</span>
+          <h3>Data Link</h3>
+          <p>
+            MAC learning, 802.1Q VLANs and trunks, Spanning Tree (STP/RSTP), Nexus vPC / Catalyst StackWise,
+            ARP &amp; Gratuitous ARP (GARP) failover updates, and CDP/LLDP neighbor discovery.
+          </p>
+        </div>
+        <div class="layer-links">
+          <a href="./arp-and-gratuitous-arp.html">ARP &amp; GARP &rarr;</a>
+          <a href="./catalyst-nexus-switching.html">Catalyst &amp; Nexus &rarr;</a>
+        </div>
+      </div>
+
+      <div class="layer-card l3-4">
+        <div>
+          <span class="layer-tag">Layer 3</span>
+          <h3>Network</h3>
+          <p>
+            IPv4/IPv6 addressing, OSPF, BGP, and MPLS routing, ICMP Redirects (Type 5) &amp; PMTUD,
+            and stateful firewall packet flow, NAT, and zone policy evaluation.
+          </p>
+        </div>
+        <div class="layer-links">
+          <a href="./icmp-redirects.html">ICMP Redirects &rarr;</a>
+          <a href="./firewall-packet-flow.html">Firewall Packet Flow &rarr;</a>
+        </div>
+      </div>
+
+      <div class="layer-card l3-4">
+        <div>
+          <span class="layer-tag">Layer 4</span>
+          <h3>Transport</h3>
+          <p>
+            TCP/UDP state machines, MSS clamping &amp; Jumbo Frames (9000B), host socket inspection
+            via <code>netstat</code>/<code>ss</code>, and F5 BIG-IP client-side vs. server-side TCP profiles.
+          </p>
+        </div>
+        <div class="layer-links">
+          <a href="./mss-jumbo-frames.html">MSS &amp; Jumbo Frames &rarr;</a>
+          <a href="./f5-client-vs-server-side.html">F5 Client vs. Server Side &rarr;</a>
+        </div>
+      </div>
+
+      <div class="layer-card l5-7">
+        <div>
+          <span class="layer-tag">Layer 5</span>
+          <h3>Session</h3>
+          <p>
+            TLS/mTLS session resumption, NFSv3/v4 privileged low-port (<code>resvport &lt; 1024</code>)
+            exhaustion and firewall state, plus F5 persistence tables and APM/VPN sessions.
+          </p>
+        </div>
+        <div class="layer-links">
+          <a href="./nfsv3-ports-firewalls.html">NFSv3, Low Ports &amp; Firewalls &rarr;</a>
+        </div>
+      </div>
+
+      <div class="layer-card l5-7">
+        <div>
+          <span class="layer-tag">Layer 6</span>
+          <h3>Presentation</h3>
+          <p>
+            TLS encryption, cipher suite negotiation, X.509 certificate chains, and data encoding
+            (UTF-8, JSON, ASN.1) before the application payload is parsed.
+          </p>
+        </div>
+        <div class="layer-links">
+          <a href="./common-network-skills.html">Common Network Skills &rarr;</a>
+        </div>
+      </div>
+
+      <div class="layer-card l5-7">
+        <div>
+          <span class="layer-tag">Layer 7</span>
+          <h3>Application</h3>
+          <p>
+            HTTP/REST, DNS, DHCP, JBoss/app-tier &amp; database dependencies, <code>/healthz</code>
+            dependency checks, and Enterprise Application Dictionaries.
+          </p>
+        </div>
+        <div class="layer-links">
+          <a href="./three-tier-app-troubleshooting.html">3-Tier App Troubleshooting &rarr;</a>
+        </div>
+      </div>
+
+      <div class="layer-card l8">
+        <div>
+          <span class="layer-tag">&ldquo;Layer 8&rdquo;</span>
+          <h3>The Human, Political &amp; Organizational Layer</h3>
+          <p>
+            Ticket ping-pong, SIEM &amp; logging silos, Application Dictionary ownership disputes,
+            and why the Network team ends up fixing everything.
+          </p>
+        </div>
+        <div class="layer-links">
+          <a href="./why-network-fixes-everything.html">Why Network Fixes Everything &rarr;</a>
+          <a href="./siem-logging-equalizer.html">SIEM &amp; Logging Equalizers &rarr;</a>
+        </div>
+      </div>
+    </div>
+
+    <h2>3. Bottom-Up vs. Top-Down Triage</h2>
+    <div class="callout">
+      <strong>Rule of Thumb:</strong> Use <strong>Bottom-Up (L0 &rarr; L7)</strong> when link, power, or reachability is completely down.
+      Use <strong>Top-Down / Divide-and-Conquer (L7 &rarr; L4 &rarr; L3)</strong> when the network is up but an application is slow,
+      returning 5xx, or failing intermittently—and always check <strong>L8</strong> (recent changes, SIEM logs, and ownership) in parallel.
+    </div>
+
+    <footer>
+      Part of the <a href="index.html">network-lexicon</a> knowledge base.
+    </footer>
+  </main>
+  <script src="./site-nav.js"></script>
+</body>
+</html>
