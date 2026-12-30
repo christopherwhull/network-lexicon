@@ -62,6 +62,35 @@ Load the specific reference file needed for the current task:
 | [`references/diagnosis-playbook.md`](./references/diagnosis-playbook.md) | Decision trees for missing/unexpected route advertisements and Cisco ⇄ Junos command map; pair with [`scripts/route_audit.py`](./scripts/route_audit.py) |
 | [`network-discovery`](https://github.com/christopherwhull/network-discovery) *(companion)* | Local IEEE/Nmap MAC → manufacturer OUI cache (`network-discovery/scripts/oui_cache.py`) and Nmap + Net-SNMP discovery wrapper (`network-discovery/scripts/net_discover.py`); local paths are relative to the workspace root |
 
+## Network Skill Tree
+
+For hands-on work, use the focused skill. If it is installed separately, use that one; otherwise read the copy here.
+
+- **Switching & Layer 1**
+  - [`catalyst-nexus-switching`](./skills/catalyst-nexus-switching/SKILL.md): Catalyst 9000 and Nexus 9000: vPC, stacking, drops, MAC flapping
+  - [`arp-and-gratuitous-arp`](./skills/arp-and-gratuitous-arp/SKILL.md): ARP, gratuitous ARP, proxy ARP, IPv6 NDP
+  - [`icmp-redirects-and-cisco`](./skills/icmp-redirects-and-cisco/SKILL.md): ICMP redirects and Cisco interface hardening
+  - [`layer1-optics-and-cdp`](./skills/layer1-optics-and-cdp/SKILL.md): Optical power, loss budgets, CDP and LLDP
+- **Routing & addressing**
+  - [`routing-ospf-bgp-mpls`](./skills/routing-ospf-bgp-mpls/SKILL.md): OSPF, BGP, and MPLS design and checks
+  - [`route-advertisements`](./skills/route-advertisements/SKILL.md): Advertised and received routes on Cisco and Junos, with an offline auditor
+  - [`ip-addressing-and-subnetting`](./skills/ip-addressing-and-subnetting/SKILL.md): IPv4 and IPv6 subnetting, reserved ranges, calculator
+- **Load balancing, TLS & captures**
+  - [`f5-bigip-ltm`](./skills/f5-bigip-ltm/SKILL.md): F5 load balancing, monitors, TCP profiles, SNAT, triage
+  - [`tls-handshake-diagnostics`](./skills/tls-handshake-diagnostics/SKILL.md): Certificate, trust, mTLS, and cipher failures
+  - [`packet-capture-and-tls`](./skills/packet-capture-and-tls/SKILL.md): tcpdump, Wireshark, TLS decryption, connection tables
+- **Performance & timers**
+  - [`qos-buffers-and-telemetry`](./skills/qos-buffers-and-telemetry/SKILL.md): QoS, buffers, NetFlow, syslog, multicast
+  - [`nfsv3-and-os-tcp-tuning`](./skills/nfsv3-and-os-tcp-tuning/SKILL.md): NFSv3 low ports, OS TCP and NIC tuning
+  - [`timeouts-and-timers`](./skills/timeouts-and-timers/SKILL.md): Default timeouts across protocols and devices
+- **Video**
+  - [`iptv`](./skills/iptv/SKILL.md): Headends, video multicast, ad splicing, QAM, PON, MoCA
+- **Operations & data**
+  - [`common-network-skills`](./skills/common-network-skills/SKILL.md): Everyday commands on Cisco, F5, Linux, and Windows
+  - [`network-audit-and-inventory`](./skills/network-audit-and-inventory/SKILL.md): Inventory, config diffs, CMDB reconciliation
+  - [`application-dictionaries`](./skills/application-dictionaries/SKILL.md): Mapping applications to VIPs, ports, and owners
+  - [`solarwinds-excel-visio-pipeline`](./skills/solarwinds-excel-visio-pipeline/SKILL.md): Moving data between SolarWinds, Excel, and Visio
+
 ## High-Frequency Preferred Terms (Quick Reference)
 
 | Informal / Ambiguous | Preferred Standard Term | Notes |
@@ -85,4 +114,4 @@ Load the specific reference file needed for the current task:
 1. Identify the domain(s) involved (topology & archetype selection, subnetting/addressing, OSPF, BGP, protocols/routing/switching, SD-WAN, wireless, security, F5, physical/rack, naming, multi-layer diagram methodology, or existing-network mapping).
 2. Read the matching reference file(s) under `references/`.
 3. Apply the preferred terms, separation rules, and topology trade-offs consistently across any explanation, design doc, JSON spec, or `cisco-visio` diagram output.
-4. If the user asks to define or standardize a new term, update the appropriate `references/*.md` file (and `SKILL.md` quick reference if high-frequency) and log the update in `C:\Users\chris\Projects\logger.json`.
+4. If the user asks to define or standardize a new term, update the appropriate `references/*.md` file (and `SKILL.md` quick reference if high-frequency) and log the update in `C:\Users\johnsmith\Projects\logger.json`.

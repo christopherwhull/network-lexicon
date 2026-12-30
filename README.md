@@ -31,15 +31,57 @@ topology* (Auvik, 2024).
 - `references/netflow.md` — NetFlow v5/v9, IPFIX, sFlow, timers, and Cisco Flexible NetFlow vs. Junos IPFIX
 - `scripts/subnet_calc.py` — stdlib subnet/VLSM/summary/IPv6 planning helper
 - `scripts/route_audit.py` — stdlib offline auditor for pasted Cisco/Junos route output (`samples/` included)
+- `scripts/sync_skills.py` — refreshes `skills/` from the original skill folders (`--check` only reports)
+- `skills/` — focused network skills, listed below
 - `project.json` — Standalone project manifest and maintenance rules
+
+## Network Skills
+
+Eighteen focused skills live under `skills/`. Each works on its own.
+
+- **Switching & Layer 1**
+  - [`catalyst-nexus-switching`](./skills/catalyst-nexus-switching/SKILL.md): Catalyst 9000 and Nexus 9000: vPC, stacking, drops, MAC flapping
+  - [`arp-and-gratuitous-arp`](./skills/arp-and-gratuitous-arp/SKILL.md): ARP, gratuitous ARP, proxy ARP, IPv6 NDP
+  - [`icmp-redirects-and-cisco`](./skills/icmp-redirects-and-cisco/SKILL.md): ICMP redirects and Cisco interface hardening
+  - [`layer1-optics-and-cdp`](./skills/layer1-optics-and-cdp/SKILL.md): Optical power, loss budgets, CDP and LLDP
+- **Routing & addressing**
+  - [`routing-ospf-bgp-mpls`](./skills/routing-ospf-bgp-mpls/SKILL.md): OSPF, BGP, and MPLS design and checks
+  - [`route-advertisements`](./skills/route-advertisements/SKILL.md): Advertised and received routes on Cisco and Junos, with an offline auditor
+  - [`ip-addressing-and-subnetting`](./skills/ip-addressing-and-subnetting/SKILL.md): IPv4 and IPv6 subnetting, reserved ranges, calculator
+- **Load balancing, TLS & captures**
+  - [`f5-bigip-ltm`](./skills/f5-bigip-ltm/SKILL.md): F5 load balancing, monitors, TCP profiles, SNAT, triage
+  - [`tls-handshake-diagnostics`](./skills/tls-handshake-diagnostics/SKILL.md): Certificate, trust, mTLS, and cipher failures
+  - [`packet-capture-and-tls`](./skills/packet-capture-and-tls/SKILL.md): tcpdump, Wireshark, TLS decryption, connection tables
+- **Performance & timers**
+  - [`qos-buffers-and-telemetry`](./skills/qos-buffers-and-telemetry/SKILL.md): QoS, buffers, NetFlow, syslog, multicast
+  - [`nfsv3-and-os-tcp-tuning`](./skills/nfsv3-and-os-tcp-tuning/SKILL.md): NFSv3 low ports, OS TCP and NIC tuning
+  - [`timeouts-and-timers`](./skills/timeouts-and-timers/SKILL.md): Default timeouts across protocols and devices
+- **Video**
+  - [`iptv`](./skills/iptv/SKILL.md): Headends, video multicast, ad splicing, QAM, PON, MoCA
+- **Operations & data**
+  - [`common-network-skills`](./skills/common-network-skills/SKILL.md): Everyday commands on Cisco, F5, Linux, and Windows
+  - [`network-audit-and-inventory`](./skills/network-audit-and-inventory/SKILL.md): Inventory, config diffs, CMDB reconciliation
+  - [`application-dictionaries`](./skills/application-dictionaries/SKILL.md): Mapping applications to VIPs, ports, and owners
+  - [`solarwinds-excel-visio-pipeline`](./skills/solarwinds-excel-visio-pipeline/SKILL.md): Moving data between SolarWinds, Excel, and Visio
+
+To install one in Claude Code, copy its folder into your skills folder:
+
+```bash
+git clone https://github.com/christopherwhull/network-lexicon
+mkdir -p ~/.claude/skills
+cp -r network-lexicon/skills/f5-bigip-ltm ~/.claude/skills/
+```
+
+Device commands have not all been run on real equipment. Check them against your platform and release.
 
 ## Agent Discovery
 
 - **Google Antigravity:** Loaded directly from `network-lexicon/` via workspace `.agents/skills.json` (`path: "."`, `include_only: ["network-lexicon"]`, while excluding `"network-lexicon"` from `.claude/skills` to avoid duplicate discovery).
-- **Claude Code:** Bridged via NTFS directory junction at `.claude/skills/network-lexicon` → `C:\Users\chris\Projects\network-lexicon`.
+- **Claude Code:** Bridged via NTFS directory junction at `.claude/skills/network-lexicon` → `C:\Users\johnsmith\Projects\network-lexicon`.
 
 ## Maintenance
 
+- Files in `skills/` are copies. Edit the original skill folder beside this repo, then run `python scripts/sync_skills.py`.
 - Keep `SKILL.md`'s Reference Catalog and Quick Reference aligned whenever adding terms or files under `references/`.
-- Log meaningful updates in `C:\Users\chris\Projects\logger.json` (`date`, `time`, `action`, `detail`).
+- Log meaningful updates in `C:\Users\johnsmith\Projects\logger.json` (`date`, `time`, `action`, `detail`).
 - Do not embed real customer IPs, credentials, or production inventories in examples.

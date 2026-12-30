@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catalyst and Nexus Switching — network-lexicon</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --panel-2: #19223c;
+      --border: #263253;
+      --text: #e6ecff;
+      --muted: #9aa8cc;
+      --accent: #4ea1ff;
+      --accent-2: #38d9a9;
+      --warn: #ffb84d;
+      --danger: #ff6b6b;
+      --code-bg: #090d1a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 16, 32, 0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 58px;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.2px; color: #fff; }
+    .brand span { color: var(--accent-2); }
+    .nav-links { display: flex; gap: 18px; font-size: 0.92rem; }
+    .hero {
+      padding: 48px 0 32px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: rgba(78, 161, 255, 0.14); color: var(--accent);
+      border: 1px solid rgba(78, 161, 255, 0.35);
+      font-size: 0.8rem; font-weight: 600; margin-bottom: 12px;
+    }
+    h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 12px; }
+    h2 { font-size: 1.4rem; margin: 36px 0 12px; color: #fff; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    h3 { font-size: 1.1rem; margin: 22px 0 8px; color: var(--accent-2); }
+    p { margin: 0 0 14px; color: var(--text); }
+    .muted { color: var(--muted); }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 18px 20px; margin: 18px 0;
+    }
+    .callout {
+      border-left: 4px solid var(--warn);
+      background: rgba(255, 184, 77, 0.08);
+      padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 18px 0;
+    }
+    .callout strong { color: var(--warn); }
+    pre {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px 16px; overflow-x: auto;
+      font-size: 0.88rem; line-height: 1.5; color: #d6e4ff;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+    table {
+      width: 100%; border-collapse: collapse; margin: 18px 0;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    th, td {
+      padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border);
+      vertical-align: top; font-size: 0.92rem;
+    }
+    th { background: var(--panel-2); color: #fff; font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    .scroll { overflow-x: auto; margin: 18px 0; }
+    .scroll table { margin: 0; }
+    .cap td, .cap th { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.8rem; padding: 6px 9px; white-space: nowrap; }
+    .cap tr.hit td { background: rgba(255, 184, 77, 0.12); }
+    .cmp td:first-child { min-width: 170px; }
+    .cmp code { white-space: normal; overflow-wrap: anywhere; }
+    ol { margin: 0 0 14px; padding-left: 22px; }
+    .src { color: var(--muted); font-size: 0.88rem; }
+    ul { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    footer {
+      margin-top: 48px; padding: 24px 0 40px;
+      border-top: 1px solid var(--border); color: var(--muted); font-size: 0.88rem;
+    }
+  </style>
+  <link rel="stylesheet" href="./site-nav.css" />
+</head>
+<body>
+  <nav class="site-nav" aria-label="Site">
+    <div class="container inner">
+      <a class="brand" href="./index.html">network-<span>lexicon</span></a>
+      <div class="menus">
+        <a href="./index.html">Home</a>
+        <details name="site-menu"><summary>Reference</summary><div class="menu">
+          <a href="./index.html#explorer">KB Explorer</a>
+          <a href="./index.html#guides">All Guides</a>
+          <a href="./index.html#modules">Reference Modules</a>
+          <a href="./index.html#tcp-netstat">TCP Handshake &amp; netstat</a>
+          <a href="./index.html#transport-addressing">Unicast / Anycast &amp; IP / UDP / TCP</a>
+          <a href="./index.html#packet-headers">Packet Header Layouts</a>
+          <a href="./index.html#multicast">Multicast, PIM &amp; IGMP</a>
+          <a href="./index.html#qos-tagging">QoS: DSCP, CoS &amp; EXP</a>
+          <a href="./index.html#ntp-time">NTP &amp; Time</a>
+          <a href="./index.html#keepalives">Keepalives</a>
+          <a href="./index.html#ttl-guide">TTL &amp; DNS Cache</a>
+          <a href="./index.html#f5-iquery">F5 iQuery</a>
+          <a href="./index.html#unix-tcp-tuning">OS TCP Tuning</a>
+          <a href="./index.html#reserved-ranges">Reserved IP Ranges</a>
+          <a href="./index.html#buffers-llq">Buffers &amp; Priority Queues</a>
+          <a href="./index.html#app-library">Application Dictionary</a>
+          <a href="./index.html#network-hygiene">PTR Hygiene &amp; IPAM</a>
+          <a href="./index.html#tools">Python CLI Tools</a>
+        </div></details>
+        <details name="site-menu"><summary>Troubleshooting</summary><div class="menu">
+          <a href="./three-tier-app-troubleshooting.html">3-Tier App Troubleshooting</a>
+          <a href="./firewall-packet-flow.html">Packet Flow Through a Firewall</a>
+          <a href="./wireshark-column-layouts.html">Wireshark Column Layouts</a>
+          <a href="./common-network-skills.html">Common Network Skills</a>
+          <a href="./siem-logging-equalizer.html">SIEM &amp; Logging as Equalizers</a>
+          <a href="./why-network-fixes-everything.html">Why the Network Team Fixes Everything</a>
+        </div></details>
+        <details name="site-menu" class="here"><summary>Protocols</summary><div class="menu">
+          <a href="./arp-and-gratuitous-arp.html">ARP, Gratuitous ARP &amp; NDP</a>
+          <a href="./catalyst-nexus-switching.html" aria-current="page">Catalyst &amp; Nexus Switching</a>
+          <a href="./icmp-redirects.html">ICMP Redirects</a>
+          <a href="./mss-jumbo-frames.html">MSS &amp; Jumbo Frames</a>
+          <a href="./multicast-command-reference.html">Multicast Commands: IOS &amp; NX-OS</a>
+          <a href="./nfsv3-ports-firewalls.html">NFSv3, Low Ports &amp; Firewalls</a>
+        </div></details>
+        <details name="site-menu"><summary>F5</summary><div class="menu">
+          <a href="./f5-big-ip.html">F5 Knowledge Base</a>
+          <a href="./f5-big-ip.html#virtual-servers">Virtual Server Types</a>
+          <a href="./f5-big-ip.html#snat">SNAT, AutoMap &amp; SNAT Pools</a>
+          <a href="./f5-big-ip.html#snat-pool-vs-automap">SNAT Pools vs. AutoMap Self IPs</a>
+          <a href="./f5-big-ip.html#pools">Pools &amp; Load Balancing</a>
+          <a href="./f5-big-ip.html#monitors">Health Monitors</a>
+          <a href="./f5-big-ip.html#tcp-profiles">TCP Profiles &amp; Timeouts</a>
+          <a href="./f5-big-ip.html#ha">High Availability</a>
+          <a href="./f5-big-ip.html#apm-vpn">APM &amp; VPN Sessions</a>
+          <a href="./f5-big-ip.html#ucs-backup">Config Backups Without BIG-IQ</a>
+          <a href="./f5-big-ip.html#sort">Using sort on Logs &amp; Connections</a>
+          <a href="./f5-big-ip.html#f5-triage">Troubleshooting Order</a>
+          <a href="./firewall-packet-flow.html#f5-big-ip">Flow Through LTM &amp; WAF</a>
+          <a href="./index.html#f5-iquery">iQuery, GTM &amp; LTM</a>
+          <a href="./index.html#proxy-correlation">Matching Flows Across Proxies</a>
+        </div></details>
+        <details name="site-menu"><summary>Operations</summary><div class="menu">
+          <a href="./network-cmdb.html">Network CMDB Schema</a>
+          <a href="./self-documenting-network.html">Self-Documenting Network</a>
+          <a href="./loopback-telemetry.html">Loopback Telemetry</a>
+          <a href="./passive-optical-tap.html">Passive Optical TAPs</a>
+          <a href="./rack-weight-power.html">Rack Weight &amp; Power</a>
+          <a href="./cable-headend-drop-insert.html">Cable Headend Drop &amp; Insert</a>
+        </div></details>
+        <a href="https://github.com/christopherwhull/network-lexicon">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <span class="badge">Switching</span>
+      <h1>Catalyst and Nexus Switching: vPC, Stacking, and Troubleshooting</h1>
+      <p class="muted">How Cisco's three ways of pairing switches differ, what each does when a link fails, and how to find the cause of drops, moving MAC addresses, and high CPU.</p>
+      <p><a href="#which">Which design?</a> &middot; <a href="#triage">Where to start</a> &middot; <a href="#vpc">Nexus vPC</a> &middot; <a href="#stack">Catalyst stacks</a> &middot; <a href="#svl">StackWise Virtual</a> &middot; <a href="#drops">Output drops</a> &middot; <a href="#macflap">MAC flapping</a> &middot; <a href="#cpu">High CPU</a> &middot; <a href="#compare">IOS-XE vs. NX-OS</a></p>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <h2 id="which">Which Redundancy Design Is It?</h2>
+    <p>All three let a server or switch bundle links to two different switches. The big difference is whether the pair acts as <strong>one switch or two</strong>.</p>
+    <div class="scroll"><table><thead><tr><th></th><th>StackWise</th><th>StackWise Virtual</th><th>vPC</th></tr></thead><tbody>
+<tr><td><strong>Used on</strong></td><td>Catalyst 9300 and similar access switches</td><td>Pairs of Catalyst 9400, 9500, or 9600 (check your model)</td><td>Pairs of Nexus switches</td></tr>
+<tr><td><strong>Acts as</strong></td><td>One switch</td><td>One switch</td><td><strong>Two independent switches</strong></td></tr>
+<tr><td><strong>Configuration</strong></td><td>One</td><td>One</td><td><strong>Two, and they must match</strong></td></tr>
+<tr><td><strong>Joined by</strong></td><td>Stack cables</td><td>StackWise Virtual link (SVL)</td><td>Peer-link, plus a separate keepalive</td></tr>
+<tr><td><strong>Split-brain protection</strong></td><td>Stack ring</td><td>Dual-active detection links</td><td>Peer-keepalive</td></tr>
+</tbody></table></div>
+    <div class="callout"><strong>Not run on equipment.</strong> These commands come from Cisco documentation and general practice. Forms vary by platform and release, so press <code>?</code> first. Items that need extra care are listed under <a href="#unconfirmed">Not Confirmed</a>.</div>
+
+    <h2 id="triage">Check in This Order</h2>
+    <ol>
+      <li><strong>What changed, and when?</strong> Compare <code>show logging</code> with the change calendar.</li>
+      <li><strong>Is the pair healthy?</strong> Nexus: <code>show vpc brief</code> on <em>both</em> peers. Catalyst: <code>show switch</code>, and <code>show stackwise-virtual link</code> on an SVL pair.</li>
+      <li><strong>Is the port healthy?</strong> Status, errors, drops, and optics.</li>
+      <li><strong>Is the bundle healthy?</strong> Catalyst: <code>show etherchannel summary</code>. Nexus: <code>show port-channel summary</code>.</li>
+      <li><strong>Is the VLAN there?</strong> On every switch in the path it must exist, be allowed on the trunk, and be forwarding in spanning tree.</li>
+      <li><strong>Where is the MAC address?</strong> Follow <code>show mac address-table address &lt;mac&gt;</code> from switch to switch.</li>
+    </ol>
+    <div class="scroll"><table><thead><tr><th>Symptom</th><th>Likely Cause</th><th>Check</th></tr></thead><tbody>
+<tr><td>Some users on a VLAN fail, others work</td><td>VLAN missing from one trunk or one vPC peer</td><td>Allowed VLANs at every hop; <code>show vpc consistency-parameters vlans</code></td></tr>
+<tr><td>vPC is down on the secondary only</td><td>A setting that must match does not</td><td><code>show vpc consistency-parameters interface port-channel20</code></td></tr>
+<tr><td>One server was lost when the peer-link failed</td><td>It connects to the secondary only</td><td><code>show vpc orphan-ports</code></td></tr>
+<tr><td>OSPF or BGP over a vPC will not form with one peer</td><td><code>layer3 peer-router</code> is missing</td><td><code>show run vpc</code> on both peers</td></tr>
+<tr><td>Port shows <code>err-disabled</code></td><td>BPDU guard, port security, link flaps, or UDLD</td><td><code>show interfaces status err-disabled</code>. Fix the cause before resetting the port</td></tr>
+<tr><td>Slow at peak times, but links are clean</td><td>Microbursts</td><td><a href="#drops">Output drops</a></td></tr>
+<tr><td>Whole VLAN is slow, CPU is high, MAC addresses move</td><td>Layer 2 loop</td><td><a href="#macflap">MAC flapping</a></td></tr>
+</tbody></table></div>
+
+    <h2 id="vpc">Nexus vPC</h2>
+    <ul>
+      <li><strong>Peer-link:</strong> the port-channel between the two switches. It keeps them in sync.</li>
+      <li><strong>Peer-keepalive:</strong> a small heartbeat on a separate Layer 3 path. It answers one question when the peer-link is down: is the other switch still alive?</li>
+      <li><strong>Orphan port:</strong> a port outside any vPC, such as a server connected to one peer only.</li>
+    </ul>
+
+    <h3 id="vpc-failure">What happens when something fails</h3>
+    <div class="card" style="overflow-x:auto;">
+      <svg viewBox="0 0 860 262" width="100%" style="max-width:860px; min-width:720px; display:block; margin:0 auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A vPC pair when healthy, when the peer-link fails, and when both the peer-link and keepalive fail" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5">
+        <text x="135" y="18" fill="#38d9a9" font-weight="bold" text-anchor="middle">Healthy</text>
+        <path d="M65 66 V42 H205 V66" fill="none" stroke="#38d9a9" stroke-width="2" stroke-dasharray="5,3"/>
+        <text x="135" y="36" fill="#9aa8cc" text-anchor="middle">keepalive</text>
+        <rect x="15" y="66" width="100" height="44" rx="6" fill="#19223c" stroke="#38d9a9"/><text x="65" y="85" fill="#e6ecff" text-anchor="middle">Primary</text><text x="65" y="101" fill="#9aa8cc" text-anchor="middle">forwards</text>
+        <rect x="155" y="66" width="100" height="44" rx="6" fill="#19223c" stroke="#38d9a9"/><text x="205" y="85" fill="#e6ecff" text-anchor="middle">Secondary</text><text x="205" y="101" fill="#9aa8cc" text-anchor="middle">forwards</text>
+        <line x1="115" y1="88" x2="155" y2="88" stroke="#4ea1ff" stroke-width="4"/>
+        <text x="135" y="130" fill="#4ea1ff" text-anchor="middle">peer-link</text>
+        <line x1="65" y1="110" x2="110" y2="170" stroke="#38d9a9" stroke-width="2"/><line x1="205" y1="110" x2="160" y2="170" stroke="#38d9a9" stroke-width="2"/>
+        <rect x="85" y="170" width="100" height="34" rx="6" fill="#19223c" stroke="#9aa8cc"/><text x="135" y="191" fill="#e6ecff" text-anchor="middle">Server</text>
+        <text x="135" y="230" fill="#e6ecff" text-anchor="middle">Both links carry traffic</text>
+
+        <line x1="280" y1="10" x2="280" y2="250" stroke="#263253"/>
+        <text x="430" y="18" fill="#ffb84d" font-weight="bold" text-anchor="middle">Peer-link down</text>
+        <path d="M360 66 V42 H500 V66" fill="none" stroke="#38d9a9" stroke-width="2" stroke-dasharray="5,3"/>
+        <text x="430" y="36" fill="#9aa8cc" text-anchor="middle">keepalive still up</text>
+        <rect x="310" y="66" width="100" height="44" rx="6" fill="#19223c" stroke="#38d9a9"/><text x="360" y="85" fill="#e6ecff" text-anchor="middle">Primary</text><text x="360" y="101" fill="#9aa8cc" text-anchor="middle">forwards</text>
+        <rect x="450" y="66" width="100" height="44" rx="6" fill="#19223c" stroke="#ffb84d"/><text x="500" y="85" fill="#e6ecff" text-anchor="middle">Secondary</text><text x="500" y="101" fill="#ffb84d" text-anchor="middle">shuts vPCs</text>
+        <text x="430" y="94" fill="#ff6b6b" font-size="20" font-weight="bold" text-anchor="middle">X</text>
+        <line x1="360" y1="110" x2="405" y2="170" stroke="#38d9a9" stroke-width="2"/><line x1="500" y1="110" x2="455" y2="170" stroke="#ff6b6b" stroke-width="2" stroke-dasharray="4,4"/>
+        <rect x="380" y="170" width="100" height="34" rx="6" fill="#19223c" stroke="#9aa8cc"/><text x="430" y="191" fill="#e6ecff" text-anchor="middle">Server</text>
+        <text x="430" y="230" fill="#e6ecff" text-anchor="middle">Safe: one side forwards</text>
+        <text x="430" y="247" fill="#9aa8cc" text-anchor="middle">Orphans on secondary cut off</text>
+
+        <line x1="580" y1="10" x2="580" y2="250" stroke="#263253"/>
+        <text x="725" y="18" fill="#ff6b6b" font-weight="bold" text-anchor="middle">Both down: split brain</text>
+        <path d="M655 66 V42 H795 V66" fill="none" stroke="#ff6b6b" stroke-width="2" stroke-dasharray="2,6"/>
+        <text x="725" y="36" fill="#ff6b6b" text-anchor="middle">keepalive lost</text>
+        <rect x="605" y="66" width="100" height="44" rx="6" fill="#19223c" stroke="#ff6b6b"/><text x="655" y="85" fill="#e6ecff" text-anchor="middle">Primary</text><text x="655" y="101" fill="#9aa8cc" text-anchor="middle">forwards</text>
+        <rect x="745" y="66" width="100" height="44" rx="6" fill="#19223c" stroke="#ff6b6b"/><text x="795" y="85" fill="#e6ecff" text-anchor="middle">Primary too</text><text x="795" y="101" fill="#9aa8cc" text-anchor="middle">forwards</text>
+        <text x="725" y="94" fill="#ff6b6b" font-size="20" font-weight="bold" text-anchor="middle">X</text>
+        <line x1="655" y1="110" x2="700" y2="170" stroke="#ff6b6b" stroke-width="2"/><line x1="795" y1="110" x2="750" y2="170" stroke="#ff6b6b" stroke-width="2"/>
+        <rect x="675" y="170" width="100" height="34" rx="6" fill="#19223c" stroke="#9aa8cc"/><text x="725" y="191" fill="#e6ecff" text-anchor="middle">Server</text>
+        <text x="725" y="230" fill="#e6ecff" text-anchor="middle">Two switches, both in charge</text>
+        <text x="725" y="247" fill="#9aa8cc" text-anchor="middle">Expect unpredictable traffic</text>
+      </svg>
+    </div>
+    <div class="scroll"><table><thead><tr><th>Failure</th><th>Result</th></tr></thead><tbody>
+<tr><td>Peer-link down, keepalive up</td><td>The <strong>secondary</strong> shuts its vPC ports and the related VLAN interfaces. Traffic uses the primary.</td></tr>
+<tr><td>Keepalive down, peer-link up</td><td>Traffic normally continues. <strong>Fix it at once</strong>, because the split-brain protection is gone.</td></tr>
+<tr><td>Peer-link down, then no keepalive</td><td>The secondary assumes the peer is dead and becomes primary. That is right if the peer has failed, and split brain if it has not.</td></tr>
+</tbody></table></div>
+    <div class="callout"><strong>Never run the keepalive over the peer-link.</strong> One failure would then take out both. Give the keepalive its own path in a separate VRF. If you do not name one, it uses the management VRF.</div>
+
+    <h3>Base configuration</h3>
+    <p>Repeat this on the second peer with the keepalive addresses swapped and a higher role priority, such as 16384.</p>
+    <pre>feature vpc
+feature lacp
+
+vpc domain 1
+  role priority 8192              ! lower wins and becomes primary
+  peer-keepalive destination 192.0.2.2 source 192.0.2.1 vrf management
+  peer-switch                     ! the pair looks like one spanning-tree root
+  peer-gateway                    ! forward frames sent to the peer's router MAC
+  ip arp synchronize              ! recover ARP faster after a flap or reload
+  auto-recovery                   ! survivor brings up vPCs if the peer stays away
+
+interface port-channel10
+  switchport mode trunk
+  vpc peer-link
+
+interface port-channel20
+  switchport mode trunk
+  vpc 20                          ! same number on both peers</pre>
+    <p>Auto-recovery waits 240 seconds by default. Cisco recommends it, but notes that in rare cases it can lead to both switches becoming active.</p>
+
+    <h3>Settings that must match</h3>
+    <ul>
+      <li><strong>Type 1, must match:</strong> for example spanning-tree mode, port-channel mode, speed, trunk mode, and MTU. A mismatch suspends the vPC. By default, only the secondary's links are suspended.</li>
+      <li><strong>Type 2, should match:</strong> for example ACLs, QoS, and DHCP snooping. The vPC stays up, but traffic can behave differently on each side.</li>
+    </ul>
+
+    <h3>Orphan ports</h3>
+    <p>If a firewall or server runs active/standby links to the two peers, suspend its port along with the vPCs so it fails over to the primary:</p>
+    <pre>interface Ethernet1/20
+  vpc orphan-ports suspend        ! some releases: orphan-port. Check with vpc ?</pre>
+
+    <h3>Routing over a vPC</h3>
+    <p>A router that forms OSPF or BGP sessions with both peers across a vPC needs this on <strong>both</strong> peers. Separate routed links are simpler if you have the ports.</p>
+    <pre>vpc domain 1
+  peer-gateway                    ! required first
+  layer3 peer-router</pre>
+
+    <h3>Verify</h3>
+    <pre>show vpc brief                            ! start here
+show vpc role
+show vpc peer-keepalives
+show vpc consistency-parameters global
+show vpc orphan-ports
+show port-channel summary</pre>
+    <p>For multicast on a vPC pair, see the <a href="./multicast-command-reference.html#complex">multicast command reference</a>.</p>
+
+    <h2 id="stack">Catalyst 9300 Stacks</h2>
+    <p>One <strong>active</strong> switch runs the stack and a <strong>standby</strong> is ready to take over. The active switch is chosen in this order:</p>
+    <ol>
+      <li>The switch that is already active</li>
+      <li>Highest priority (1 to 15, default 1)</li>
+      <li>Shortest start-up time</li>
+      <li>Lowest MAC address</li>
+    </ol>
+    <pre>switch 1 priority 15              ! run in EXEC mode, not configuration mode
+show switch                       ! roles, priority, state should be Ready
+show switch stack-ports summary   ! cable and link problems</pre>
+    <div class="callout"><strong>Changing the priority does not move the active role.</strong> It only counts at the next election.</div>
+    <ul>
+      <li><strong>Replacing a switch:</strong> port settings belong to the member number. The same model with the same number picks up the old configuration. Match the software first, and keep the new switch powered off while cabling it.</li>
+      <li><strong>Pulling out a powered-on switch</strong> splits the stack into two with the same configuration and the same IP addresses.</li>
+      <li><strong>Stack MAC address:</strong> <code>stack-mac persistent timer 0</code> keeps it from changing after a failover. Do not reuse a removed switch elsewhere while the stack still uses its MAC address.</li>
+    </ul>
+
+    <h2 id="svl">StackWise Virtual</h2>
+    <p>This joins two chassis into one logical switch. Setting it up <strong>reloads both switches</strong>, so plan a maintenance window.</p>
+    <pre>! 1. Second chassis only, EXEC mode
+switch 1 renumber 2
+
+! 2. Both chassis: same domain number, then save and reload
+stackwise-virtual
+ domain 10
+
+! 3. Both chassis: at least two links between them
+interface TenGigabitEthernet1/0/1
+ stackwise-virtual link 1
+
+! 4. Both chassis: detection on different links
+interface TenGigabitEthernet1/0/40
+ stackwise-virtual dual-active-detection
+
+! 5. Save and reload both again</pre>
+    <p>If every SVL link fails, the detection links tell the old active switch to enter <strong>recovery mode</strong>. It shuts its other ports so that only one switch forwards. When the SVL is repaired, it reloads by itself and returns as standby.</p>
+    <div class="callout"><strong>Does the prompt say <code>(recovery-mode)</code>?</strong> Fix the SVL. Do not re-enable ports by hand, because that brings back the split brain.</div>
+    <pre>show stackwise-virtual link                      ! expect link U, protocol R
+show stackwise-virtual dual-active-detection     ! expect up
+show redundancy</pre>
+    <p>Port rules differ by model. For example, the C9500-32C allows SVL and detection links only on ports 1 to 16, and several models do not allow 1G ports for the SVL.</p>
+
+    <h2 id="drops">Output Drops on Catalyst 9000</h2>
+    <pre>show interfaces &lt;int&gt;                                                      ! total output drops
+show platform hardware fed switch active qos queue config interface &lt;int&gt;   ! buffer allocation
+show platform hardware fed switch active qos queue stats interface &lt;int&gt;    ! which queue drops</pre>
+    <ul>
+      <li><strong>Check the unit.</strong> Drops in <code>show interfaces</code> are counted in packets from release 16.9.3 and in bytes before that. The queue statistics are in bytes.</li>
+      <li><strong>Averages hide bursts.</strong> A link that looks 10% busy over five minutes can still overflow for a few milliseconds. Mirror the port and graph it at 1 ms.</li>
+    </ul>
+    <p>Fixes, in the order to consider them:</p>
+    <ol>
+      <li>Remove the speed mismatch, or add bandwidth.</li>
+      <li>Let queues borrow more shared buffer with <code>qos queue-softmax-multiplier 1200</code> (range 100 to 1200). This affects all non-priority queues on <strong>every port</strong>.</li>
+      <li>Give one class a larger share with <code>queue-buffers ratio</code> in the QoS policy. Change it in small steps, because other classes lose what this one gains.</li>
+    </ol>
+    <p>Bigger buffers do not fix a link that is simply full. On Nexus, start with <code>show interface</code> and <code>show queuing interface</code>.</p>
+
+    <h2 id="macflap">MAC Flapping</h2>
+    <p>In the log, look for <code>is flapping between port</code> (code <code>MAC_MOVE</code> or <code>SW_MATM-4-MACFLAP_NOTIF</code>, depending on the release). The switch keeps seeing one MAC address on two ports.</p>
+    <ul>
+      <li><strong>Many addresses flapping: suspect a loop.</strong> Find where topology changes come from, go to that switch, and repeat:</li>
+    </ul>
+    <pre>show spanning-tree detail | include ieee|from|occur|is exec</pre>
+    <ul>
+      <li><strong>One address flapping:</strong> usually a server using both links without a port-channel, a virtual machine moving, or a wireless client roaming. For a server, use LACP on both sides or active/standby teaming.</li>
+    </ul>
+    <p>Background: <a href="https://github.com/christopherwhull/network-lexicon/blob/main/references/spanning-tree-and-switching.md">spanning tree and its guards</a>.</p>
+
+    <h2 id="cpu">High CPU</h2>
+    <pre>show processes cpu sorted                       ! Catalyst. 95%/8% means total/interrupt
+show platform hardware fed switch active qos queue stats internal cpu policer
+                                                ! Catalyst: which queue to the CPU is dropping
+show processes cpu sort                         ! Nexus
+show policy-map interface control-plane         ! Nexus: control-plane drops by class</pre>
+    <div class="scroll"><table><thead><tr><th>Cause</th><th>Fix</th></tr></thead><tbody>
+<tr><td>Loop or broadcast storm</td><td>Find the port, then shut it</td></tr>
+<tr><td>Device tracking learning hosts over trunks (process name <code>SISF</code>)</td><td>Mark trunks to other switches as trusted, below</td></tr>
+<tr><td>ICMP unreachables or <a href="./icmp-redirects.html">redirects</a></td><td><code>no ip unreachables</code> and <code>no ip redirects</code> on the interface</td></tr>
+</tbody></table></div>
+    <pre>device-tracking policy DT_trunk_policy
+ trusted-port
+ device-role switch
+interface Port-channel1
+ device-tracking attach-policy DT_trunk_policy</pre>
+    <h3>See what reaches the CPU on Nexus</h3>
+    <p><strong>Ethanalyzer</strong> captures only packets to or from the switch's own CPU, such as routing protocols and ARP. It does not see traffic forwarded in hardware. Use SPAN for that.</p>
+    <pre>ethanalyzer local interface inband capture-filter "host 192.0.2.10" limit-captured-frames 50</pre>
+
+    <h2 id="compare">IOS-XE vs. NX-OS</h2>
+    <div class="scroll cmp"><table><thead><tr><th>Task</th><th>Catalyst (IOS-XE)</th><th>Nexus (NX-OS)</th></tr></thead><tbody>
+<tr><td>Port status</td><td><code>show interfaces status</code></td><td><code>show interface status</code></td></tr>
+<tr><td>Trunks</td><td><code>show interfaces trunk</code></td><td><code>show interface trunk</code></td></tr>
+<tr><td>Port-channels</td><td><code>show etherchannel summary</code></td><td><code>show port-channel summary</code></td></tr>
+<tr><td>Gateway redundancy</td><td><code>show standby brief</code></td><td><code>show hsrp brief</code></td></tr>
+<tr><td>Recent changes</td><td><code>show archive log config all</code> (if enabled)</td><td><code>show accounting log</code></td></tr>
+<tr><td>Edge port</td><td><code>spanning-tree portfast</code></td><td><code>spanning-tree port type edge</code></td></tr>
+<tr><td>Management VRF</td><td><code>Mgmt-vrf</code></td><td><code>management</code></td></tr>
+<tr><td>Undo a change</td><td><code>configure replace</code></td><td><code>checkpoint</code>, then <code>rollback</code></td></tr>
+<tr><td>Command is missing</td><td>Check the license</td><td>Turn on the feature first, such as <code>feature lacp</code></td></tr>
+</tbody></table></div>
+    <div class="callout"><strong>Always type <code>add</code>.</strong> <code>switchport trunk allowed vlan add 30</code> adds one VLAN. Without <code>add</code>, the command replaces the whole list and can cut off every other VLAN. On a vPC pair, create the VLAN and add it to the peer-link and the vPC on both peers.</div>
+
+    <h2 id="unconfirmed">Not Confirmed</h2>
+    <p>These items were not found word for word in the Cisco pages below. Check them against the guide for your model and release before a change:</p>
+    <ul>
+      <li>The StackWise Virtual setup order and recovery behavior, which come from a summary of Cisco's 17.9 guide.</li>
+      <li>The advice to power off a replacement stack member while cabling it, the result of a keepalive-only failure, the Type 1 and Type 2 examples, and <code>show vpc orphan-ports</code>.</li>
+      <li>The <code>SW_MATM</code> log code, the Nexus CPU and queuing commands, most of the symptom table, and the IOS-XE vs. NX-OS table, which come from general practice.</li>
+    </ul>
+
+    <p class="src"><strong>Sources:</strong>
+      <a href="https://www.cisco.com/c/en/us/support/docs/switches/nexus-9000-series-switches/218333-understand-and-configure-nexus-9000-vpc.html">Nexus 9000 vPC best practices</a> &middot;
+      <a href="https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/102x/configuration/interfaces/cisco-nexus-9000-nx-os-interfaces-configuration-guide-102x/b-cisco-nexus-9000-nx-os-interfaces-configuration-guide-93x_chapter_01000.html">Nexus 9000 vPC configuration guide</a> &middot;
+      <a href="https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-9/configuration_guide/stck_mgr_ha/b_179_stck_mgr_ha_9300_cg/managing_switch_stacks.html">Catalyst 9300 stacks, 17.9</a> &middot;
+      <a href="https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/software/release/17-9/configuration_guide/ha/b_179_ha_9500_cg/configuring_cisco_stackwise_virtual.html">StackWise Virtual, 17.9</a> &middot;
+      <a href="https://www.cisco.com/c/en/us/support/docs/switches/catalyst-9500-series-switches/216537-troubleshoot-svl-on-catalyst-9000-switch.html">Troubleshoot SVL</a> &middot;
+      <a href="https://www.cisco.com/c/en/us/support/docs/switches/catalyst-9300-switch/216236-troubleshoot-output-drops-on-catalyst-90.html">Output drops</a> &middot;
+      <a href="https://www.cisco.com/c/en/us/support/docs/switches/catalyst-9300-series-switches/225617-troubleshooting-network-latency-and.html">Latency and packet drops</a> &middot;
+      <a href="https://www.cisco.com/c/en/us/support/docs/switches/catalyst-9200-series-switches/223103-troubleshoot-high-cpu-on-catalyst-9000.html">High CPU from device tracking</a> &middot;
+      <a href="https://www.cisco.com/c/en/us/td/docs/switches/datacenter/nexus9000/sw/93x/troubleshooting/guide/b-cisco-nexus-9000-nx-os-troubleshooting-guide-93x/b-cisco-nexus-9000-nx-os-troubleshooting-guide-93x_chapter_010001.html">Nexus 9000 troubleshooting tools, 9.3</a> &middot;
+      <a href="https://www.cisco.com/c/en/us/support/docs/switches/nexus-7000-series-switches/116136-trouble-ethanalyzer-nexus7000-00.html">Ethanalyzer</a>
+    </p>
+
+    <footer>
+      Part of the <a href="index.html">network-lexicon</a> knowledge base.
+    </footer>
+  </main>
+  <script src="./site-nav.js"></script>
+</body>
+</html>
