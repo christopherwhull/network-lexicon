@@ -369,6 +369,201 @@ tmsh show net arp               # F5 BIG-IP
       </svg>
     </div>
 
+    <h2 id="dhcpv6">6. DHCPv6: Modes, Message Exchange &amp; Relay</h2>
+    <p>
+      DHCPv6 does the same job as DHCP for IPv4 but works differently. There is no broadcast, the client starts with
+      a working link-local address, and the <strong>router advertises the default gateway</strong>. DHCPv6 has no
+      default gateway option. The current standard is <strong>RFC 9915</strong> (January 2026), which replaced RFC 8415.
+    </p>
+
+    <h3>The router chooses the mode</h3>
+    <p>
+      The gateway's <strong>Router Advertisement (RA, ICMPv6 Type 134)</strong> carries flags that tell hosts where to get an address and other settings:
+    </p>
+    <div style="margin:14px 0; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px; overflow-x:auto;">
+        <svg viewBox="0 0 820 262" width="100%" style="max-width:820px; min-width:640px; display:block; margin:0 auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Router Advertisement flags choose SLAAC, stateless DHCPv6, or stateful DHCPv6" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5">
+          <rect x="20" y="12" width="170" height="48" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="105" y="32" fill="#4ea1ff" font-weight="bold" text-anchor="middle">Client Host</text>
+          <text x="105" y="48" fill="#9aa8cc" text-anchor="middle">fe80::50</text>
+          <rect x="630" y="12" width="170" height="48" rx="6" fill="#19223c" stroke="#ffb84d"/>
+          <text x="715" y="32" fill="#ffb84d" font-weight="bold" text-anchor="middle">Gateway Router</text>
+          <text x="715" y="48" fill="#9aa8cc" text-anchor="middle">fe80::1</text>
+          <line x1="190" y1="26" x2="622" y2="26" stroke="#4ea1ff" stroke-width="2"/><polygon points="622,21 630,26 622,31" fill="#4ea1ff"/>
+          <text x="410" y="20" fill="#e6ecff" text-anchor="middle">Router Solicitation to ff02::2</text>
+          <line x1="630" y1="50" x2="198" y2="50" stroke="#ffb84d" stroke-width="2"/><polygon points="198,45 190,50 198,55" fill="#ffb84d"/>
+          <text x="410" y="44" fill="#ffb84d" text-anchor="middle">Router Advertisement: prefix + A, M, O flags</text>
+          <line x1="105" y1="60" x2="105" y2="90" stroke="#9aa8cc" stroke-width="2"/><line x1="105" y1="90" x2="700" y2="90" stroke="#9aa8cc" stroke-width="2"/>
+          <text x="410" y="82" fill="#9aa8cc" text-anchor="middle">client reads the flags</text>
+          <line x1="140" y1="90" x2="140" y2="110" stroke="#9aa8cc" stroke-width="2"/><polygon points="135,110 140,118 145,110" fill="#9aa8cc"/>
+          <line x1="410" y1="90" x2="410" y2="110" stroke="#9aa8cc" stroke-width="2"/><polygon points="405,110 410,118 415,110" fill="#9aa8cc"/>
+          <line x1="700" y1="90" x2="700" y2="110" stroke="#9aa8cc" stroke-width="2"/><polygon points="695,110 700,118 705,110" fill="#9aa8cc"/>
+          <rect x="20" y="118" width="240" height="130" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="140" y="147" fill="#4ea1ff" font-weight="bold" text-anchor="middle">SLAAC only</text>
+          <text x="140" y="163" fill="#9aa8cc" text-anchor="middle">A=1  M=0  O=0</text>
+          <text x="140" y="179" fill="#9aa8cc" text-anchor="middle"></text>
+          <text x="140" y="195" fill="#9aa8cc" text-anchor="middle">Address: built by host</text>
+          <text x="140" y="211" fill="#9aa8cc" text-anchor="middle">DNS: from the RA</text>
+          <text x="140" y="227" fill="#9aa8cc" text-anchor="middle">DHCPv6: not used</text>
+          <rect x="290" y="118" width="240" height="130" rx="6" fill="#19223c" stroke="#38d9a9"/>
+          <text x="410" y="147" fill="#38d9a9" font-weight="bold" text-anchor="middle">Stateless DHCPv6</text>
+          <text x="410" y="163" fill="#9aa8cc" text-anchor="middle">A=1  M=0  O=1</text>
+          <text x="410" y="179" fill="#9aa8cc" text-anchor="middle"></text>
+          <text x="410" y="195" fill="#9aa8cc" text-anchor="middle">Address: built by host</text>
+          <text x="410" y="211" fill="#9aa8cc" text-anchor="middle">DNS: from DHCPv6</text>
+          <text x="410" y="227" fill="#9aa8cc" text-anchor="middle">Info-request / Reply</text>
+          <rect x="560" y="118" width="240" height="130" rx="6" fill="#19223c" stroke="#ffb84d"/>
+          <text x="680" y="147" fill="#ffb84d" font-weight="bold" text-anchor="middle">Stateful DHCPv6</text>
+          <text x="680" y="163" fill="#9aa8cc" text-anchor="middle">A=0  M=1</text>
+          <text x="680" y="179" fill="#9aa8cc" text-anchor="middle"></text>
+          <text x="680" y="195" fill="#9aa8cc" text-anchor="middle">Address: DHCPv6 lease</text>
+          <text x="680" y="211" fill="#9aa8cc" text-anchor="middle">DNS: from DHCPv6</text>
+          <text x="680" y="227" fill="#9aa8cc" text-anchor="middle">Solicit ... Reply</text>
+        </svg>
+      </div>
+    <ul>
+      <li><strong>A (autonomous):</strong> set per prefix. The host may build its own address from this prefix (SLAAC).</li>
+      <li><strong>M (managed):</strong> addresses are available from DHCPv6. When M is set, O is redundant.</li>
+      <li><strong>O (other):</strong> only other settings, such as DNS, are available from DHCPv6. This is not the Override flag in the NA message, which is also written <code>O</code>.</li>
+    </ul>
+    <div class="callout">
+      <strong>Two addresses on one host?</strong> M=1 does not turn SLAAC off. If the prefix still has A=1, hosts
+      can take a DHCPv6 lease and also build their own address. For DHCPv6 addresses only, clear the A flag on the prefix.
+      Test this with Android first: it long supported only SLAAC, and Google <a href="https://android-developers.googleblog.com/2025/09/simplifying-advanced-networking-with.html">added DHCPv6 prefix delegation in 2025</a>.
+    </div>
+
+    <h3>Stateful exchange: Solicit, Advertise, Request, Reply</h3>
+    <div style="margin:14px 0; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px; overflow-x:auto;">
+        <svg viewBox="0 0 820 330" width="100%" style="max-width:820px; min-width:640px; display:block; margin:0 auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DHCPv6 Solicit, Advertise, Request, Reply through a relay agent" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5">
+          <rect x="20" y="12" width="170" height="44" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="105" y="30" fill="#4ea1ff" font-weight="bold" text-anchor="middle">Client Host</text>
+          <text x="105" y="46" fill="#9aa8cc" text-anchor="middle">fe80::50 (UDP 546)</text>
+          <line x1="105" y1="56" x2="105" y2="316" stroke="#263253" stroke-dasharray="4,4"/>
+          <rect x="325" y="12" width="170" height="44" rx="6" fill="#19223c" stroke="#ffb84d"/>
+          <text x="410" y="30" fill="#ffb84d" font-weight="bold" text-anchor="middle">Gateway Relay</text>
+          <text x="410" y="46" fill="#9aa8cc" text-anchor="middle">2001:db8:10::1</text>
+          <line x1="410" y1="56" x2="410" y2="316" stroke="#263253" stroke-dasharray="4,4"/>
+          <rect x="630" y="12" width="170" height="44" rx="6" fill="#19223c" stroke="#38d9a9"/>
+          <text x="715" y="30" fill="#38d9a9" font-weight="bold" text-anchor="middle">DHCPv6 Server</text>
+          <text x="715" y="46" fill="#9aa8cc" text-anchor="middle">2001:db8:99::10 (547)</text>
+          <line x1="715" y1="56" x2="715" y2="316" stroke="#263253" stroke-dasharray="4,4"/>
+          <line x1="410" y1="86" x2="113" y2="86" stroke="#ffb84d" stroke-width="2" stroke-dasharray="5,3"/><polygon points="113,81 105,86 113,91" fill="#ffb84d"/>
+          <text x="257" y="79" fill="#ffb84d" text-anchor="middle">RA: M=1, default gateway</text>
+          <line x1="105" y1="130" x2="402" y2="130" stroke="#4ea1ff" stroke-width="2"/><polygon points="402,125 410,130 402,135" fill="#4ea1ff"/>
+          <text x="257" y="123" fill="#e6ecff" text-anchor="middle">1. Solicit to ff02::1:2</text>
+          <line x1="410" y1="130" x2="707" y2="130" stroke="#ffb84d" stroke-width="2"/><polygon points="707,125 715,130 707,135" fill="#ffb84d"/>
+          <text x="562" y="123" fill="#ffb84d" text-anchor="middle">Relay-forward [Solicit]</text>
+          <line x1="715" y1="174" x2="418" y2="174" stroke="#38d9a9" stroke-width="2"/><polygon points="418,169 410,174 418,179" fill="#38d9a9"/>
+          <text x="562" y="167" fill="#38d9a9" text-anchor="middle">Relay-reply [Advertise]</text>
+          <line x1="410" y1="174" x2="113" y2="174" stroke="#ffb84d" stroke-width="2"/><polygon points="113,169 105,174 113,179" fill="#ffb84d"/>
+          <text x="257" y="167" fill="#e6ecff" text-anchor="middle">2. Advertise (offers address)</text>
+          <line x1="105" y1="218" x2="402" y2="218" stroke="#4ea1ff" stroke-width="2"/><polygon points="402,213 410,218 402,223" fill="#4ea1ff"/>
+          <text x="257" y="211" fill="#e6ecff" text-anchor="middle">3. Request (picks one server)</text>
+          <line x1="410" y1="218" x2="707" y2="218" stroke="#ffb84d" stroke-width="2"/><polygon points="707,213 715,218 707,223" fill="#ffb84d"/>
+          <text x="562" y="211" fill="#ffb84d" text-anchor="middle">Relay-forward [Request]</text>
+          <line x1="715" y1="262" x2="418" y2="262" stroke="#38d9a9" stroke-width="2"/><polygon points="418,257 410,262 418,267" fill="#38d9a9"/>
+          <text x="562" y="255" fill="#38d9a9" text-anchor="middle">Relay-reply [Reply]</text>
+          <line x1="410" y1="262" x2="113" y2="262" stroke="#ffb84d" stroke-width="2"/><polygon points="113,257 105,262 113,267" fill="#ffb84d"/>
+          <text x="257" y="255" fill="#e6ecff" text-anchor="middle">4. Reply (lease + DNS)</text>
+          <line x1="105" y1="300" x2="402" y2="300" stroke="#4ea1ff" stroke-width="2" stroke-dasharray="5,3"/><polygon points="402,295 410,300 402,305" fill="#4ea1ff"/>
+          <text x="257" y="293" fill="#e6ecff" text-anchor="middle">5. DAD: NS for the new address</text>
+        </svg>
+      </div>
+    <ul>
+      <li><strong>Solicit and Request</strong> go to <code>ff02::1:2</code>, the multicast group for all relays and servers on the link. Clients listen on UDP <strong>546</strong>; servers and relays listen on UDP <strong>547</strong>.</li>
+      <li><strong>Duplicate check:</strong> the client runs DAD on the new address before using it. If the address is taken, it sends a <strong>Decline</strong>.</li>
+      <li><strong>Rapid Commit:</strong> if both sides allow it, the exchange shortens to Solicit and Reply. Avoid it with several servers, because each one may commit a lease.</li>
+      <li><strong>Stateless mode</strong> uses one exchange, <strong>Information-request</strong> and Reply, with no lease.</li>
+      <li><strong>Renewal:</strong> the client sends <strong>Renew</strong> to its original server at time T1. If that fails, it sends <strong>Rebind</strong> to any server at T2.</li>
+    </ul>
+
+    <h3>How the relay works</h3>
+    <p>
+      An IPv4 relay edits the client's packet to add <code>giaddr</code>. A DHCPv6 relay leaves the client message
+      unchanged and wraps it inside a new <strong>Relay-forward</strong> message. The server wraps its answer in a <strong>Relay-reply</strong>.
+    </p>
+    <div style="margin:14px 0; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px; overflow-x:auto;">
+        <svg viewBox="0 0 820 190" width="100%" style="max-width:820px; min-width:640px; display:block; margin:0 auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A client Solicit carried inside a Relay-forward message" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5">
+          <text x="20" y="18" fill="#9aa8cc" text-anchor="start">Client to relay</text>
+          <rect x="20" y="28" width="250" height="60" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="145" y="46" fill="#4ea1ff" font-weight="bold" text-anchor="middle">Solicit</text>
+          <text x="145" y="62" fill="#9aa8cc" text-anchor="middle">src fe80::50</text>
+          <text x="145" y="78" fill="#9aa8cc" text-anchor="middle">dst ff02::1:2 port 547</text>
+          <text x="330" y="18" fill="#9aa8cc" text-anchor="start">Relay to server</text>
+          <rect x="330" y="28" width="470" height="150" rx="6" fill="#090d1a" stroke="#ffb84d"/>
+          <text x="344" y="48" fill="#ffb84d" text-anchor="start" font-weight="bold">Relay-forward</text>
+          <text x="344" y="66" fill="#9aa8cc" text-anchor="start">dst 2001:db8:99::10 port 547</text>
+          <text x="344" y="90" fill="#e6ecff" text-anchor="start">link-address  2001:db8:10::1  (picks the pool)</text>
+          <text x="344" y="107" fill="#e6ecff" text-anchor="start">peer-address  fe80::50  (where to return it)</text>
+          <rect x="344" y="122" width="442" height="44" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="565" y="140" fill="#4ea1ff" font-weight="bold" text-anchor="middle">Relay Message option</text>
+          <text x="565" y="156" fill="#9aa8cc" text-anchor="middle">original Solicit, unchanged</text>
+          <line x1="270" y1="58" x2="322" y2="58" stroke="#ffb84d" stroke-width="2"/><polygon points="322,53 330,58 322,63" fill="#ffb84d"/>
+        </svg>
+      </div>
+
+    <h3>DHCPv4 vs. DHCPv6</h3>
+    <div style="overflow-x:auto;"><table>
+      <thead><tr><th>Item</th><th>DHCPv4</th><th>DHCPv6</th></tr></thead>
+      <tbody>
+        <tr><td>Messages</td><td>Discover, Offer, Request, Ack</td><td>Solicit, Advertise, Request, Reply</td></tr>
+        <tr><td>Client reaches server by</td><td>Broadcast <code>255.255.255.255</code></td><td>Multicast <code>ff02::1:2</code></td></tr>
+        <tr><td>UDP ports (client / server)</td><td>68 / 67</td><td>546 / 547</td></tr>
+        <tr><td>Client source address</td><td><code>0.0.0.0</code></td><td>Link-local <code>fe80::/10</code></td></tr>
+        <tr><td>Client identity</td><td>Usually the MAC address</td><td><strong>DUID</strong> plus IAID. Reservations keyed on MAC need the relay to add the client link-layer address (RFC 6939).</td></tr>
+        <tr><td>Default gateway</td><td>Option 3 from the server</td><td>Router Advertisement only</td></tr>
+        <tr><td>Pool chosen by</td><td><code>giaddr</code></td><td>Relay <code>link-address</code></td></tr>
+        <tr><td>Whole prefixes</td><td>Not in common use</td><td><strong>Prefix delegation (IA_PD)</strong>, for example a /56 to a home or branch router</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Cisco IOS-XE examples</h3>
+    <pre>
+! Stateful DHCPv6 through a relay
+interface Vlan10
+ ipv6 address 2001:db8:10::1/64
+ ipv6 nd managed-config-flag
+ ipv6 nd prefix 2001:db8:10::/64 2592000 604800 no-autoconfig
+ ipv6 dhcp relay destination 2001:db8:99::10
+
+! Stateless: hosts use SLAAC and get DNS from DHCPv6
+interface Vlan20
+ ipv6 address 2001:db8:20::1/64
+ ipv6 nd other-config-flag
+ ipv6 dhcp relay destination 2001:db8:99::10
+
+! Block rogue DHCPv6 servers (default role is client, which drops server messages)
+ipv6 dhcp guard policy CLIENTS
+ device-role client
+ipv6 dhcp guard policy SERVERS
+ device-role server
+vlan configuration 10
+ ipv6 dhcp guard attach-policy CLIENTS
+interface GigabitEthernet1/0/48
+ ipv6 dhcp guard attach-policy SERVERS
+
+show ipv6 interface Vlan10        ! RA flags in use
+show ipv6 dhcp interface          ! relay or server role
+show ipv6 dhcp binding            ! leases, on the DHCPv6 server
+show ipv6 dhcp guard policy
+    </pre>
+
+    <h3>Troubleshooting order</h3>
+    <ol>
+      <li><strong>No RA?</strong> Fix this first. Without an RA the client has no default gateway, and may never start DHCPv6. Check that <code>ipv6 unicast-routing</code> is on.</li>
+      <li><strong>Wrong flags?</strong> Capture the RA: <code>tcpdump -vv -i eth0 'icmp6 and ip6[40] == 134'</code>.</li>
+      <li><strong>Solicit but no Advertise?</strong> Capture <code>udp port 546 or udp port 547</code> on both sides of the relay. Check that firewalls allow UDP 547 between relay and server, and that the server has a route back to the relay.</li>
+      <li><strong>Relay-forward arrives but no answer?</strong> The server probably has no pool matching the <code>link-address</code>.</li>
+      <li><strong>Address but no gateway?</strong> That is an RA problem, not a DHCPv6 problem.</li>
+      <li><strong>Delegated prefix unreachable?</strong> The relay router needs a route for that prefix toward the client.</li>
+    </ol>
+    <p class="muted" style="font-size:0.86rem;"><strong>Sources:</strong>
+      <a href="https://www.rfc-editor.org/rfc/rfc9915.html">RFC 9915 (DHCPv6)</a> ·
+      <a href="https://www.rfc-editor.org/rfc/rfc4861.html">RFC 4861 (NDP)</a> ·
+      <a href="https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9400/software/release/17-7/configuration_guide/ip/b_177_ip_9400_cg/configuring_ipv6_client_ip_address_learning.html">Cisco IPv6 client addressing</a> ·
+      <a href="https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/software/release/17-6/configuration_guide/sec/b_176_sec_9500_cg/configuring_ipv6_first_hop_security.html">Cisco IPv6 First Hop Security</a> ·
+      <a href="https://www.cisco.com/c/en/us/support/docs/ip/ip-version-6-ipv6/213272-troubleshoot-ipv6-dynamic-address-assign.html">Cisco IPv6 address assignment</a>
+    </p>
+
     <footer>
       Part of the <a href="index.html">network-lexicon</a> knowledge base.
     </footer>

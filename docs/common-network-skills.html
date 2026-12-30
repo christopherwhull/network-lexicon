@@ -352,7 +352,7 @@
         </tr>
         <tr>
           <td><strong>F5 BIG-IP</strong></td>
-          <td><code>tail -n 100 /var/log/ltm</code><br>Look for <code>01070638</code> (pool member down), <code>01070727</code> (pool member up), and virtual server up/down changes</td>
+          <td><code>tail -n 100 /var/log/ltm</code><br>Look for <code>monitor status down</code> (code 01070638), <code>monitor status up</code> (code 01070727), and virtual server up/down changes</td>
           <td><code>tmsh show sys connection cs-server-addr &lt;vip&gt;</code> / <code>tmsh show ltm pool &lt;pool&gt; members</code></td>
         </tr>
         <tr>
@@ -367,6 +367,13 @@
         </tr>
       </tbody>
     </table>
+
+    <p>
+      <strong>Words or codes?</strong> The words are easier to read, but some systems translate them. Windows shows
+      event text in the system's display language, while the event ID stays the same. In a multilingual environment,
+      search and alert on the code or event ID. On Linux, put <code>LC_ALL=C</code> before a command to get its
+      default, untranslated messages.
+    </p>
 
     <h2>7. Linux <code>ss</code> (Socket Statistics) Quick Reference</h2>
     <p>

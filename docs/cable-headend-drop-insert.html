@@ -22,6 +22,17 @@
     .card h3 { margin:0 0 8px; color:#fff; font-size:1.06rem; }
     .card p { margin:0; color:var(--muted); font-size:0.94rem; }
     code { font-family:ui-monospace,Menlo,Consolas,monospace; background:var(--code-bg); padding:2px 6px; border-radius:6px; font-size:0.88em; color:var(--accent-2); }
+    h3 { margin:26px 0 8px; font-size:1.1rem; color:var(--accent-2); }
+    li { margin-bottom:7px; }
+    pre { background:var(--code-bg); border:1px solid var(--border); border-radius:8px; padding:14px 16px; overflow-x:auto; font-size:0.86rem; line-height:1.5; color:#d6e4ff; font-family:ui-monospace,Menlo,Consolas,monospace; }
+    .scroll { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; margin:14px 0; background:var(--panel); border:1px solid var(--border); }
+    th, td { padding:10px 13px; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; font-size:0.92rem; }
+    th { background:var(--panel-2); color:#fff; }
+    section p { margin:0 0 14px; }
+    .callout { border-left:4px solid var(--warn); background:rgba(255,184,77,0.08); padding:14px 18px; border-radius:0 8px 8px 0; margin:18px 0; }
+    .callout strong { color:var(--warn); }
+    .src { color:var(--muted); font-size:0.86rem; }
     footer { padding:24px 0 40px; color:var(--muted); font-size:0.88rem; }
   </style>
   <link rel="stylesheet" href="./site-nav.css" />
@@ -106,28 +117,174 @@
   </header>
   <section>
     <div class="container">
-      <h2>1. Optical &amp; Video Signal Flow (Cisco)</h2>
+      <h2 id="signal-flow">1. Optical &amp; Video Signal Flow (Cisco)</h2>
+      <p>
+        A national channel goes through two separate add/drop points. The <strong>ROADM</strong> works on whole
+        wavelengths and never looks inside them. The <strong>DCM</strong> works on individual programs inside
+        the MPEG transport stream (TS). Ads, PEG, and EAS are inserted at the second point.
+      </p>
       <div style="margin:14px 0; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px; overflow-x:auto;">
-        <svg viewBox="0 0 820 200" width="100%" style="max-width:820px; display:block; margin:0 auto;" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5">
-          <rect x="20" y="35" width="150" height="42" rx="6" fill="#19223c" stroke="#4ea1ff"/>
-          <text x="95" y="60" fill="#fff" text-anchor="middle" font-weight="bold">National / Super-HE</text>
-
-          <rect x="285" y="25" width="250" height="62" rx="8" fill="#090d1a" stroke="#38d9a9" stroke-width="2"/>
-          <text x="410" y="50" fill="#38d9a9" text-anchor="middle" font-weight="bold">Cisco NCS ROADM / DCM</text>
-          <text x="410" y="68" fill="#9aa8cc" text-anchor="middle">Drop National | Pass-Through | Insert Local</text>
-
-          <rect x="650" y="35" width="150" height="42" rx="6" fill="#19223c" stroke="#4ea1ff"/>
-          <text x="725" y="60" fill="#fff" text-anchor="middle" font-weight="bold">Cisco cBR-8 CCAP</text>
-
-          <line x1="170" y1="56" x2="285" y2="56" stroke="#4ea1ff" stroke-width="2"/>
-          <line x1="535" y1="56" x2="650" y2="56" stroke="#4ea1ff" stroke-width="2"/>
-
-          <line x1="360" y1="87" x2="360" y2="145" stroke="#ffb84d" stroke-width="2" stroke-dasharray="4,3"/>
-          <line x1="460" y1="87" x2="460" y2="145" stroke="#38d9a9" stroke-width="2" stroke-dasharray="4,3"/>
-          <rect x="285" y="145" width="250" height="40" rx="6" fill="#19223c" stroke="#ffb84d"/>
-          <text x="410" y="169" fill="#fff" text-anchor="middle" font-weight="bold">Local Ad / PEG / EAS (SCTE-35)</text>
+        <svg viewBox="0 0 820 440" width="100%" style="max-width:820px; min-width:640px; display:block; margin:0 auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Optical add/drop at the ROADM feeding the IP video path to the cBR-8 and HFC plant" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5">
+          <text x="14" y="18" fill="#9aa8cc" text-anchor="start">OPTICAL LAYER: whole wavelengths</text>
+          <rect x="14" y="34" width="160" height="56" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="94" y="58" fill="#4ea1ff" font-weight="bold" text-anchor="middle">National / Super-HE</text>
+          <text x="94" y="74" fill="#9aa8cc" text-anchor="middle">DWDM ring, west</text>
+          <rect x="300" y="28" width="220" height="68" rx="6" fill="#19223c" stroke="#38d9a9"/>
+          <text x="410" y="50" fill="#38d9a9" font-weight="bold" text-anchor="middle">NCS 2000 ROADM</text>
+          <text x="410" y="66" fill="#9aa8cc" text-anchor="middle">drop / express / add</text>
+          <text x="410" y="82" fill="#9aa8cc" text-anchor="middle">per wavelength</text>
+          <rect x="646" y="34" width="160" height="56" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="726" y="58" fill="#4ea1ff" font-weight="bold" text-anchor="middle">Next Hub</text>
+          <text x="726" y="74" fill="#9aa8cc" text-anchor="middle">DWDM ring, east</text>
+          <line x1="174" y1="62" x2="292" y2="62" stroke="#4ea1ff" stroke-width="2"/><polygon points="292,57 300,62 292,67" fill="#4ea1ff"/>
+          <text x="237" y="54" fill="#e6ecff" text-anchor="middle">all λ</text>
+          <line x1="520" y1="62" x2="638" y2="62" stroke="#4ea1ff" stroke-width="2"/><polygon points="638,57 646,62 638,67" fill="#4ea1ff"/>
+          <text x="583" y="54" fill="#e6ecff" text-anchor="middle">express + add λ</text>
+          <line x1="350" y1="96" x2="350" y2="150" stroke="#ffb84d" stroke-width="2"/><polygon points="345,150 350,158 355,150" fill="#ffb84d"/>
+          <text x="342" y="130" fill="#ffb84d" text-anchor="end">drop λ</text>
+          <line x1="470" y1="158" x2="470" y2="104" stroke="#38d9a9" stroke-width="2"/><polygon points="465,104 470,96 475,104" fill="#38d9a9"/>
+          <text x="478" y="130" fill="#38d9a9" text-anchor="start">add λ</text>
+          <rect x="300" y="158" width="220" height="44" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="410" y="176" fill="#4ea1ff" font-weight="bold" text-anchor="middle">Transponder / Muxponder</text>
+          <text x="410" y="192" fill="#9aa8cc" text-anchor="middle">λ to 10/100G Ethernet</text>
+          <line x1="14" y1="222" x2="806" y2="222" stroke="#263253" stroke-dasharray="4,4"/>
+          <text x="806" y="242" fill="#9aa8cc" text-anchor="end">IP VIDEO LAYER: MPEG-TS programs</text>
+          <polyline points="410,202 410,232 86,232 86,256" fill="none" stroke="#4ea1ff" stroke-width="2"/><polygon points="81,256 86,264 91,256" fill="#4ea1ff"/><polygon points="405,210 410,202 415,210" fill="#4ea1ff"/>
+          <rect x="14" y="264" width="144" height="60" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="86" y="290" fill="#4ea1ff" font-weight="bold" text-anchor="middle">Headend Router</text>
+          <text x="86" y="306" fill="#9aa8cc" text-anchor="middle">PIM-SSM / IGMPv3</text>
+          <rect x="230" y="264" width="176" height="60" rx="6" fill="#19223c" stroke="#38d9a9"/>
+          <text x="318" y="282" fill="#38d9a9" font-weight="bold" text-anchor="middle">DCM</text>
+          <text x="318" y="298" fill="#9aa8cc" text-anchor="middle">groom, splice,</text>
+          <text x="318" y="314" fill="#9aa8cc" text-anchor="middle">scramble</text>
+          <rect x="478" y="264" width="150" height="60" rx="6" fill="#19223c" stroke="#38d9a9"/>
+          <text x="553" y="282" fill="#38d9a9" font-weight="bold" text-anchor="middle">cBR-8 CCAP</text>
+          <text x="553" y="298" fill="#9aa8cc" text-anchor="middle">dejitter, remap,</text>
+          <text x="553" y="314" fill="#9aa8cc" text-anchor="middle">QAM modulate</text>
+          <rect x="700" y="264" width="106" height="60" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="753" y="290" fill="#4ea1ff" font-weight="bold" text-anchor="middle">HFC Plant</text>
+          <text x="753" y="306" fill="#9aa8cc" text-anchor="middle">STB / modem</text>
+          <line x1="158" y1="294" x2="222" y2="294" stroke="#4ea1ff" stroke-width="2"/><polygon points="222,289 230,294 222,299" fill="#4ea1ff"/>
+          <text x="194" y="286" fill="#e6ecff" text-anchor="middle">SSM TS</text>
+          <line x1="406" y1="294" x2="470" y2="294" stroke="#4ea1ff" stroke-width="2"/><polygon points="470,289 478,294 470,299" fill="#4ea1ff"/>
+          <text x="442" y="286" fill="#e6ecff" text-anchor="middle">SSM TS</text>
+          <line x1="628" y1="294" x2="692" y2="294" stroke="#ffb84d" stroke-width="2"/><polygon points="692,289 700,294 692,299" fill="#ffb84d"/>
+          <text x="664" y="286" fill="#ffb84d" text-anchor="middle">RF QAM</text>
+          <rect x="14" y="380" width="144" height="44" rx="6" fill="#19223c" stroke="#ffb84d"/>
+          <text x="86" y="398" fill="#ffb84d" font-weight="bold" text-anchor="middle">PEG Encoders</text>
+          <text x="86" y="414" fill="#9aa8cc" text-anchor="middle">local channels</text>
+          <rect x="230" y="380" width="176" height="44" rx="6" fill="#19223c" stroke="#ffb84d"/>
+          <text x="318" y="398" fill="#ffb84d" font-weight="bold" text-anchor="middle">Ad Server</text>
+          <text x="318" y="414" fill="#9aa8cc" text-anchor="middle">SCTE 30 + ad TS</text>
+          <rect x="478" y="380" width="150" height="44" rx="6" fill="#19223c" stroke="#ffb84d"/>
+          <text x="553" y="398" fill="#ffb84d" font-weight="bold" text-anchor="middle">EAS ENDEC</text>
+          <text x="553" y="414" fill="#9aa8cc" text-anchor="middle">alert audio/video</text>
+          <line x1="86" y1="380" x2="86" y2="332" stroke="#ffb84d" stroke-width="2" stroke-dasharray="5,3"/><polygon points="81,332 86,324 91,332" fill="#ffb84d"/>
+          <line x1="318" y1="380" x2="318" y2="332" stroke="#ffb84d" stroke-width="2" stroke-dasharray="5,3"/><polygon points="313,332 318,324 323,332" fill="#ffb84d"/>
+          <polyline points="553,380 553,350 380,350 380,332" fill="none" stroke="#ffb84d" stroke-width="2" stroke-dasharray="5,3"/><polygon points="375,332 380,324 385,332" fill="#ffb84d"/>
         </svg>
       </div>
+
+      <h3>Following one channel through the headend</h3>
+      <ol>
+        <li><strong>Arrive:</strong> the national feed reaches the hub as MPEG-TS over IP, carried in one DWDM wavelength.</li>
+        <li><strong>Optical drop or express:</strong> the ROADM drops the wavelengths this hub needs and passes the rest through as light. On the NCS 2000 <code>80-WXC-C</code> card, a splitter sends 40% of the signal to the drop path and 60% to the express path, so the same wavelength is available at both. If a wavelength should stop here, the card on the other side of the node blocks it.</li>
+        <li><strong>Back to Ethernet:</strong> a transponder or muxponder converts the dropped wavelength to an Ethernet handoff for the headend router.</li>
+        <li><strong>IP multicast:</strong> each stream is one multicast group. With source-specific multicast (SSM), the source and group together identify the stream, so two encoders can safely use the same group. The usual packet carries seven 188-byte TS packets, which is a 1,316-byte UDP payload.</li>
+        <li><strong>Groom, splice, scramble:</strong> the DCM selects programs, transrates or transcodes them, inserts local content, and scrambles the result. Features vary by card and software, so confirm that your DCM or vDCM supports splicing.</li>
+        <li><strong>Modulate:</strong> the cBR-8 buffers out network jitter, remaps program numbers, and sends the program out a QAM carrier. A 6 MHz J.83 Annex B carrier holds <strong>38.81 Mbps</strong> at 256-QAM or <strong>26.97 Mbps</strong> at 64-QAM. That is the bit budget for every program on the carrier.</li>
+      </ol>
+
+      <h3>What changes at each stage</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Stage</th><th>Unit handled</th><th>Typical fault</th><th>Where to look</th></tr></thead>
+        <tbody>
+          <tr><td>ROADM</td><td>Wavelength (50 GHz grid on <code>80-WXC-C</code>, up to 80 channels)</td><td>Low receive power, dirty connector, wrong wavelength dropped. Every channel on that wavelength fails together.</td><td>Per-channel optical power, then pre-FEC errors on the transponder</td></tr>
+          <tr><td>Router</td><td>Multicast group (S,G)</td><td>RPF failure or missing join. One stream or one source fails.</td><td><code>show ip mroute</code>, <code>show ip rpf</code>, <code>show ip igmp groups</code></td></tr>
+          <tr><td>DCM</td><td>Program and PID</td><td>Missed splice, wrong PID mapping, oversubscribed output</td><td>DCM web GUI: input/output bit rate, packet loss, TS alarms</td></tr>
+          <tr><td>cBR-8</td><td>Video session on a QAM carrier</td><td>Session pending because no input is arriving; carrier over its bit budget</td><td><code>show cable video session all</code></td></tr>
+          <tr><td>HFC</td><td>RF carrier</td><td>Tiling in one service area while the headend is clean</td><td>MER, BER, and level at the node and the set-top</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>How a local ad is inserted</h3>
+      <p><strong>SCTE 35</strong> is the cue inside the video stream. <strong>SCTE 30</strong> is the conversation between the splicer and the ad server.</p>
+      <ol>
+        <li>The network sends an SCTE 35 cue on its own PID (<code>stream_type 0x86</code> in the PMT). It should arrive at least <strong>4 seconds</strong> before the splice point.</li>
+        <li>The splicer passes it to the ad server as a <code>Cue_Request</code> over a TCP connection.</li>
+        <li>The ad server sends a <code>Splice_Request</code> at least <strong>3 seconds</strong> before the splice time and streams the ad to the splicer.</li>
+        <li>The splicer switches to the ad, sends <code>SpliceComplete_Response</code>, then returns to the network feed when the ad's duration ends.</li>
+      </ol>
+      <p>
+        If ads never play, find the first missing step: no cue in the stream, no <code>Cue_Request</code>, a late
+        <code>Splice_Request</code>, or no ad stream. SCTE 35 can also carry DTMF tones for older analog insertion equipment downstream.
+      </p>
+
+      <h3>PEG and EAS are not ad splices</h3>
+      <ul>
+        <li><strong>PEG</strong> (public, educational, government) channels are full-time local programs. They are encoded locally and added to the lineup like any other source.</li>
+        <li><strong>EAS</strong> alerts are a legal duty under <a href="https://www.law.cornell.edu/cfr/text/47/11.51">47 CFR 11.51</a>, not an SCTE 35 event. Larger systems must send the alert audio and video on all downstream channels, or automatically tune set-tops to one channel that carries it. Smaller systems have different rules. The diagram shows insertion at the DCM, but the actual point depends on the headend design.</li>
+      </ul>
+
+      <h3>cBR-8 video session example</h3>
+      <p>
+        The cBR-8 maps an input stream to an RF port in layers. A <strong>logical edge device (LED)</strong> holds the
+        sessions, a <strong>virtual carrier group (VCG)</strong> holds the QAM carriers, and a
+        <strong>service distribution group (SDG)</strong> holds the physical RF ports. This example is a
+        table-based (statically configured) multicast session:
+      </p>
+      <pre>cable video
+ multicast-uplink TenGigabitEthernet4/1/2 access-list VIDEO-SSM
+ service-distribution-group SDG-HUB1 id 1
+  onid 100
+  rf-port integrated-cable 1/0/3
+ virtual-carrier-group VCG-HUB1 id 1
+  service-type narrowcast
+  rf-channel 32-35 tsid 1032-1035 output-port-number 1-4
+ bind-vcg
+  vcg VCG-HUB1 sdg SDG-HUB1
+ logical-edge-device LED-HUB1 id 1
+  protocol table-based
+   virtual-edge-input-ip 198.51.100.1 input-port-number 1
+   vcg VCG-HUB1
+   active
+ table-based
+  vcg VCG-HUB1
+   rf-channel 32
+    session NEWS1 group 232.1.1.10 source 192.0.2.10 processing-type remap start-program 1 jitter 100 cbr
+
+show cable video session all
+show cable video logical-edge-device id 1
+show cable video virtual-carrier-group all</pre>
+      <ul>
+        <li><strong>Before this works:</strong> the matching <code>rf-chan</code> on the controller must be <code>type VIDEO</code>, and the uplink needs multicast routing and IGMPv3. The <code>VIDEO-SSM</code> access list must permit the group, and <code>ip pim ssm range VIDEO-SSM</code> must be set.</li>
+        <li><strong>Jitter buffer:</strong> configurable from 10 to 200 ms. More tolerance adds delay.</li>
+        <li><strong>Backup sources:</strong> a multicast label can list up to four source/group pairs. Only one is forwarded at a time, and another is chosen if it fails.</li>
+        <li><strong>Encryption:</strong> pass-through and data-piping sessions cannot be encrypted on the cBR-8, so scramble those upstream.</li>
+      </ul>
+
+      <h3>Product status (as of December 2026)</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Product</th><th>Status</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td>cBR-8 hardware</td><td>End of sale April 11, 2026. Support ends April 30, 2031.</td><td>Cisco lists no replacement. Plan a move to another platform.</td></tr>
+          <tr><td>NCS 2000 9-port Flex Spectrum ROADM cards</td><td>Last order date February 12, 2027. Support ends February 29, 2032.</td><td>Applies to the <code>NCS2K-9-SMR</code> cards, not the whole NCS 2000 line. Cisco points to the 20-port <code>NCS2K-20-SMRFS</code>.</td></tr>
+          <tr><td>DCM</td><td>Cisco sold its service provider video software business in 2018. It became Synamedia.</td><td>Synamedia markets the software version as vDCM (2024 data sheet). Confirm who supports older Cisco-branded units.</td></tr>
+        </tbody>
+      </table></div>
+
+      <p class="src"><strong>Sources:</strong>
+        <a href="https://www.cisco.com/c/en/us/td/docs/optical/15000r10_0/ncs/linecard_config/guide/b_ncs_line_card_configuration/provisioning_reconfigurable_optical_add_drop_cards.html">NCS 2000 ROADM cards</a> ·
+        <a href="https://www.cisco.com/c/dam/en/us/products/collateral/video/dcm-series-d9900/7023870_a.pdf">Cisco DCM D9902</a> ·
+        <a href="https://www.synamedia.com/wp-content/uploads/VN-Virtual-DCM-Splicer-Datasheet.pdf">Synamedia vDCM Splicer</a> ·
+        <a href="https://en.wikipedia.org/wiki/Synamedia">Synamedia history</a> ·
+        <a href="https://www.cisco.com/c/en/us/td/docs/cable/cbr/configuration/b_video_full_book_xe17_6.html">cBR-8 video guide 17.6</a> ·
+        <a href="https://www.cisco.com/c/en/us/products/collateral/video/cbr-series-converged-broadband-routers/cbr-8-hardware-eol.html">cBR-8 end of life</a> ·
+        <a href="https://www.cisco.com/c/en/us/products/collateral/optical-networking/network-convergence-system-2000-series/ncs-2000-9-port-flex-spectrum-roadms-eol.html">NCS 2000 9-port end of life</a> ·
+        <a href="https://wagtail-prod-storage.s3.amazonaws.com/documents/ANSI-SCTE_35_2023r1.pdf">SCTE 35</a> ·
+        <a href="https://wagtail-prod-storage.s3.amazonaws.com/documents/SCTE_30_2021.pdf">SCTE 30</a> ·
+        <a href="https://www.itu.int/rec/T-REC-J.83">J.83 Annex B rates</a>
+      </p>
     </div>
   </section>
   <section>
@@ -135,7 +292,7 @@
       <h2>2. Two Layers of Drop &amp; Insert in Cisco Headends</h2>
       <div class="grid">
         <div class="card">
-          <h3>Optical Layer: Cisco NCS 2000 / 4000 ROADM</h3>
+          <h3>Optical Layer: Cisco NCS 2000 ROADM</h3>
           <p>Reconfigurable Optical Add-Drop Multiplexers (<strong>ROADM</strong>) drop specific DWDM wavelengths at a regional hub and insert local wavelengths without O-E-O regeneration on pass-through channels.</p>
         </div>
         <div class="card">
@@ -143,6 +300,648 @@
           <p><strong>Cisco DCM</strong> (Digital Content Manager) drops national MPEG-TS / IP Multicast streams, splices local ads via <code>SCTE-35</code> cue tones or inserts local PEG/EAS channels, and forwards the groomed multicast lineup to the <strong>Cisco cBR-8</strong> CCAP for QAM/DOCSIS delivery.</p>
         </div>
       </div>
+    </div>
+  </section>
+  <section>
+    <div class="container">
+      <h2 id="super-headends">3. Super Headends and Headends</h2>
+      <p>
+        A <strong>headend</strong> is the building where a cable operator receives TV channels, prepares them, and sends
+        them toward customers. In the early days each town had its own, with its own dishes and antennas. Every one of
+        them received the same ESPN and CNN signals and needed the same equipment to do it.
+      </p>
+      <p>
+        Fiber backbones made that unnecessary. An operator can receive the national channels once, at a
+        <strong>super headend (SHE)</strong>, and send them everywhere over its own network. The <strong>local headend (LHE)</strong>
+        still exists because some work belongs to one market: local stations, local ads, public access channels, and emergency alerts.
+      </p>
+      <div style="margin:14px 0; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px; overflow-x:auto;">
+        <svg viewBox="0 0 820 330" width="100%" style="max-width:820px; min-width:640px; display:block; margin:0 auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two redundant super headends feed local headends, hubs, fiber nodes and homes" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5">
+          <rect x="150" y="14" width="180" height="56" rx="6" fill="#19223c" stroke="#38d9a9"/>
+          <text x="240" y="38" fill="#38d9a9" font-weight="bold" text-anchor="middle">Super Headend A</text>
+          <text x="240" y="54" fill="#9aa8cc" text-anchor="middle">national channels</text>
+          <rect x="490" y="14" width="180" height="56" rx="6" fill="#19223c" stroke="#38d9a9"/>
+          <text x="580" y="38" fill="#38d9a9" font-weight="bold" text-anchor="middle">Super Headend B</text>
+          <text x="580" y="54" fill="#9aa8cc" text-anchor="middle">same channels, far away</text>
+          <rect x="110" y="112" width="600" height="34" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="410" y="133" fill="#4ea1ff" font-weight="bold" text-anchor="middle">National IP Backbone (multicast, two sources per channel)</text>
+          <line x1="240" y1="70" x2="240" y2="104" stroke="#38d9a9" stroke-width="2"/><polygon points="235,104 240,112 245,104" fill="#38d9a9"/>
+          <line x1="580" y1="70" x2="580" y2="104" stroke="#38d9a9" stroke-width="2"/><polygon points="575,104 580,112 585,104" fill="#38d9a9"/>
+          <rect x="40" y="186" width="200" height="56" rx="6" fill="#19223c" stroke="#ffb84d"/>
+          <text x="140" y="210" fill="#ffb84d" font-weight="bold" text-anchor="middle">Local Headend 1</text>
+          <text x="140" y="226" fill="#9aa8cc" text-anchor="middle">stations, ads, PEG, EAS</text>
+          <rect x="310" y="186" width="200" height="56" rx="6" fill="#19223c" stroke="#ffb84d"/>
+          <text x="410" y="210" fill="#ffb84d" font-weight="bold" text-anchor="middle">Local Headend 2</text>
+          <text x="410" y="226" fill="#9aa8cc" text-anchor="middle">stations, ads, PEG, EAS</text>
+          <rect x="580" y="186" width="200" height="56" rx="6" fill="#19223c" stroke="#ffb84d"/>
+          <text x="680" y="210" fill="#ffb84d" font-weight="bold" text-anchor="middle">Local Headend 3</text>
+          <text x="680" y="226" fill="#9aa8cc" text-anchor="middle">stations, ads, PEG, EAS</text>
+          <line x1="140" y1="146" x2="140" y2="178" stroke="#4ea1ff" stroke-width="2"/><polygon points="135,178 140,186 145,178" fill="#4ea1ff"/>
+          <line x1="410" y1="146" x2="410" y2="178" stroke="#4ea1ff" stroke-width="2"/><polygon points="405,178 410,186 415,178" fill="#4ea1ff"/>
+          <line x1="680" y1="146" x2="680" y2="178" stroke="#4ea1ff" stroke-width="2"/><polygon points="675,178 680,186 685,178" fill="#4ea1ff"/>
+          <line x1="410" y1="242" x2="410" y2="266" stroke="#ffb84d" stroke-width="2"/><polygon points="405,266 410,274 415,266" fill="#ffb84d"/>
+          <rect x="310" y="274" width="200" height="44" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="410" y="292" fill="#4ea1ff" font-weight="bold" text-anchor="middle">Hubs</text>
+          <text x="410" y="308" fill="#9aa8cc" text-anchor="middle">ring of sites in the metro</text>
+          <line x1="510" y1="296" x2="572" y2="296" stroke="#4ea1ff" stroke-width="2"/><polygon points="572,291 580,296 572,301" fill="#4ea1ff"/>
+          <rect x="580" y="274" width="200" height="44" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="680" y="292" fill="#4ea1ff" font-weight="bold" text-anchor="middle">Fiber Nodes and Homes</text>
+          <text x="680" y="308" fill="#9aa8cc" text-anchor="middle">coax for the last stretch</text>
+          <text x="300" y="300" fill="#9aa8cc" text-anchor="end">each headend feeds its own</text>
+        </svg>
+      </div>
+
+      <h3>What each site does</h3>
+      <div class="scroll"><table>
+        <thead><tr><th></th><th>Super headend</th><th>Local headend</th><th>Hub</th></tr></thead>
+        <tbody>
+          <tr><td>Serves</td><td>The whole company or a large region</td><td>One market or metro area</td><td>A group of neighborhoods</td></tr>
+          <tr><td>How many</td><td>Usually two, for redundancy</td><td>One or more per market</td><td>Several per headend</td></tr>
+          <tr><td>Brings in</td><td>National networks</td><td>Local stations, PEG, and the SHE feed</td><td>Finished channels from the headend</td></tr>
+          <tr><td>Main work</td><td>Receive, decrypt, encode, and send as multicast</td><td>Build the local lineup, splice ads, insert EAS</td><td>Send RF or digital fiber to the nodes</td></tr>
+          <tr><td>Typical equipment</td><td>Satellite dishes, IRDs, encoders, core routers</td><td>Off-air antennas, DCM, ad servers, EAS, routers</td><td>cBR-8 or other CCAP, optical transmitters</td></tr>
+          <tr><td>If it fails</td><td>National channels fail in every market, unless the other SHE takes over</td><td>One market loses local channels, and possibly everything</td><td>Some neighborhoods lose all service</td></tr>
+        </tbody>
+      </table></div>
+      <p>
+        Names vary. Telephone companies that sell TV call the middle site a <strong>video hub office (VHO)</strong>, and some
+        operators say regional headend, master headend, or market center. The CCAP may sit in the headend or
+        in the hub. Ask what a site does before assuming from its name.
+      </p>
+
+      <h3>Why operators consolidate</h3>
+      <ul>
+        <li><strong>Less equipment:</strong> 200 channels received at 30 headends needs 6,000 receiver feeds. Received at two super headends, it needs 400.</li>
+        <li><strong>Consistent quality:</strong> every market gets the same encoding, and a new national channel is added once.</li>
+        <li><strong>Fewer specialists on the road:</strong> the video engineers work at two sites instead of thirty.</li>
+        <li><strong>The cost:</strong> a mistake at a super headend reaches every customer, and the backbone becomes part of the TV service.</li>
+      </ul>
+
+      <h3>How two super headends back each other up</h3>
+      <ol>
+        <li>Both sites receive the same channels, from dishes far enough apart that one storm does not affect both.</li>
+        <li>Both send every channel onto the backbone all the time. Each has its own source address.</li>
+        <li>The local headend watches both copies and switches if one is lost or damaged. The cBR-8 can also hold backup sources for a session.</li>
+        <li>The two paths must be separate all the way. Two sources that share one fiber conduit fail together.</li>
+      </ol>
+      <div class="callout">
+        <strong>Satellite interruptions:</strong> C-band resists rain well, but snow or ice on a dish, and twice-a-year
+        <strong>sun outages</strong>, can still interrupt it. During a sun outage the sun passes directly behind the satellite and drowns out
+        the signal for a few minutes a day. The dates are predictable, so switch to the other site or to an IP feed beforehand.
+      </div>
+
+      <h3>Use the size of the outage to find the site</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>What customers report</th><th>Start here</th></tr></thead>
+        <tbody>
+          <tr><td>One national channel out in every market</td><td>The SHE receiver or encoder, or the network itself</td></tr>
+          <tr><td>All national channels out in one market, local channels fine</td><td>Backbone or multicast into that headend</td></tr>
+          <tr><td>Local channels out, national channels fine</td><td>The local headend's antenna or station fiber</td></tr>
+          <tr><td>All channels out in a few neighborhoods</td><td>The hub, CCAP, or fiber node</td></tr>
+          <tr><td>Wrong local ads, or none</td><td>The ad server and splicer at the local headend</td></tr>
+        </tbody>
+      </table></div>
+      <p class="src"><strong>Sources:</strong>
+        <a href="https://en.wikipedia.org/wiki/Cable_television_headend">Cable headend</a> ·
+        <a href="https://en.wikipedia.org/wiki/Hybrid_fiber-coaxial">Hybrid fiber-coaxial networks</a> ·
+        <a href="https://an.kaist.ac.kr/~sbmoon/paper/intl-conf/2006-www-iptv.pdf">Resilient IPTV backbone design (two super headends)</a>
+      </p>
+    </div>
+  </section>
+  <section>
+    <div class="container">
+      <h2 id="broadcaster-feeds">4. How Broadcasters Get Their Feed to the Super Headend and Local Headends</h2>
+      <p>
+        National cable networks usually enter at the SHE. Local broadcast stations usually enter at the LHE, because
+        each market has its own ABC, CBS, FOX, and NBC stations.
+      </p>
+      <div style="margin:14px 0; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px; overflow-x:auto;">
+        <svg viewBox="0 0 820 372" width="100%" style="max-width:820px; min-width:640px; display:block; margin:0 auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="How national networks and local stations reach the super headend and local headend" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5">
+          <text x="14" y="18" fill="#9aa8cc" text-anchor="start">NATIONAL CABLE NETWORKS (ESPN, CNN...)</text>
+          <rect x="14" y="30" width="150" height="52" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="89" y="52" fill="#4ea1ff" font-weight="bold" text-anchor="middle">Network Origin</text>
+          <text x="89" y="68" fill="#9aa8cc" text-anchor="middle">playout + SCTE 35</text>
+          <rect x="254" y="30" width="170" height="52" rx="6" fill="#19223c" stroke="#ffb84d"/>
+          <text x="339" y="52" fill="#ffb84d" font-weight="bold" text-anchor="middle">C-band Satellite</text>
+          <text x="339" y="68" fill="#9aa8cc" text-anchor="middle">or managed IP / fiber</text>
+          <rect x="514" y="30" width="130" height="52" rx="6" fill="#19223c" stroke="#38d9a9"/>
+          <text x="579" y="52" fill="#38d9a9" font-weight="bold" text-anchor="middle">Super-HE</text>
+          <text x="579" y="68" fill="#9aa8cc" text-anchor="middle">IRD, encode</text>
+          <line x1="164" y1="56" x2="246" y2="56" stroke="#4ea1ff" stroke-width="2"/><polygon points="246,51 254,56 246,61" fill="#4ea1ff"/>
+          <text x="209" y="48" fill="#e6ecff" text-anchor="middle">uplink</text>
+          <line x1="424" y1="56" x2="506" y2="56" stroke="#4ea1ff" stroke-width="2"/><polygon points="506,51 514,56 506,61" fill="#4ea1ff"/>
+          <text x="469" y="48" fill="#e6ecff" text-anchor="middle">downlink</text>
+          <line x1="579" y1="82" x2="579" y2="142" stroke="#4ea1ff" stroke-width="2"/><polygon points="574,142 579,150 584,142" fill="#4ea1ff"/>
+          <text x="588" y="112" fill="#e6ecff" text-anchor="start">operator backbone,</text>
+          <text x="588" y="128" fill="#e6ecff" text-anchor="start">SSM multicast</text>
+          <line x1="14" y1="140" x2="480" y2="140" stroke="#263253" stroke-dasharray="4,4"/>
+          <text x="14" y="162" fill="#9aa8cc" text-anchor="start">BROADCAST NETWORKS (ABC, CBS, FOX, NBC)</text>
+          <rect x="14" y="176" width="150" height="52" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="89" y="198" fill="#4ea1ff" font-weight="bold" text-anchor="middle">Network Feed</text>
+          <text x="89" y="214" fill="#9aa8cc" text-anchor="middle">satellite or IP</text>
+          <rect x="254" y="176" width="170" height="52" rx="6" fill="#19223c" stroke="#ffb84d"/>
+          <text x="339" y="198" fill="#ffb84d" font-weight="bold" text-anchor="middle">Local Station</text>
+          <text x="339" y="214" fill="#9aa8cc" text-anchor="middle">adds news, local ads</text>
+          <rect x="514" y="150" width="130" height="104" rx="6" fill="#19223c" stroke="#38d9a9"/>
+          <text x="579" y="182" fill="#38d9a9" font-weight="bold" text-anchor="middle">Local Headend</text>
+          <text x="579" y="198" fill="#9aa8cc" text-anchor="middle">ad insertion,</text>
+          <text x="579" y="214" fill="#9aa8cc" text-anchor="middle">PEG, EAS,</text>
+          <text x="579" y="230" fill="#9aa8cc" text-anchor="middle">channel lineup</text>
+          <rect x="714" y="176" width="92" height="52" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="760" y="198" fill="#4ea1ff" font-weight="bold" text-anchor="middle">Hub / HFC</text>
+          <text x="760" y="214" fill="#9aa8cc" text-anchor="middle">to homes</text>
+          <line x1="164" y1="202" x2="246" y2="202" stroke="#4ea1ff" stroke-width="2"/><polygon points="246,197 254,202 246,207" fill="#4ea1ff"/>
+          <line x1="424" y1="190" x2="506" y2="190" stroke="#38d9a9" stroke-width="2"/><polygon points="506,185 514,190 506,195" fill="#38d9a9"/>
+          <text x="469" y="182" fill="#38d9a9" text-anchor="middle">fiber / IP</text>
+          <line x1="644" y1="202" x2="706" y2="202" stroke="#4ea1ff" stroke-width="2"/><polygon points="706,197 714,202 706,207" fill="#4ea1ff"/>
+          <rect x="254" y="300" width="170" height="52" rx="6" fill="#19223c" stroke="#ffb84d"/>
+          <text x="339" y="322" fill="#ffb84d" font-weight="bold" text-anchor="middle">Station Transmitter</text>
+          <text x="339" y="338" fill="#9aa8cc" text-anchor="middle">ATSC over the air</text>
+          <line x1="339" y1="228" x2="339" y2="292" stroke="#ffb84d" stroke-width="2"/><polygon points="334,292 339,300 344,292" fill="#ffb84d"/>
+          <line x1="424" y1="326" x2="579" y2="326" stroke="#ffb84d" stroke-width="2" stroke-dasharray="5,3"/>
+          <line x1="579" y1="326" x2="579" y2="262" stroke="#ffb84d" stroke-width="2" stroke-dasharray="5,3"/><polygon points="574,262 579,254 584,262" fill="#ffb84d"/>
+          <text x="590" y="300" fill="#ffb84d" text-anchor="start">off-air antenna</text>
+          <text x="590" y="316" fill="#ffb84d" text-anchor="start">at the headend</text>
+        </svg>
+      </div>
+
+      <h3>National cable networks to the SHE</h3>
+      <ol>
+        <li>The network plays out one national feed, with SCTE 35 cues marking the breaks that operators may fill.</li>
+        <li>The feed is encrypted and sent by <strong>C-band satellite</strong>, or by <strong>managed IP over fiber</strong>.</li>
+        <li>At the SHE, an <strong>integrated receiver/decoder (IRD)</strong> authorized by the network decrypts it. The operator re-encodes it as needed and sends it across its backbone as multicast.</li>
+        <li>Each LHE joins only the streams in its lineup. The cues must survive every re-encode, or local ad insertion fails downstream.</li>
+      </ol>
+      <p>
+        More of these feeds now arrive by fiber instead of satellite. See <a href="#satellite-to-fiber">section 5</a>.
+      </p>
+
+      <h3>Local broadcast stations to the LHE</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Path</th><th>How it works</th><th>Strength</th><th>Weakness</th></tr></thead>
+        <tbody>
+          <tr><td>Direct fiber or IP</td><td>The station hands off its stream from master control</td><td>Does not depend on weather or the transmitter</td><td>Circuit cost. A fiber cut takes the channel down unless there is a backup.</td></tr>
+          <tr><td>Off-air antenna</td><td>The headend receives the same ATSC signal as a home antenna and demodulates it</td><td>Low cost, and a useful backup to fiber</td><td>Interference, fading, and any transmitter outage</td></tr>
+          <tr><td>Microwave</td><td>A point-to-point link from the station or a relay site</td><td>Reaches sites without fiber</td><td>Rain fade and line of sight</td></tr>
+        </tbody>
+      </table></div>
+      <p>
+        A station that demands carriage must deliver a good signal to the operator's <strong>principal headend</strong>. For digital
+        signals the FCC threshold is <strong>&minus;61 dBm</strong>. If the station falls short, it must agree to pay for getting a good
+        signal there, or it loses its must-carry right. This is one reason some stations pay for fiber.
+      </p>
+      <div class="callout">
+        <strong>Finding the fault:</strong> if a local channel is bad on cable but good on a home antenna, suspect the fiber handoff or the headend.
+        If it is bad on both, suspect the station. If the same national channel is bad in several markets, start at the SHE.
+      </div>
+    </div>
+  </section>
+  <section>
+    <div class="container">
+      <h2 id="satellite-to-fiber">5. From Satellite to Fiber: Unicast Feeds and Exchange Vendors</h2>
+      <p>
+        For decades, a cable network sent one signal up to a C-band satellite and every headend in the country pointed a dish at it.
+        Adding one more headend cost the network almost nothing. That model is shrinking. More channels now reach the
+        super headend over fiber, as a separate stream to each destination.
+      </p>
+      <div style="margin:14px 0; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px; overflow-x:auto;">
+        <svg viewBox="0 0 820 318" width="100%" style="max-width:820px; min-width:640px; display:block; margin:0 auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Satellite broadcast compared with fiber unicast to super headends directly and through an exchange vendor" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5">
+          <text x="14" y="18" fill="#9aa8cc" text-anchor="start">BEFORE: one satellite signal, every headend listens</text>
+          <rect x="14" y="30" width="150" height="48" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="89" y="50" fill="#4ea1ff" font-weight="bold" text-anchor="middle">Programmer</text>
+          <text x="89" y="66" fill="#9aa8cc" text-anchor="middle">one uplink</text>
+          <rect x="300" y="30" width="180" height="48" rx="6" fill="#19223c" stroke="#ffb84d"/>
+          <text x="390" y="50" fill="#ffb84d" font-weight="bold" text-anchor="middle">C-band Satellite</text>
+          <text x="390" y="66" fill="#9aa8cc" text-anchor="middle">one signal for all</text>
+          <rect x="616" y="30" width="190" height="48" rx="6" fill="#19223c" stroke="#38d9a9"/>
+          <text x="711" y="50" fill="#38d9a9" font-weight="bold" text-anchor="middle">Hundreds of Headends</text>
+          <text x="711" y="66" fill="#9aa8cc" text-anchor="middle">a dish at each</text>
+          <line x1="164" y1="54" x2="292" y2="54" stroke="#4ea1ff" stroke-width="2"/><polygon points="292,49 300,54 292,59" fill="#4ea1ff"/>
+          <line x1="480" y1="54" x2="608" y2="54" stroke="#ffb84d" stroke-width="2"/><polygon points="608,49 616,54 608,59" fill="#ffb84d"/>
+          <line x1="14" y1="98" x2="806" y2="98" stroke="#263253" stroke-dasharray="4,4"/>
+          <text x="14" y="120" fill="#9aa8cc" text-anchor="start">NOW: a separate fiber stream (unicast) to each destination</text>
+          <rect x="14" y="180" width="150" height="64" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="89" y="200" fill="#4ea1ff" font-weight="bold" text-anchor="middle">Programmer</text>
+          <text x="89" y="216" fill="#9aa8cc" text-anchor="middle">one or two streams</text>
+          <text x="89" y="232" fill="#9aa8cc" text-anchor="middle">to each exchange</text>
+          <rect x="300" y="134" width="180" height="48" rx="6" fill="#19223c" stroke="#38d9a9"/>
+          <text x="390" y="154" fill="#38d9a9" font-weight="bold" text-anchor="middle">Direct Fiber</text>
+          <text x="390" y="170" fill="#9aa8cc" text-anchor="middle">to large operators</text>
+          <rect x="300" y="238" width="180" height="64" rx="6" fill="#19223c" stroke="#ffb84d"/>
+          <text x="390" y="258" fill="#ffb84d" font-weight="bold" text-anchor="middle">Exchange Vendor</text>
+          <text x="390" y="274" fill="#9aa8cc" text-anchor="middle">copies the stream</text>
+          <text x="390" y="290" fill="#9aa8cc" text-anchor="middle">for each customer</text>
+          <rect x="616" y="134" width="190" height="48" rx="6" fill="#19223c" stroke="#38d9a9"/>
+          <text x="711" y="154" fill="#38d9a9" font-weight="bold" text-anchor="middle">Large Operator</text>
+          <text x="711" y="170" fill="#9aa8cc" text-anchor="middle">SHE A and SHE B</text>
+          <rect x="616" y="212" width="190" height="40" rx="6" fill="#19223c" stroke="#38d9a9"/>
+          <text x="711" y="228" fill="#38d9a9" font-weight="bold" text-anchor="middle">Other Operators</text>
+          <text x="711" y="244" fill="#9aa8cc" text-anchor="middle">SHE or headend</text>
+          <rect x="616" y="266" width="190" height="40" rx="6" fill="#19223c" stroke="#38d9a9"/>
+          <text x="711" y="282" fill="#38d9a9" font-weight="bold" text-anchor="middle">Streaming Services</text>
+          <text x="711" y="298" fill="#9aa8cc" text-anchor="middle">cloud handoff</text>
+          <polyline points="164,200 230,200 230,158 292,158" fill="none" stroke="#4ea1ff" stroke-width="2"/><polygon points="292,153 300,158 292,163" fill="#4ea1ff"/>
+          <polyline points="164,224 230,224 230,270 292,270" fill="none" stroke="#4ea1ff" stroke-width="2"/><polygon points="292,265 300,270 292,275" fill="#4ea1ff"/>
+          <line x1="480" y1="158" x2="608" y2="158" stroke="#38d9a9" stroke-width="2"/><polygon points="608,153 616,158 608,163" fill="#38d9a9"/>
+          <polyline points="480,262 548,262 548,232 608,232" fill="none" stroke="#ffb84d" stroke-width="2"/><polygon points="608,227 616,232 608,237" fill="#ffb84d"/>
+          <polyline points="480,286 608,286" fill="none" stroke="#ffb84d" stroke-width="2"/><polygon points="608,281 616,286 608,291" fill="#ffb84d"/>
+        </svg>
+      </div>
+
+      <h3>Why satellite use is falling</h3>
+      <ul>
+        <li><strong>The spectrum is being taken back.</strong> Satellite already lost the lower part of the C-band to wireless carriers. In July 2026 the FCC voted to clear more of it in the contiguous United States. Satellite service will be left with <strong>4.16 to 4.2 GHz</strong>.</li>
+        <li><strong>The dates are set.</strong> The deadline is <strong>December 30, 2030</strong> for the 75 largest market areas and <strong>June 30, 2031</strong> for the rest.</li>
+        <li><strong>There are fewer places to reach.</strong> When operators had hundreds of headends, satellite was the only sensible way to reach them all. A large operator with two super headends needs only two deliveries.</li>
+        <li><strong>It can cost less.</strong> In 2023 Sinclair estimated IP at about 22% less than satellite for capacity alone, and close to 50% less once staffing and support were included. Results depend on how many sites need the channel.</li>
+      </ul>
+
+      <h3>Why unicast, when multicast is more efficient?</h3>
+      <p>
+        <strong>Multicast</strong> sends one stream that the network copies as needed. It works well inside one company. Between companies it
+        needs shared routing, agreed group addresses, and trust in each other's network. <strong>Unicast</strong> sends one
+        stream to one address. It uses more bandwidth but is simple to route, secure, monitor, and bill.
+      </p>
+      <p>
+        The usual design uses both: unicast across the company boundary to the SHE, then multicast across the operator's own backbone.
+        For example, 200 channels at 10 Mbps need about 2 Gbps to each super headend, which fits easily on a 10 Gbps circuit.
+        Sending the same channels to 300 separate headends would take 600 Gbps in total.
+      </p>
+
+      <h3>What an exchange vendor does</h3>
+      <p>
+        If 100 networks each built a connection to 50 operators, that would be 5,000 connections. An <strong>exchange vendor</strong> sits in the middle.
+        Each network connects once, each operator connects once, and the vendor copies channels to whoever has the rights to them.
+      </p>
+      <div class="scroll"><table>
+        <thead><tr><th>Vendor</th><th>What it offers</th></tr></thead>
+        <tbody>
+          <tr><td><strong>LTN</strong></td><td>A managed IP video network. The company says it covers operators that reach 98% of pay TV viewers.</td></tr>
+          <tr><td><strong>Lumen Vyvx</strong></td><td>Takes in a channel by satellite or fiber, copies it, and delivers it to cable, satellite TV, and cloud platforms over fiber that Lumen owns</td></tr>
+          <tr><td><strong>The Switch</strong> (Tata Communications since 2023)</td><td>A fiber exchange linking producers, broadcasters, and sports venues. Best known for live event feeds.</td></tr>
+        </tbody>
+      </table></div>
+      <p>
+        The handoff usually takes place at the operator's super headend or in a shared data center. Many streams travel with
+        <strong>SRT</strong>, <strong>RIST</strong>, or <strong>Zixi</strong>, which resend lost packets. On managed fiber, two identical streams can use
+        <strong>SMPTE ST 2022-7</strong>, where the receiver combines both copies and a failure on one path is not visible.
+      </p>
+
+      <h3>What the network team gains and loses</h3>
+      <div class="scroll"><table>
+        <thead><tr><th></th><th>Satellite</th><th>Fiber unicast</th></tr></thead>
+        <tbody>
+          <tr><td>Cost of one more site</td><td>Almost nothing for the network</td><td>Another stream, and perhaps another circuit</td></tr>
+          <tr><td>Remote and rural sites</td><td>Works wherever a dish can see the sky</td><td>May have one fiber route, or none</td></tr>
+          <tr><td>Typical failure</td><td>Sun outage, ice, interference, dish alignment</td><td>Fiber cut, routing change, firewall rule, vendor outage</td></tr>
+          <tr><td>Who sees a failure</td><td>Every site at once</td><td>Often one site or one path</td></tr>
+          <tr><td>Troubleshooting</td><td>Signal level and receiver lock</td><td>Packet loss, jitter, and path, with two or three companies involved</td></tr>
+          <tr><td>Two-way</td><td>No</td><td>Yes. The sender can see whether the stream arrived.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout">
+        <strong>Not everyone is convinced.</strong> Broadcasters have told the FCC that ground circuits suffer cuts, congestion, and vendor outages.
+        Reaching the last 10% of sites is the hardest part. Fox has said it plans to move traffic to Ku-band satellite and add some
+        ground paths. Small rural operators are likely to depend on satellite the longest.
+      </div>
+
+      <h3>Checklist for a new fiber feed</h3>
+      <ol>
+        <li>Order two circuits from different carriers, and check the fiber maps. Two carriers often share the same conduit.</li>
+        <li>Bring one path into each super headend, or both paths into both.</li>
+        <li>Agree on addresses, ports, protocol, bit rate, and encryption in writing. Open the firewall only to the sender's addresses.</li>
+        <li>Confirm that SCTE 35 cues, captions, and every audio track arrive. A good picture does not prove the rest is there.</li>
+        <li>Alarm on each path separately. Otherwise a failed backup goes unnoticed until the main path fails too.</li>
+        <li>Run satellite and fiber side by side before removing the dish.</li>
+      </ol>
+      <p class="src"><strong>Sources:</strong>
+        <a href="https://www.dwt.com/blogs/broadband-advisor/2026/07/fcc-adopts-upper-c-band-transition-order">FCC upper C-band order, July 2026</a> ·
+        <a href="https://www.tvtechnology.com/platform/satellite/disagreements-abound-over-the-adequacy-of-c-band-replacements">Debate over C-band replacements</a> ·
+        <a href="https://tvnewscheck.com/tech/article/more-networks-expected-to-move-to-ip-distribution/">Networks moving to IP, 2023</a> ·
+        <a href="https://www.streamingmedia.com/Articles/ReadArticle.aspx?ArticleID=170890">IP distribution protocols</a> ·
+        <a href="https://www.lumen.com/en-us/services/vyvx.html">Lumen Vyvx</a> ·
+        <a href="https://www.theswitch.tv/news/tata-communications-the-switch/">The Switch</a>
+      </p>
+    </div>
+  </section>
+  <section>
+    <div class="container">
+      <h2 id="notre-dame-fiber">6. Example: Fiber at Notre Dame for National Broadcasts</h2>
+      <p>
+        The feeds above are <strong>distribution</strong>: one finished channel going out to operators. Fiber also changed
+        <strong>contribution</strong>, the raw camera and audio feeds going from an event to the people who make the show.
+        Notre Dame football is a clear example. NBC has carried the team's home games since <strong>1991</strong>, and its current
+        contract runs through <strong>2029</strong>.
+      </p>
+      <div style="margin:14px 0; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px; overflow-x:auto;">
+        <svg viewBox="0 0 820 250" width="100%" style="max-width:820px; min-width:640px; display:block; margin:0 auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A Notre Dame home game travels by fiber from South Bend to NBC in Stamford and then to viewers" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5">
+          <text x="14" y="18" fill="#9aa8cc" text-anchor="start">CONTRIBUTION: raw feeds to the producer</text>
+          <rect x="14" y="32" width="190" height="60" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="109" y="50" fill="#4ea1ff" font-weight="bold" text-anchor="middle">Notre Dame Stadium</text>
+          <text x="109" y="66" fill="#9aa8cc" text-anchor="middle">cameras, replay, audio</text>
+          <text x="109" y="82" fill="#9aa8cc" text-anchor="middle">South Bend, Indiana</text>
+          <rect x="310" y="32" width="200" height="60" rx="6" fill="#19223c" stroke="#38d9a9"/>
+          <text x="410" y="50" fill="#38d9a9" font-weight="bold" text-anchor="middle">NBC Sports</text>
+          <text x="410" y="66" fill="#9aa8cc" text-anchor="middle">show is produced here</text>
+          <text x="410" y="82" fill="#9aa8cc" text-anchor="middle">Stamford, Connecticut</text>
+          <line x1="204" y1="52" x2="302" y2="52" stroke="#4ea1ff" stroke-width="2"/><polygon points="302,47 310,52 302,57" fill="#4ea1ff"/>
+          <text x="257" y="44" fill="#e6ecff" text-anchor="middle">40 paths</text>
+          <line x1="310" y1="76" x2="212" y2="76" stroke="#ffb84d" stroke-width="2" stroke-dasharray="5,3"/><polygon points="212,71 204,76 212,81" fill="#ffb84d"/>
+          <text x="257" y="90" fill="#ffb84d" text-anchor="middle">returns</text>
+          <line x1="14" y1="122" x2="806" y2="122" stroke="#263253" stroke-dasharray="4,4"/>
+          <text x="14" y="144" fill="#9aa8cc" text-anchor="start">DISTRIBUTION: one finished program to viewers</text>
+          
+          <rect x="14" y="172" width="190" height="56" rx="6" fill="#19223c" stroke="#38d9a9"/>
+          <text x="109" y="196" fill="#38d9a9" font-weight="bold" text-anchor="middle">NBC Network</text>
+          <text x="109" y="212" fill="#9aa8cc" text-anchor="middle">national feed</text>
+          <rect x="310" y="172" width="200" height="56" rx="6" fill="#19223c" stroke="#ffb84d"/>
+          <text x="410" y="196" fill="#ffb84d" font-weight="bold" text-anchor="middle">Local NBC Station</text>
+          <text x="410" y="212" fill="#9aa8cc" text-anchor="middle">adds local ads</text>
+          <rect x="616" y="172" width="190" height="56" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="711" y="196" fill="#4ea1ff" font-weight="bold" text-anchor="middle">Cable Headend</text>
+          <text x="711" y="212" fill="#9aa8cc" text-anchor="middle">or home antenna</text>
+          <polyline points="410,92 410,110 720,110 720,112" fill="none" stroke="none"/>
+          <polyline points="510,62 560,62 560,154 109,154 109,164" fill="none" stroke="#38d9a9" stroke-width="2"/><polygon points="104,164 109,172 114,164" fill="#38d9a9"/>
+          <text x="570" y="100" fill="#38d9a9" text-anchor="start">finished show</text>
+          <line x1="204" y1="200" x2="302" y2="200" stroke="#38d9a9" stroke-width="2"/><polygon points="302,195 310,200 302,205" fill="#38d9a9"/>
+          <line x1="510" y1="200" x2="608" y2="200" stroke="#ffb84d" stroke-width="2"/><polygon points="608,195 616,200 608,205" fill="#ffb84d"/>
+        </svg>
+      </div>
+
+      <h3>The traditional way and the fiber way</h3>
+      <p>
+        Traditionally, a network parks several production trucks at the stadium. The director, replay operators, and audio mixers work
+        inside them, and one finished program leaves the site. With enough fiber, the cameras stay at the stadium and most of the
+        work moves elsewhere. The industry calls this <strong>remote production</strong>, or <strong>REMI</strong>.
+      </p>
+      <p>The 2020 season, when travel was limited, showed several versions of this at Notre Dame:</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Game</th><th>Where the show was made</th><th>What crossed the fiber</th></tr></thead>
+        <tbody>
+          <tr><td>September 12, season opener</td><td>A production truck parked at NBC Sports in Stamford, Connecticut</td><td>About 20 camera feeds plus audio from the stadium</td></tr>
+          <tr><td>September 19, South Florida</td><td>On campus, in the university's Martin Media Center. No large trailers were brought in for it.</td><td>23 camera feeds into the campus control room, then the program to Stamford for USA Network</td></tr>
+          <tr><td>November 7, Clemson</td><td>A truck in Stamford, with a second truck at the stadium serving mainly as a transmission hub</td><td><strong>40 video paths</strong> to Stamford: 30 in 1080p HDR and 10 in 1080i</td></tr>
+        </tbody>
+      </table></div>
+      <p>
+        For the Clemson game, NBC's technical manager said they were "at the end of the highway when it comes to bandwidth."
+        When production moves off site, the circuit limits how many cameras the director can use.
+      </p>
+
+      <h3>The fiber on campus</h3>
+      <ul>
+        <li><strong>2014:</strong> the university's video team extended fiber to more venues and added a second control room. ESPN trucks at the basketball arena had a direct fiber link to Bristol, Connecticut.</li>
+        <li><strong>Martin Media Center:</strong> an 18,000-square-foot production center built on IP video. Any connected venue can be produced from its control rooms.</li>
+        <li><strong>2019:</strong> a backbone upgrade for the ACC Network connected baseball, lacrosse, soccer, softball, swimming, track, and volleyball. Football and basketball had been upgraded earlier.</li>
+        <li><strong>The cable:</strong> the conduits had little space left, so the university used a cable with <strong>1,728 fibers</strong> that is only about one inch across.</li>
+      </ul>
+
+      <h3>From the stadium to a cable customer</h3>
+      <ol>
+        <li>Cameras feed the control room or truck over fiber.</li>
+        <li>The show is produced, on campus, at the stadium, or in Stamford.</li>
+        <li>NBC adds national ads and sends the program to its local stations.</li>
+        <li>Each local station adds its own ads and hands the channel to the local headend.</li>
+        <li>The cable operator carries it unchanged. NBC is a broadcast network, so the operator has no local ad time to sell in this game.</li>
+      </ol>
+
+      <h3>Lessons for network engineers</h3>
+      <ul>
+        <li><strong>Pull more fiber than you need.</strong> Conduit space runs out before fiber capacity does.</li>
+        <li><strong>Size for the biggest game, not the average.</strong> One uncompressed 1080p60 feed is about 3 Gbps. Forty of them would need about 120 Gbps, so feeds sent long distances are normally compressed.</li>
+        <li><strong>Plan the return path.</strong> The stadium needs program video, intercom, and cues back from the control room. High delay makes it hard for a remote director to work with camera operators.</li>
+        <li><strong>Keep the paths separate.</strong> When the control room is hundreds of miles away, a fiber cut can stop the whole show.</li>
+      </ul>
+      <p>
+        These details are from 2014 to 2020. In 2026 NBC has used trucks for Notre Dame's afternoon games, while producing nine other Peacock
+        games remotely from Stamford. The best method still depends on the game.
+      </p>
+      <p class="src"><strong>Sources:</strong>
+        <a href="https://www.sportsvideo.org/2020/11/06/nbc-sports-deploys-robust-at-home-workflow-to-add-championship-level-resources-on-marquee-notre-dame-clemson-matchup/">Clemson game workflow, 2020</a> ·
+        <a href="https://www.sportsvideo.org/2020/09/24/nbc-sports-teams-with-fighting-irish-media-notre-dame-studios-for-live-football-broadcast/">Opening games, 2020</a> ·
+        <a href="https://ndworks.nd.edu/news/saturdays-game-also-a-win-for-nd-studios-and-fighting-irish-media/">Notre Dame Studios</a> ·
+        <a href="https://www.sportsvideo.org/2014/03/04/notre-dames-fighting-irish-digital-media-adds-second-control-room-expands-fiber-infrastructure/">Campus fiber, 2014</a> ·
+        <a href="https://www.cablinginstall.com/design-install/article/14178051/sumitomo-electric-lightwave-gameday-ready-networks">Fiber backbone upgrade (vendor article)</a> ·
+        <a href="https://en.wikipedia.org/wiki/Notre_Dame_Football_on_NBC">Notre Dame on NBC</a> ·
+        <a href="https://www.sportsvideo.org/2026/10/02/nbc-sports-leans-into-image-quality-drones-distinct-camera-positions-remi-as-college-football-slate-hits-big-stretch/">NBC college football, 2026</a>
+      </p>
+    </div>
+  </section>
+  <section>
+    <div class="container">
+      <h2 id="subchannels">7. Why Digital Subchannels May Not Reach the Set-Top Box or CableCARD TV</h2>
+      <p>
+        One TV station can send several programs in one broadcast signal. Channel <code>5.1</code> may be the main network,
+        <code>5.2</code> a classic TV channel, and <code>5.3</code> weather. An antenna receives all of them. A cable customer
+        receives only the ones the operator chose to carry <em>and</em> the customer's device can tune. There are two separate questions.
+      </p>
+
+      <h3>Question 1: did the operator carry it?</h3>
+      <ul>
+        <li><strong>Must-carry covers only the main program.</strong> The FCC reads a station's "primary video" as a single programming stream, and affirmed that in 2005. The operator can drop 5.2 and 5.3 without breaking that rule.</li>
+        <li><strong>Contracts can add more.</strong> A station that chooses <strong>retransmission consent</strong> negotiates terms, and may ask for its subchannels as part of the deal. Stations choose between must-carry and retransmission consent every three years.</li>
+        <li><strong>Bandwidth has a cost.</strong> Every subchannel uses part of a 38.81 Mbps QAM carrier that could carry another channel or broadband data.</li>
+        <li><strong>The feed may not include it.</strong> An off-air antenna receives every subchannel. A direct fiber handoff carries only what the station puts on it.</li>
+        <li><strong>The DCM may filter it out.</strong> Grooming keeps selected programs. A new subchannel does not appear on cable until someone adds it at the DCM and in the channel lineup.</li>
+      </ul>
+
+      <h3>Question 2: can the customer's device tune it?</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Cause</th><th>Operator set-top box</th><th>TV or DVR with CableCARD</th></tr></thead>
+        <tbody>
+          <tr><td>Sent as a normal QAM channel</td><td>Works if the package includes it</td><td>Works if the card is authorized for it</td></tr>
+          <tr><td><strong>Switched digital video (SDV):</strong> sent to a neighborhood only when someone asks for it</td><td>Works. The box can send the request.</td><td>Fails on its own. One-way devices cannot ask for the channel, so they need a <strong>tuning adapter</strong>.</td></tr>
+          <tr><td>Sent only as IP video</td><td>Works on IP-capable boxes and apps</td><td>Not available. CableCARD devices tune QAM.</td></tr>
+          <tr><td>Newer video format, such as H.264 or HEVC</td><td>Works on newer boxes</td><td>Older TVs may decode MPEG-2 only, giving sound or a blank screen</td></tr>
+          <tr><td>Channel map</td><td>The operator sends its own guide and numbers</td><td>Needs the correct map from the card. The cable number may not be <code>5.2</code>.</td></tr>
+          <tr><td>No CableCARD, using the TV's own tuner</td><td>Does not apply</td><td>Receives unencrypted QAM channels only, and many systems now encrypt everything</td></tr>
+        </tbody>
+      </table></div>
+      <p>
+        CableCARD is also fading out. The FCC ended its consumer CableCARD support rules in <strong>2020</strong>, and Comcast stopped providing new
+        and replacement cards in <strong>October 2024</strong>. Other operators set their own policies, so ask yours. An antenna is often the simplest way to get a missing subchannel.
+      </p>
+
+      <h3>Tracing a missing subchannel</h3>
+      <ol>
+        <li>Is it on the air? Check with an antenna, or look at the station's program list.</li>
+        <li>Is it in the feed arriving at the headend?</li>
+        <li>Does the DCM output include that program number?</li>
+        <li>Does the cBR-8 have an active session for it, and is it switched or always on?</li>
+        <li>Is it in the channel map and the customer's package?</li>
+        <li>Does it work on an operator box but not on a CableCARD device? Check the tuning adapter, card authorization, and video format.</li>
+      </ol>
+    </div>
+  </section>
+  <section>
+    <div class="container">
+      <h2 id="revenue-model">8. The Revenue Model: Who Gets Paid for Drop &amp; Insert</h2>
+      <p>
+        Drop and insert exists because the same minute of airtime can be sold more than once, in different places. A national feed
+        leaves a few short gaps. In each market, the operator or station that controls that gap sells it to local businesses.
+        A car dealer in Denver and a hospital in Dallas can both run ads in the same break of the same program.
+      </p>
+      <div style="margin:14px 0; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px; overflow-x:auto;">
+        <svg viewBox="0 0 820 300" width="100%" style="max-width:820px; min-width:640px; display:block; margin:0 auto;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Who pays whom among viewers, cable operator, stations, networks, advertisers and the NFL" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11.5">
+          <rect x="14" y="110" width="130" height="56" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="79" y="134" fill="#4ea1ff" font-weight="bold" text-anchor="middle">Subscriber</text>
+          <text x="79" y="150" fill="#9aa8cc" text-anchor="middle">monthly bill</text>
+          <rect x="244" y="100" width="160" height="76" rx="6" fill="#19223c" stroke="#38d9a9"/>
+          <text x="324" y="126" fill="#38d9a9" font-weight="bold" text-anchor="middle">Cable Operator</text>
+          <text x="324" y="142" fill="#9aa8cc" text-anchor="middle">sells its own</text>
+          <text x="324" y="158" fill="#9aa8cc" text-anchor="middle">local avails</text>
+          <rect x="524" y="24" width="150" height="56" rx="6" fill="#19223c" stroke="#ffb84d"/>
+          <text x="599" y="48" fill="#ffb84d" font-weight="bold" text-anchor="middle">Cable Network</text>
+          <text x="599" y="64" fill="#9aa8cc" text-anchor="middle">ESPN</text>
+          <rect x="524" y="196" width="150" height="56" rx="6" fill="#19223c" stroke="#ffb84d"/>
+          <text x="599" y="220" fill="#ffb84d" font-weight="bold" text-anchor="middle">Local Station</text>
+          <text x="599" y="236" fill="#9aa8cc" text-anchor="middle">CBS / FOX affiliate</text>
+          <rect x="724" y="110" width="82" height="56" rx="6" fill="#19223c" stroke="#4ea1ff"/>
+          <text x="765" y="134" fill="#4ea1ff" font-weight="bold" text-anchor="middle">NFL</text>
+          <text x="765" y="150" fill="#9aa8cc" text-anchor="middle">rights fees</text>
+          <line x1="144" y1="138" x2="236" y2="138" stroke="#38d9a9" stroke-width="2"/><polygon points="236,133 244,138 236,143" fill="#38d9a9"/>
+          <text x="194" y="130" fill="#e6ecff" text-anchor="middle">$ bill</text>
+          <polyline points="324,100 324,52 516,52" fill="none" stroke="#38d9a9" stroke-width="2"/><polygon points="516,47 524,52 516,57" fill="#38d9a9"/>
+          <text x="424" y="44" fill="#e6ecff" text-anchor="middle">$ affiliate fee</text>
+          <polyline points="324,176 324,224 516,224" fill="none" stroke="#38d9a9" stroke-width="2"/><polygon points="516,219 524,224 516,229" fill="#38d9a9"/>
+          <text x="424" y="216" fill="#e6ecff" text-anchor="middle">$ retransmission fee</text>
+          <polyline points="674,52 765,52 765,102" fill="none" stroke="#38d9a9" stroke-width="2"/><polygon points="760,102 765,110 770,102" fill="#38d9a9"/>
+          <polyline points="674,224 765,224 765,174" fill="none" stroke="#38d9a9" stroke-width="2"/><polygon points="760,174 765,166 770,174" fill="#38d9a9"/>
+          <text x="765" y="242" fill="#e6ecff" text-anchor="middle">$ via its</text>
+          <text x="765" y="257" fill="#e6ecff" text-anchor="middle">network</text>
+          <rect x="14" y="236" width="190" height="46" rx="6" fill="#19223c" stroke="#ffb84d"/>
+          <text x="109" y="255" fill="#ffb84d" font-weight="bold" text-anchor="middle">Local Advertiser</text>
+          <text x="109" y="271" fill="#9aa8cc" text-anchor="middle">car dealer, hospital</text>
+          <polyline points="204,250 280,250 280,184" fill="none" stroke="#ffb84d" stroke-width="2" stroke-dasharray="5,3"/><polygon points="275,184 280,176 285,184" fill="#ffb84d"/>
+          <text x="226" y="206" fill="#ffb84d" text-anchor="middle">$ ad on ESPN</text>
+          <polyline points="204,272 599,272 599,260" fill="none" stroke="#ffb84d" stroke-width="2" stroke-dasharray="5,3"/><polygon points="594,260 599,252 604,260" fill="#ffb84d"/>
+          <text x="400" y="288" fill="#ffb84d" text-anchor="middle">$ ad on the station's broadcast</text>
+        </svg>
+      </div>
+
+      <h3>The main sources of money</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Money</th><th>Paid by</th><th>Paid to</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Subscription</strong></td><td>Customer</td><td>Cable operator</td><td>Pays for the network, and for the affiliate and retransmission fees below.</td></tr>
+          <tr><td><strong>Affiliate fee</strong></td><td>Cable operator</td><td>Cable networks such as ESPN</td><td>A monthly price per subscriber. The deal also gives the operator some ad time to sell.</td></tr>
+          <tr><td><strong>Retransmission fee</strong></td><td>Cable operator</td><td>Local broadcast stations</td><td>S&amp;P Global projected an average of <strong>$4.83 per subscriber per month</strong> for Big Four stations in 2025, and <strong>$15.4 billion</strong> in total across providers.</td></tr>
+          <tr><td><strong>Reverse compensation</strong></td><td>Local stations</td><td>Their broadcast network</td><td>Stations pass on part of what they collect. S&amp;P projected stations' distribution revenue after these payments at <strong>$7.27 billion</strong> for 2025, about half the gross.</td></tr>
+          <tr><td><strong>National ads</strong></td><td>National brands</td><td>The network</td><td>Already in the feed. Everyone in the country sees the same ad.</td></tr>
+          <tr><td><strong>Local ads on a station</strong></td><td>Local advertisers</td><td>The station</td><td>The station inserts these before the cable operator receives the signal.</td></tr>
+          <tr><td><strong>Local ads on cable networks</strong></td><td>Local advertisers</td><td>The cable operator</td><td>This is the operator's drop and insert business, typically about <strong>two minutes per hour</strong>.</td></tr>
+        </tbody>
+      </table></div>
+      <p>
+        A <strong>must-carry</strong> station gives up the retransmission fee in exchange for guaranteed carriage. A station with
+        popular programming, especially the NFL, normally asks for payment instead. If the two sides cannot agree,
+        the station goes dark on that cable system. Losing NFL games is strong pressure on the operator to settle.
+      </p>
+
+      <h3>Example: local commercials during NFL games</h3>
+      <p>
+        During an NFL game, a viewer sees a truck ad from the manufacturer and then an ad for the truck dealer across town.
+        The first is national. The second is local. <strong>Who sold the local ad depends on which channel carries the game.</strong>
+      </p>
+      <div class="scroll"><table>
+        <thead><tr><th></th><th>Sunday game on a CBS or FOX station</th><th>Monday night game on ESPN</th></tr></thead>
+        <tbody>
+          <tr><td>Who fills the local break</td><td>The local station</td><td>The cable operator</td></tr>
+          <tr><td>Where the ad is inserted</td><td>Station master control, before the headend</td><td>The operator's splicer, at the headend</td></tr>
+          <tr><td>Who keeps the local ad money</td><td>The station</td><td>The operator</td></tr>
+          <tr><td>Cable operator's role</td><td>Carries the signal unchanged and pays a retransmission fee</td><td>Pays ESPN an affiliate fee and sells its share of the breaks</td></tr>
+          <tr><td>What antenna viewers see</td><td>The same local ads</td><td>Not available on ESPN itself</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>What happens in one ESPN break</h3>
+      <ol>
+        <li><strong>Weeks before:</strong> the operator's sales team sells a 30-second spot to a car dealer for the zones near its showroom. The schedule and the ad file are loaded on the ad server.</li>
+        <li><strong>Game night:</strong> the referee signals a TV timeout. Live sports breaks do not follow the clock, so the ad server cannot simply play the ad at 8:42 PM.</li>
+        <li><strong>The cue:</strong> ESPN sends an SCTE 35 message several seconds before the local part of the break.</li>
+        <li><strong>The splice:</strong> each zone's splicer switches to its own ad. One side of town sees the dealer and the other side sees a hospital.</li>
+        <li><strong>The return:</strong> the splicer goes back to ESPN when the spot ends. If it is late, viewers miss the snap.</li>
+        <li><strong>The invoice:</strong> the ad server logs that the spot ran. No log means no payment, and the operator usually owes a replacement spot, called a <strong>make-good</strong>.</li>
+      </ol>
+
+      <h3>What the time is worth</h3>
+      <p>
+        ESPN estimated that cable operators earned about <strong>$141 million</strong> from local ads during its Sunday night games in the 2003 season.
+        That figure is old, but it shows the scale. The arithmetic below uses <strong>made-up round numbers</strong> to show how it works:
+      </p>
+      <pre>Local time          2 minutes per hour = 4 spots of 30 seconds
+Game length         3 hours            = 12 local spots
+Homes watching      10,000 in one ad zone
+Price               $25 per 1,000 homes reached (CPM)
+
+One spot            10 x $25           = $250
+One game, one zone  12 x $250          = $3,000
+20 zones            20 x $3,000        = $60,000 for one game</pre>
+      <p>
+        One missed cue in that example loses $250 in one zone, or $5,000 if the fault affects all 20. That is why a small
+        multicast or timing fault gets a quick call from the ad sales team, even when viewers notice nothing. A missed splice
+        usually just shows the network's own ad underneath.
+      </p>
+
+      <h3>The local-market exception</h3>
+      <p>
+        NFL policy puts ESPN games on an over-the-air station in each participating team's home market. Fans there can watch on that station,
+        where the operator has no local ad time to sell. The same thing happens when <strong>ABC</strong> carries the game along with ESPN. Viewers move
+        to the broadcast station, and the local ad money moves with them. The operator's best NFL inventory can lose value in
+        the very city where interest is highest.
+      </p>
+
+      <h3>Why this matters to the network team</h3>
+      <ul>
+        <li><strong>Timing matters:</strong> an outage during a game costs far more than the same outage on a weekday night. See <a href="#maintenance-windows">maintenance windows</a>.</li>
+        <li><strong>Cues are revenue:</strong> monitor SCTE 35 messages and splice success, not just whether video is present.</li>
+        <li><strong>Zones need separate streams:</strong> each ad zone needs its own copy of the channel after the splicer, which uses more multicast groups and more QAM capacity.</li>
+        <li><strong>Clocks matter:</strong> ad logs are billing records, so keep the ad servers and splicers on <a href="./index.html#ntp-time">reliable NTP</a>.</li>
+      </ul>
+
+      <h3 id="maintenance-windows">Cable TV maintenance windows</h3>
+      <p>
+        The usual window is <strong>midnight to 6:00 AM local time, Tuesday through Thursday</strong>. Business networks often save
+        big changes for the weekend, when offices are empty. Cable TV is the opposite: the weekend is when customers are home watching.
+        <strong>Do not schedule work for Saturday or Sunday morning.</strong>
+      </p>
+      <div class="scroll"><table>
+        <thead><tr><th>Time</th><th>Use it?</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Tuesday to Thursday, midnight to 6 AM</td><td><strong>Yes</strong></td><td>Low viewing, and full staff and vendor support the next day</td></tr>
+          <tr><td>Monday, midnight to 6 AM</td><td>With care</td><td>Sunday night games and their postgame shows can run late, and Monday is a busy support day</td></tr>
+          <tr><td>Friday, midnight to 6 AM</td><td>Small changes only</td><td>A problem found later runs into the weekend</td></tr>
+          <tr><td><strong>Saturday morning</strong></td><td><strong>No</strong></td><td>Friday night viewing runs late, families are home early, and college football pregame starts in the morning</td></tr>
+          <tr><td><strong>Sunday morning</strong></td><td><strong>No</strong></td><td>Religious services, news programs, and NFL pregame. NFL games played in Europe can kick off at 9:30 AM Eastern.</td></tr>
+          <tr><td>Any evening</td><td><strong>No</strong></td><td>Prime time has the most viewers and the most valuable ads</td></tr>
+        </tbody>
+      </table></div>
+      <p>
+        The bigger risk on a weekend morning is <strong>recovery time</strong>. If a 4:00 AM Sunday change fails, there may be only a few
+        hours to fix it before football, with fewer staff on hand. The same failure on Wednesday leaves a full working day.
+      </p>
+      <ul>
+        <li><strong>Use the customers' local time.</strong> A super headend feeds several time zones. Midnight in New York is 9:00 PM in Los Angeles, which is prime time. For a national change, 3:00 to 6:00 AM Eastern is midnight to 3:00 AM Pacific.</li>
+        <li><strong>Set a rollback time.</strong> If the change is not verified by about 4:00 AM, back it out. Morning news viewers start arriving around 5:00 AM.</li>
+        <li><strong>Check the event calendar.</strong> Hold changes for playoffs, the Super Bowl, the Olympics, election nights, pay-per-view events, and severe weather. Many operators also freeze changes over the holidays.</li>
+        <li><strong>Remember what shares the plant.</strong> The same cBR-8 and fiber may carry internet and phone service, including 911 calls. Overnight work also affects hospitals and people working from home.</li>
+        <li><strong>Tell the right people.</strong> Notify the operations center, customer support, ad sales, and any affected stations or programmers. Overnight ads may need make-goods.</li>
+        <li><strong>Test more than the picture.</strong> Before closing the window, check audio, captions, the channel map, a CableCARD device, an SCTE 35 splice, and the EAS path.</li>
+      </ul>
+
+      <p class="src"><strong>Sources for sections 4, 7, and 8:</strong>
+        <a href="https://en.wikipedia.org/wiki/Cable_television_headend">Cable headend</a> ·
+        <a href="https://www.newscaststudio.com/2025/12/30/c-band-deadline-pushes-broadcasters-toward-ip-based-distribution-systems/">C-band to IP</a> ·
+        <a href="https://www.law.cornell.edu/cfr/text/47/76.55">47 CFR 76.55 (signal quality)</a> ·
+        <a href="https://docs.fcc.gov/public/attachments/FCC-05-27A1.pdf">FCC 05-27 (primary video)</a> ·
+        <a href="https://docs.fcc.gov/public/attachments/fcc-20-124a1.pdf">FCC 20-124 (CableCARD)</a> ·
+        <a href="https://en.wikipedia.org/wiki/CableCARD">CableCARD status</a> ·
+        <a href="https://thedesk.net/2026/10/what-is-retransmission-consent-how-tv-station-blackouts-happen/">Retransmission consent</a> ·
+        <a href="https://thedesk.net/2025/10/s-and-p-forecast-cable-broadcast-retrans-fees/">S&amp;P fee forecast</a> ·
+        <a href="https://www.adexchanger.com/tv-and-video/introduction-to-tv-advertising-mvpds-local-and-addressable-tv/">Local cable ad time</a> ·
+        <a href="https://www.nexttv.com/news/espn-affiliates-strike-nfl-paydirt-155362">ESPN NFL local ads, 2004</a> ·
+        <a href="https://en.wikipedia.org/wiki/Monday_Night_Football">Monday Night Football</a>
+      </p>
     </div>
   </section>
   <footer>
