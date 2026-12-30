@@ -333,6 +333,33 @@ tmsh show sys connection ss-server-addr 10.20.30.15
       <li>In Wireshark, right-click a packet &rarr; <strong>Follow &rarr; F5 TCP Stream</strong> (or filter <code>f5ethtrailer.peerid</code>) to jump directly between the client-side and server-side halves.</li>
     </ul>
 
+    <h2>Per-Service Profile Counters: Client-Side vs. Server-Side</h2>
+    <p>
+      When isolating a per-service problem (one VIP or application failing while others are healthy), inspect the
+      <strong>Client-Side TCP</strong> and <strong>Client-SSL</strong> profile counters first—they tell you immediately
+      whether the failure is happening between the client/WAN and the F5, or downstream toward the pool members:
+    </p>
+    <ul>
+      <li>
+        <strong>Client-Side TCP Profile (<code>tmsh show ltm profile tcp &lt;client-tcp&gt;</code>):</strong>
+        Look for rising <code>Retransmissions</code>, <code>Zero Window</code>, <code>Expired</code> (idle timeouts),
+        or <code>Bad Checksums</code>. Spikes here point to WAN/ISP loss, PMTUD/MSS blackholes, or slow clients.
+      </li>
+      <li>
+        <strong>Client-Side SSL Profile (<code>tmsh show ltm profile client-ssl &lt;clientssl&gt;</code>):</strong>
+        Look for <code>Handshake Failures</code>, <code>Fatal Alerts</code>, <code>Premature Disconnects</code>, or
+        protocol/cipher mismatches (TLS 1.0/1.1 vs. 1.2/1.3). If Client-SSL counters are climbing, the client never
+        even reaches the pool.
+      </li>
+      <li>
+        <strong>When to Look at the Server Side (<code>tcp-lan-optimized</code> &amp; <code>server-ssl</code>):</strong>
+        If Client-Side TCP and Client-SSL counters are clean (handshakes succeed, zero retransmits) yet users see
+        slowness or <code>RST</code>s, pivot immediately to the <strong>Server-Side</strong> profiles
+        (<code>tmsh show ltm profile tcp &lt;server-tcp&gt;</code> and <code>tmsh show ltm profile server-ssl &lt;serverssl&gt;</code>)
+        to catch backend pool member retransmits, SNAT port exhaustion, or backend TLS/cert errors.
+      </li>
+    </ul>
+
   </main>
 
   <footer>
