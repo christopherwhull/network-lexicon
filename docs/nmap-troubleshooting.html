@@ -102,6 +102,81 @@ nmap -sU --reason -p 53,123,161,514 10.10.2.10
 # Enumerate TLS versions/ciphers, inspect cert, and check DH params, Heartbleed, and POODLE
 nmap -sV --script ssl-enum-ciphers,ssl-cert,ssl-dh-params,ssl-heartbleed,ssl-poodle -p 443,8443 198.51.100.45
     </pre>
+    <p><strong>Sample Output (<code>www.slashdot.org</code>):</strong></p>
+    <pre>
+nmap -sV --script ssl-enum-ciphers,ssl-cert,ssl-dh-params,ssl-heartbleed,ssl-poodle -p 443,8443 www.slashdot.org
+Starting Nmap 7.94 ( https://nmap.org ) at 2026-12-30 08:14 Central Standard Time
+Nmap scan report for www.slashdot.org (104.18.4.215)
+Host is up (0.013s latency).
+Other addresses for www.slashdot.org (not scanned): 104.18.5.215
+
+PORT     STATE SERVICE  VERSION
+443/tcp  open  ssl/http Cloudflare http proxy
+| ssl-cert: Subject: commonName=slashdot.org
+| Subject Alternative Name: DNS:*.p.slashdot.org, DNS:*.slashdot.org, DNS:slashdot.org
+| Issuer: commonName=YE2/organizationName=Let's Encrypt/countryName=US
+| Public Key type: ec
+| Public Key bits: 256
+| Signature Algorithm: ecdsa-with-SHA384
+| Not valid before: 2026-10-29T12:38:26
+| Not valid after:  2027-01-27T12:38:25
+| MD5:   9ee3:fe9d:77fe:06fd:b538:1059:b5c6:6924
+|_SHA-1: 37e1:76b5:2790:3d29:a74a:9508:0b79:9e51:e1f2:6357
+|_http-server-header: cloudflare
+| ssl-enum-ciphers:
+|   TLSv1.2:
+|     ciphers:
+|       TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 (ecdh_x25519) - A
+|       TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256 (ecdh_x25519) - A
+|       TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 (ecdh_x25519) - A
+|       TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 (ecdh_x25519) - A
+|       TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256 (ecdh_x25519) - A
+|       TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (ecdh_x25519) - A
+|     compressors:
+|       NULL
+|     cipher preference: server
+|   TLSv1.3:
+|     ciphers:
+|       TLS_AKE_WITH_AES_128_GCM_SHA256 (ecdh_x25519) - A
+|       TLS_AKE_WITH_AES_256_GCM_SHA384 (ecdh_x25519) - A
+|       TLS_AKE_WITH_CHACHA20_POLY1305_SHA256 (ecdh_x25519) - A
+|     cipher preference: client
+|_  least strength: A
+8443/tcp open  ssl/http Cloudflare http proxy
+| ssl-cert: Subject: commonName=slashdot.org
+| Subject Alternative Name: DNS:*.p.slashdot.org, DNS:*.slashdot.org, DNS:slashdot.org
+| Issuer: commonName=YE2/organizationName=Let's Encrypt/countryName=US
+| Public Key type: ec
+| Public Key bits: 256
+| Signature Algorithm: ecdsa-with-SHA384
+| Not valid before: 2026-10-29T12:38:26
+| Not valid after:  2027-01-27T12:38:25
+| MD5:   9ee3:fe9d:77fe:06fd:b538:1059:b5c6:6924
+|_SHA-1: 37e1:76b5:2790:3d29:a74a:9508:0b79:9e51:e1f2:6357
+|_http-server-header: cloudflare
+| ssl-enum-ciphers:
+|   TLSv1.2:
+|     ciphers:
+|       TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 (ecdh_x25519) - A
+|       TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256 (ecdh_x25519) - A
+|       TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 (ecdh_x25519) - A
+|       TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 (ecdh_x25519) - A
+|       TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256 (ecdh_x25519) - A
+|       TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (ecdh_x25519) - A
+|     compressors:
+|       NULL
+|     cipher preference: server
+|   TLSv1.3:
+|     ciphers:
+|       TLS_AKE_WITH_AES_128_GCM_SHA256 (ecdh_x25519) - A
+|       TLS_AKE_WITH_AES_256_GCM_SHA384 (ecdh_x25519) - A
+|       TLS_AKE_WITH_CHACHA20_POLY1305_SHA256 (ecdh_x25519) - A
+|     cipher preference: client
+|_  least strength: A
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 29.97 seconds
+    </pre>
 
     <h2>3. Machine OS Identification &amp; L2 MAC / OUI Discovery</h2>
     <p class="muted">
