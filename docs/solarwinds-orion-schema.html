@@ -219,6 +219,128 @@ LEFT JOIN Orion.NPM.Interfaces i
    AND ip.InterfaceIndex = i.InterfaceIndex
 ORDER BY n.Caption, ip.InterfaceIndex, ip.IPAddress</pre>
 
+    <h2>5. F5 BIG-IP LTM Entities (<code>Orion.F5.*</code>)</h2>
+    <p>When SolarWinds NPM polls an F5 BIG-IP appliance, LTM objects are exposed under <code>Orion.F5.LTM.*</code> and linked back to the parent BIG-IP device in <code>Orion.Nodes</code> via <code>NodeID</code>.</p>
+
+    <h3><code>Orion.F5.LTM.VirtualServer</code> (VIP)</h3>
+    <table>
+      <thead>
+        <tr><th>Column</th><th>Type</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>VirtualServerID</code></td><td>Int32 (PK)</td><td>Unique virtual server identifier.</td></tr>
+        <tr><td><code>NodeID</code></td><td>Int32 (FK)</td><td>References <code>Orion.Nodes.NodeID</code> (parent BIG-IP).</td></tr>
+        <tr><td><code>Name</code></td><td>String</td><td>Virtual server name.</td></tr>
+        <tr><td><code>IPAddress</code></td><td>String</td><td>VIP destination IP address.</td></tr>
+        <tr><td><code>Port</code></td><td>Int32</td><td>VIP listening port.</td></tr>
+        <tr><td><code>Protocol</code></td><td>String</td><td>Transport protocol (e.g., <code>TCP</code>, <code>UDP</code>).</td></tr>
+        <tr><td><code>PoolID</code></td><td>Int32 (FK)</td><td>Default pool (references <code>Orion.F5.LTM.Pool.PoolID</code>).</td></tr>
+        <tr><td><code>F5Status</code></td><td>Int32</td><td>LTM availability status.</td></tr>
+        <tr><td><code>EnabledState</code></td><td>Int32</td><td>Administrative enabled/disabled state.</td></tr>
+        <tr><td><code>ConnectionLimit</code></td><td>Int64</td><td>Maximum concurrent connections allowed on the VIP.</td></tr>
+      </tbody>
+    </table>
+
+    <h3><code>Orion.F5.LTM.Pool</code> (Pool)</h3>
+    <table>
+      <thead>
+        <tr><th>Column</th><th>Type</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>PoolID</code></td><td>Int32 (PK)</td><td>Unique pool identifier.</td></tr>
+        <tr><td><code>NodeID</code></td><td>Int32 (FK)</td><td>References <code>Orion.Nodes.NodeID</code>.</td></tr>
+        <tr><td><code>Name</code></td><td>String</td><td>Pool name.</td></tr>
+        <tr><td><code>LoadBalancingMode</code></td><td>String</td><td>LB method (e.g., <code>RoundRobin</code>, <code>LeastConnectionsMember</code>).</td></tr>
+        <tr><td><code>MonitorAssociation</code></td><td>String</td><td>Assigned health monitor(s).</td></tr>
+        <tr><td><code>F5Status</code></td><td>Int32</td><td>Pool availability status.</td></tr>
+        <tr><td><code>ActiveMemberCount</code></td><td>Int32</td><td>Count of currently active/up pool members.</td></tr>
+      </tbody>
+    </table>
+
+    <h3><code>Orion.F5.LTM.Node</code> (Node)</h3>
+    <table>
+      <thead>
+        <tr><th>Column</th><th>Type</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>F5NodeID</code></td><td>Int32 (PK)</td><td>Unique F5 LTM node identifier.</td></tr>
+        <tr><td><code>NodeID</code></td><td>Int32 (FK)</td><td>References <code>Orion.Nodes.NodeID</code> (parent BIG-IP).</td></tr>
+        <tr><td><code>Name</code></td><td>String</td><td>F5 node name.</td></tr>
+        <tr><td><code>IPAddress</code></td><td>String</td><td>Backend server IP address.</td></tr>
+        <tr><td><code>F5Status</code></td><td>Int32</td><td>LTM node availability status.</td></tr>
+        <tr><td><code>EnabledState</code></td><td>Int32</td><td>Administrative enabled/disabled state.</td></tr>
+        <tr><td><code>MonitorStatus</code></td><td>Int32</td><td>Health monitor status for the node.</td></tr>
+      </tbody>
+    </table>
+
+    <h3><code>Orion.F5.LTM.PoolMember</code> (Member)</h3>
+    <table>
+      <thead>
+        <tr><th>Column</th><th>Type</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>MemberID</code></td><td>Int32 (PK)</td><td>Unique pool member identifier.</td></tr>
+        <tr><td><code>PoolID</code></td><td>Int32 (FK)</td><td>References <code>Orion.F5.LTM.Pool.PoolID</code>.</td></tr>
+        <tr><td><code>F5NodeID</code></td><td>Int32 (FK)</td><td>References <code>Orion.F5.LTM.Node.F5NodeID</code>.</td></tr>
+        <tr><td><code>NodeID</code></td><td>Int32 (FK)</td><td>References <code>Orion.Nodes.NodeID</code> (parent BIG-IP).</td></tr>
+        <tr><td><code>Name</code></td><td>String</td><td>Pool member name.</td></tr>
+        <tr><td><code>IPAddress</code></td><td>String</td><td>Member IP address.</td></tr>
+        <tr><td><code>Port</code></td><td>Int32</td><td>Member service port.</td></tr>
+        <tr><td><code>F5Status</code></td><td>Int32</td><td>Member availability status.</td></tr>
+        <tr><td><code>EnabledState</code></td><td>Int32</td><td>Administrative enabled/disabled state.</td></tr>
+        <tr><td><code>Ratio</code></td><td>Int32</td><td>Member ratio weight for ratio-based LB.</td></tr>
+        <tr><td><code>CurrentConnections</code></td><td>Int64</td><td>Active connections currently handled by the member.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Profiles &amp; Policies</h3>
+    <ul>
+      <li><code>Orion.F5.LTM.Profile</code> / <code>Orion.F5.LTM.VirtualServerProfile</code>: Maps attached LTM profiles (<code>TCP</code>, <code>ClientSSL</code>, <code>ServerSSL</code>, <code>HTTP</code>, <code>Persistence</code>) to each virtual server.</li>
+      <li><code>Orion.F5.LTM.Policy</code> / <code>iRule</code> associations: Tracks LTM traffic policies and iRules bound to a <code>VirtualServerID</code>.</li>
+    </ul>
+
+    <h3>SWQL <code>JOIN</code> Query: VIP &rarr; Pool &rarr; Pool Member &rarr; Node &rarr; Orion Device</h3>
+    <pre>SELECT
+    n.NodeID,
+    n.Caption AS F5Device,
+    vs.VirtualServerID,
+    vs.Name AS VIPName,
+    vs.IPAddress AS VIPIP,
+    vs.Port AS VIPPort,
+    vs.Protocol,
+    vs.F5Status AS VIPStatus,
+    vs.EnabledState AS VIPEnabled,
+    vs.ConnectionLimit,
+    p.PoolID,
+    p.Name AS PoolName,
+    p.LoadBalancingMode,
+    p.MonitorAssociation,
+    p.ActiveMemberCount,
+    pm.MemberID,
+    pm.Name AS MemberName,
+    pm.IPAddress AS MemberIP,
+    pm.Port AS MemberPort,
+    pm.F5Status AS MemberStatus,
+    pm.EnabledState AS MemberEnabled,
+    pm.Ratio,
+    pm.CurrentConnections,
+    fn.F5NodeID,
+    fn.Name AS F5NodeName,
+    fn.MonitorStatus AS NodeMonitorStatus
+FROM Orion.Nodes n
+JOIN Orion.F5.LTM.VirtualServer vs
+    ON n.NodeID = vs.NodeID
+LEFT JOIN Orion.F5.LTM.Pool p
+    ON vs.PoolID = p.PoolID
+   AND vs.NodeID = p.NodeID
+LEFT JOIN Orion.F5.LTM.PoolMember pm
+    ON p.PoolID = pm.PoolID
+   AND p.NodeID = pm.NodeID
+LEFT JOIN Orion.F5.LTM.Node fn
+    ON pm.F5NodeID = fn.F5NodeID
+   AND pm.NodeID = fn.NodeID
+ORDER BY n.Caption, vs.Name, pm.IPAddress, pm.Port</pre>
+
     <footer>
       Part of the <a href="index.html">network-lexicon</a> knowledge base.
     </footer>
