@@ -67,35 +67,51 @@
 
   <main class="container">
     <h2>1. Service &amp; Port Troubleshooting (<code>open</code> vs. <code>filtered</code> vs. <code>closed</code>)</h2>
+    <p class="muted">
+      By default, Nmap runs host discovery (ICMP echo, TCP SYN 443, TCP ACK 80, ICMP timestamp) before port scanning.
+      Use <code>-Pn</code> to skip discovery when firewalls block pings, <code>--reason</code> to see the exact packet
+      that determined each state, and <code>--traceroute</code> to map intermediary hops.
+    </p>
     <pre>
-# TCP SYN scan (fast, requires root/Admin) with service version detection
-nmap -sS -sV -Pn -p 22,80,443,1521,2049,8080,8443 10.20.14.11
+# TCP SYN scan (half-open, requires root/Admin + Npcap) with version detection &amp; reason
+nmap -sS -sV -Pn --reason --traceroute -p 22,80,443,1521,2049,8080,8443 10.20.14.11
 
-# TCP Connect scan (no raw sockets needed)
+# TCP Connect scan (unprivileged fallback, completes full 3-way handshake)
 nmap -sT -Pn -p 443,8443 198.51.100.45
 
-# UDP scan (DNS, NTP, SNMP, Syslog)
-nmap -sU -p 53,123,161,514 10.10.2.10
+# UDP scan (DNS, NTP, SNMP, Syslog — slow due to OS ICMP rate-limiting)
+nmap -sU --reason -p 53,123,161,514 10.10.2.10
     </pre>
     <table>
       <thead><tr><th>State</th><th>What Nmap Saw</th><th>Network / Firewall Meaning</th></tr></thead>
       <tbody>
-        <tr><td><code>open</code></td><td><code>SYN-ACK</code> received</td><td>Port is reachable and a daemon is listening.</td></tr>
-        <tr><td><code>closed</code></td><td><code>RST</code> received</td><td>Host is reachable, but no process is bound to that port.</td></tr>
-        <tr><td><code>filtered</code></td><td>No reply or ICMP Admin Prohibited</td><td>Firewall/ACL is silently dropping or rejecting packets.</td></tr>
+        <tr><td><code>open</code></td><td><code>SYN-ACK</code> received (or valid UDP reply)</td><td>Port is reachable and a daemon is listening.</td></tr>
+        <tr><td><code>closed</code></td><td><code>RST</code> (TCP) or <code>ICMP Port Unreachable</code> (UDP)</td><td>Host is reachable, but no process is bound to that port.</td></tr>
+        <tr><td><code>filtered</code></td><td>No reply or <code>ICMP Admin Prohibited</code></td><td>Firewall/ACL is silently dropping or rejecting packets.</td></tr>
+        <tr><td><code>open|filtered</code></td><td>No UDP reply after retransmissions</td><td>Common on UDP; use <code>-sUV</code> or protocol NSE scripts to disambiguate.</td></tr>
       </tbody>
     </table>
 
     <h2>2. TLS &amp; Certificate Inspection</h2>
+    <p class="muted">
+      <code>ssl-enum-ciphers</code> grades cipher suites (<code>A</code>–<code>F</code>, modeled on Qualys SSL Labs),
+      <code>ssl-cert</code> extracts Subject/Issuer/SAN/validity dates (pass <code>--script-args ssl-cert.sni=host</code>
+      when targeting a VIP by IP), <code>ssl-heartbleed</code> tests CVE-2014-0160, and <code>ssl-poodle</code> tests CVE-2014-3566.
+    </p>
     <pre>
-# Enumerate supported TLS versions, cipher suites, and inspect certificate chain
-nmap --script ssl-enum-ciphers,ssl-cert,ssl-dh-params -p 443,8443 198.51.100.45
+# Enumerate TLS versions/ciphers, inspect cert, and check DH params, Heartbleed, and POODLE
+nmap -sV --script ssl-enum-ciphers,ssl-cert,ssl-dh-params,ssl-heartbleed,ssl-poodle -p 443,8443 198.51.100.45
     </pre>
 
     <h2>3. Machine OS Identification &amp; L2 MAC / OUI Discovery</h2>
+    <p class="muted">
+      <code>-O</code> fingerprints the TCP/IP stack against <code>nmap-os-db</code> (needs at least one open and one closed TCP port);
+      <code>--osscan-guess</code> makes closer matches when confidence is low. On a local L2 broadcast domain, <code>-sn -PR</code>
+      uses ARP to bypass host firewalls and return MAC addresses with IEEE OUI vendor lookups.
+    </p>
     <pre>
 # OS fingerprinting + aggressive service/script detection
-nmap -O --osscan-guess -A 10.20.14.11
+nmap -O --osscan-guess -A -T4 10.20.14.11
 
 # L2 ARP ping on local subnet (reveals MAC address + OUI manufacturer)
 nmap -sn -PR 10.20.14.0/24
@@ -104,11 +120,24 @@ nmap -sn -PR 10.20.14.0/24
 nmap --iflist
     </pre>
 
-    <h2>4. Subnet Scanning &amp; XML/Grepable Output</h2>
+    <h2>4. Subnet Scanning, Timing Templates &amp; XML Output</h2>
     <pre>
 # Fast host discovery without DNS resolution, saving all formats (.nmap, .gnmap, .xml)
 nmap -sn -n -PE -PS22,80,443 -T4 -oA subnet_10_20_14 10.20.14.0/24
+
+# Stream XML directly to stdout for piping into Python/PowerShell automation
+nmap -sn -n -T4 -oX - 10.20.14.0/24
     </pre>
+    <table>
+      <thead><tr><th>Template</th><th>Name</th><th>Behavior &amp; When to Use</th></tr></thead>
+      <tbody>
+        <tr><td><code>-T0</code> / <code>-T1</code></td><td>Paranoid / Sneaky</td><td>Serialized probes with long delays for IDS evasion (extremely slow).</td></tr>
+        <tr><td><code>-T2</code></td><td>Polite</td><td>Slows down to reduce bandwidth and avoid overloading fragile devices.</td></tr>
+        <tr><td><code>-T3</code></td><td>Normal</td><td>Default dynamic timing; balanced for general use.</td></tr>
+        <tr><td><code>-T4</code></td><td>Aggressive</td><td>Fast; assumes a reliable LAN/WAN (recommended for most modern networks).</td></tr>
+        <tr><td><code>-T5</code></td><td>Insane</td><td>Maximum speed; may miss ports on congested or rate-limited links.</td></tr>
+      </tbody>
+    </table>
 
     <footer>
       Part of the <a href="index.html#modules">network-lexicon</a> knowledge base.
