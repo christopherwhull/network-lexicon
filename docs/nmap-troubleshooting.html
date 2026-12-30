@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nmap Network Troubleshooting — network-lexicon</title>
+  <title>Nmap Troubleshooting &amp; OS Scan Sample — network-lexicon</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -14,32 +14,65 @@
       --muted: #9aa8cc;
       --accent: #4ea1ff;
       --accent-2: #38d9a9;
-      --warn: #ffb84d;
       --code-bg: #090d1a;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
-    nav { position: sticky; top: 0; z-index: 20; background: rgba(11, 16, 32, 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
-    nav .inner { display: flex; align-items: center; justify-content: space-between; height: 58px; }
-    .brand { font-weight: 700; font-size: 1.05rem; color: #fff; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 16, 32, 0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 58px;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.2px; color: #fff; }
     .brand span { color: var(--accent-2); }
     .nav-links { display: flex; gap: 18px; font-size: 0.92rem; }
-    .hero { padding: 48px 0 32px; border-bottom: 1px solid var(--border); }
-    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; background: rgba(78, 161, 255, 0.14); color: var(--accent); border: 1px solid rgba(78, 161, 255, 0.35); font-size: 0.8rem; font-weight: 600; margin-bottom: 12px; }
+    .hero {
+      padding: 48px 0 32px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: rgba(78, 161, 255, 0.14); color: var(--accent);
+      border: 1px solid rgba(78, 161, 255, 0.35);
+      font-size: 0.8rem; font-weight: 600; margin-bottom: 12px;
+    }
     h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 12px; }
-    h2 { font-size: 1.4rem; margin: 36px 0 12px; color: #fff; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
-    p { margin: 0 0 14px; }
+    h2 { font-size: 1.35rem; margin: 36px 0 12px; color: #fff; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    p { margin: 0 0 14px; color: var(--text); }
     .muted { color: var(--muted); }
-    pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-size: 0.88rem; line-height: 1.5; color: #d6e4ff; }
-    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
-    table { width: 100%; border-collapse: collapse; margin: 18px 0; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
-    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    pre {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px 16px; overflow-x: auto;
+      font-size: 0.88rem; line-height: 1.5; color: #d6e4ff;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; }
+    table {
+      width: 100%; border-collapse: collapse; margin: 18px 0;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    th, td {
+      padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border);
+      vertical-align: top; font-size: 0.9rem;
+    }
     th { background: var(--panel-2); color: #fff; font-weight: 600; }
     tr:last-child td { border-bottom: none; }
-    footer { margin-top: 48px; padding: 24px 0 40px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.88rem; }
+    footer {
+      margin-top: 48px; padding: 24px 0 40px;
+      border-top: 1px solid var(--border); color: var(--muted); font-size: 0.88rem;
+    }
   </style>
 </head>
 <body>
@@ -49,173 +82,80 @@
       <div class="nav-links">
         <a href="index.html">Home</a>
         <a href="common-network-skills.html">Common Network Skills</a>
-        <a href="wireshark-column-layouts.html">Wireshark</a>
+        <a href="siem-logging-equalizer.html">SIEM Equalizer</a>
+        <a href="three-tier-app-troubleshooting.html">3-Tier Troubleshooting</a>
       </div>
     </div>
   </nav>
 
   <header class="hero">
     <div class="container">
-      <span class="badge">Sub-Skill: nmap-troubleshooting</span>
-      <h1>Nmap Network Troubleshooting</h1>
+      <span class="badge">Network Discovery &amp; Reachability</span>
+      <h1>Nmap Troubleshooting &amp; OS Scan Sample</h1>
       <p class="muted">
-        Practical Nmap workflows for <strong>service/port reachability</strong>, <strong>TLS &amp; certificate inspection</strong>,
-        <strong>OS fingerprinting</strong>, <strong>L2 MAC/OUI discovery</strong>, and <strong>subnet scanning</strong>.
+        Practical Nmap workflows for verifying firewall/load-balancer reachability, inspecting TLS ciphers and
+        certificates, identifying machine OS stacks, and discovering L2 MAC/OUI vendors.
       </p>
     </div>
   </header>
 
   <main class="container">
-    <h2>1. Service &amp; Port Troubleshooting (<code>open</code> vs. <code>filtered</code> vs. <code>closed</code>)</h2>
-    <p class="muted">
-      By default, Nmap runs host discovery (ICMP echo, TCP SYN 443, TCP ACK 80, ICMP timestamp) before port scanning.
-      Use <code>-Pn</code> to skip discovery when firewalls block pings, <code>--reason</code> to see the exact packet
-      that determined each state, and <code>--traceroute</code> to map intermediary hops.
-    </p>
-    <pre>
-# TCP SYN scan (half-open, requires root/Admin + Npcap) with version detection &amp; reason
-nmap -sS -sV -Pn --reason --traceroute -p 22,80,443,1521,2049,8080,8443 10.20.14.11
-
-# TCP Connect scan (unprivileged fallback, completes full 3-way handshake)
-nmap -sT -Pn -p 443,8443 198.51.100.45
-
-# UDP scan (DNS, NTP, SNMP, Syslog — slow due to OS ICMP rate-limiting)
-nmap -sU --reason -p 53,123,161,514 10.10.2.10
-    </pre>
+    <h2>1. Essential Troubleshooting Flags</h2>
     <table>
-      <thead><tr><th>State</th><th>What Nmap Saw</th><th>Network / Firewall Meaning</th></tr></thead>
+      <thead>
+        <tr>
+          <th>Flag</th>
+          <th>Purpose</th>
+          <th>When to Use</th>
+        </tr>
+      </thead>
       <tbody>
-        <tr><td><code>open</code></td><td><code>SYN-ACK</code> received (or valid UDP reply)</td><td>Port is reachable and a daemon is listening.</td></tr>
-        <tr><td><code>closed</code></td><td><code>RST</code> (TCP) or <code>ICMP Port Unreachable</code> (UDP)</td><td>Host is reachable, but no process is bound to that port.</td></tr>
-        <tr style="background: rgba(255, 107, 107, 0.12); color: #ff6b6b;"><td><code style="color: #ff6b6b;">filtered</code></td><td>No reply or <code>ICMP Admin Prohibited</code></td><td><strong>Firewall/ACL is silently dropping or rejecting packets.</strong></td></tr>
-        <tr><td><code>open|filtered</code></td><td>No UDP reply after retransmissions</td><td>Common on UDP; use <code>-sUV</code> or protocol NSE scripts to disambiguate.</td></tr>
+        <tr>
+          <td><code>-Pn -sS --reason</code></td>
+          <td>TCP SYN scan skipping ping</td>
+          <td>Verify whether a firewall/ACL is permitting (<code>syn-ack</code>), resetting (<code>reset</code>), or dropping (<code>no-response</code>) traffic.</td>
+        </tr>
+        <tr>
+          <td><code>-sV --script ssl-enum-ciphers,ssl-cert</code></td>
+          <td>TLS &amp; certificate inspection</td>
+          <td>Check supported TLS versions, cipher grades, SAN/CN, and expiration without a browser.</td>
+        </tr>
+        <tr>
+          <td><code>-O --osscan-guess -A -T4</code></td>
+          <td>OS fingerprinting + aggressive scan</td>
+          <td>Identify unknown appliances/gateways via TCP/IP stack quirks, service banners, and traceroute.</td>
+        </tr>
+        <tr>
+          <td><code>-sn</code></td>
+          <td>Local L2 ARP discovery</td>
+          <td>Fast MAC + IEEE OUI vendor lookup on the local broadcast domain.</td>
+        </tr>
       </tbody>
     </table>
 
-    <h2>2. TLS &amp; Certificate Inspection</h2>
-    <p class="muted">
-      <code>ssl-enum-ciphers</code> grades cipher suites (<code>A</code>–<code>F</code>, modeled on Qualys SSL Labs),
-      <code>ssl-cert</code> extracts Subject/Issuer/SAN/validity dates (pass <code>--script-args ssl-cert.sni=host</code>
-      when targeting a VIP by IP), <code>ssl-heartbleed</code> tests CVE-2014-0160, and <code>ssl-poodle</code> tests CVE-2014-3566.
+    <h2>2. OS Scan Sample (<code>nmap -O --osscan-guess -A -T4 192.168.0.1</code>)</h2>
+    <p>
+      Example output from scanning a local gateway/router, showing open ports, TLS certificate CN/SAN,
+      MAC/OUI vendor, and aggressive OS fingerprinting:
     </p>
-    <pre>
-# Enumerate TLS versions/ciphers, inspect cert, and check DH params, Heartbleed, and POODLE
-nmap -sV --script ssl-enum-ciphers,ssl-cert,ssl-dh-params,ssl-heartbleed,ssl-poodle -p 443,8443 198.51.100.45
-    </pre>
-    <p><strong>Sample Output (<code>www.slashdot.org</code>):</strong></p>
-    <pre>
-nmap -sV --script ssl-enum-ciphers,ssl-cert,ssl-dh-params,ssl-heartbleed,ssl-poodle -p 443,8443 www.slashdot.org
-Starting Nmap 7.94 ( https://nmap.org ) at 2026-12-30 08:14 Central Standard Time
-Nmap scan report for www.slashdot.org (104.18.4.215)
-Host is up (0.013s latency).
-Other addresses for www.slashdot.org (not scanned): 104.18.5.215
-
-PORT     STATE SERVICE  VERSION
-443/tcp  open  ssl/http Cloudflare http proxy
-| ssl-cert: Subject: commonName=slashdot.org
-| Subject Alternative Name: DNS:*.p.slashdot.org, DNS:*.slashdot.org, DNS:slashdot.org
-| Issuer: commonName=YE2/organizationName=Let's Encrypt/countryName=US
-| Public Key type: ec
-| Public Key bits: 256
-| Signature Algorithm: ecdsa-with-SHA384
-| Not valid before: 2026-10-29T12:38:26
-| Not valid after:  2027-01-27T12:38:25
-| MD5:   9ee3:fe9d:77fe:06fd:b538:1059:b5c6:6924
-|_SHA-1: 37e1:76b5:2790:3d29:a74a:9508:0b79:9e51:e1f2:6357
-|_http-server-header: cloudflare
-| ssl-enum-ciphers:
-|   TLSv1.2:
-|     ciphers:
-|       TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 (ecdh_x25519) - A
-|       TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256 (ecdh_x25519) - A
-|       TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 (ecdh_x25519) - A
-|       TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 (ecdh_x25519) - A
-|       TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256 (ecdh_x25519) - A
-|       TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (ecdh_x25519) - A
-|     compressors:
-|       NULL
-|     cipher preference: server
-|   TLSv1.3:
-|     ciphers:
-|       TLS_AKE_WITH_AES_128_GCM_SHA256 (ecdh_x25519) - A
-|       TLS_AKE_WITH_AES_256_GCM_SHA384 (ecdh_x25519) - A
-|       TLS_AKE_WITH_CHACHA20_POLY1305_SHA256 (ecdh_x25519) - A
-|     cipher preference: client
-|_  least strength: A
-8443/tcp open  ssl/http Cloudflare http proxy
-| ssl-cert: Subject: commonName=slashdot.org
-| Subject Alternative Name: DNS:*.p.slashdot.org, DNS:*.slashdot.org, DNS:slashdot.org
-| Issuer: commonName=YE2/organizationName=Let's Encrypt/countryName=US
-| Public Key type: ec
-| Public Key bits: 256
-| Signature Algorithm: ecdsa-with-SHA384
-| Not valid before: 2026-10-29T12:38:26
-| Not valid after:  2027-01-27T12:38:25
-| MD5:   9ee3:fe9d:77fe:06fd:b538:1059:b5c6:6924
-|_SHA-1: 37e1:76b5:2790:3d29:a74a:9508:0b79:9e51:e1f2:6357
-|_http-server-header: cloudflare
-| ssl-enum-ciphers:
-|   TLSv1.2:
-|     ciphers:
-|       TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 (ecdh_x25519) - A
-|       TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256 (ecdh_x25519) - A
-|       TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 (ecdh_x25519) - A
-|       TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 (ecdh_x25519) - A
-|       TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256 (ecdh_x25519) - A
-|       TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (ecdh_x25519) - A
-|     compressors:
-|       NULL
-|     cipher preference: server
-|   TLSv1.3:
-|     ciphers:
-|       TLS_AKE_WITH_AES_128_GCM_SHA256 (ecdh_x25519) - A
-|       TLS_AKE_WITH_AES_256_GCM_SHA384 (ecdh_x25519) - A
-|       TLS_AKE_WITH_CHACHA20_POLY1305_SHA256 (ecdh_x25519) - A
-|     cipher preference: client
-|_  least strength: A
-
-Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
-Nmap done: 1 IP address (1 host up) scanned in 29.97 seconds
-    </pre>
-
-    <h2>3. Machine OS Identification &amp; L2 MAC / OUI Discovery</h2>
-    <p class="muted">
-      <code>-O</code> fingerprints the TCP/IP stack against <code>nmap-os-db</code> (needs at least one open and one closed TCP port);
-      <code>--osscan-guess</code> makes closer matches when confidence is low. On a local L2 broadcast domain, <code>-sn -PR</code>
-      uses ARP to bypass host firewalls and return MAC addresses with IEEE OUI vendor lookups.
-    </p>
-    <pre>
-# OS fingerprinting + aggressive service/script detection
-nmap -O --osscan-guess -A -T4 10.20.14.11
-
-# L2 ARP ping on local subnet (reveals MAC address + OUI manufacturer)
-nmap -sn -PR 10.20.14.0/24
-
-# List local interfaces and routes Nmap sees
-nmap --iflist
-    </pre>
-
-    <h2>4. Subnet Scanning, Timing Templates &amp; XML Output</h2>
-    <pre>
-# Fast host discovery without DNS resolution, saving all formats (.nmap, .gnmap, .xml)
-nmap -sn -n -PE -PS22,80,443 -T4 -oA subnet_10_20_14 10.20.14.0/24
-
-# Stream XML directly to stdout for piping into Python/PowerShell automation
-nmap -sn -n -T4 -oX - 10.20.14.0/24
-    </pre>
-    <table>
-      <thead><tr><th>Template</th><th>Name</th><th>Behavior &amp; When to Use</th></tr></thead>
-      <tbody>
-        <tr><td><code>-T0</code> / <code>-T1</code></td><td>Paranoid / Sneaky</td><td>Serialized probes with long delays for IDS evasion (extremely slow).</td></tr>
-        <tr><td><code>-T2</code></td><td>Polite</td><td>Slows down to reduce bandwidth and avoid overloading fragile devices.</td></tr>
-        <tr><td><code>-T3</code></td><td>Normal</td><td>Default dynamic timing; balanced for general use.</td></tr>
-        <tr><td><code>-T4</code></td><td>Aggressive</td><td>Fast; assumes a reliable LAN/WAN (recommended for most modern networks).</td></tr>
-        <tr><td><code>-T5</code></td><td>Insane</td><td>Maximum speed; may miss ports on congested or rate-limited links.</td></tr>
-      </tbody>
-    </table>
+    <pre><code>Nmap scan report for 192.168.0.1
+Host is up (0.00061s latency).
+Not shown: 996 closed tcp ports (reset)
+PORT     STATE SERVICE        VERSION
+53/tcp   open  tcpwrapped
+80/tcp   open  http           BusyBox http 1.19.4
+443/tcp  open  ssl/tcpwrapped
+| ssl-cert: Subject: commonName=tplinkwifi.net
+| Subject Alternative Name: DNS:tplinkwifi.net
+1900/tcp open  upnp           MiniUPnP 2.2.2 (UPnP 1.1)
+MAC Address: 68:7F:F0:76:A7:CA (TP-Link Limited)
+Aggressive OS guesses: OpenWrt 0.9 - 7.09 (Linux 2.4.30 - 2.4.34) (97%), DD-WRT v24-sp1 (Linux 2.4.36) (96%)
+Network Distance: 1 hop
+Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel</code></pre>
 
     <footer>
-      Part of the <a href="index.html#modules">network-lexicon</a> knowledge base.
+      Part of the <a href="index.html">network-lexicon</a> knowledge base &middot;
+      Companion skill: <a href="https://github.com/christopherwhull/nmap-troubleshooting" target="_blank" rel="noopener">nmap-troubleshooting</a>
     </footer>
   </main>
 </body>
