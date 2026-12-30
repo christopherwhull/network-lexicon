@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SolarWinds Orion SWIS Schema: Nodes, Interfaces &amp; IPs — network-lexicon</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --panel-2: #19223c;
+      --border: #263253;
+      --text: #e6ecff;
+      --muted: #9aa8cc;
+      --accent: #4ea1ff;
+      --accent-2: #38d9a9;
+      --warn: #ffb84d;
+      --danger: #ff6b6b;
+      --code-bg: #090d1a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 16, 32, 0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 58px;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.2px; color: #fff; }
+    .brand span { color: var(--accent-2); }
+    .nav-links { display: flex; gap: 18px; font-size: 0.92rem; }
+    .hero {
+      padding: 48px 0 32px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: rgba(78, 161, 255, 0.14); color: var(--accent);
+      border: 1px solid rgba(78, 161, 255, 0.35);
+      font-size: 0.8rem; font-weight: 600; margin-bottom: 12px;
+    }
+    h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 12px; }
+    h2 { font-size: 1.4rem; margin: 36px 0 12px; color: #fff; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    h3 { font-size: 1.1rem; margin: 22px 0 8px; color: var(--accent-2); }
+    p { margin: 0 0 14px; color: var(--text); }
+    .muted { color: var(--muted); }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 18px 20px; margin: 18px 0;
+    }
+    .callout {
+      border-left: 4px solid var(--warn);
+      background: rgba(255, 184, 77, 0.08);
+      padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 18px 0;
+    }
+    .callout strong { color: var(--warn); }
+    pre {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px 16px; overflow-x: auto;
+      font-size: 0.88rem; line-height: 1.5; color: #d6e4ff;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+    table {
+      width: 100%; border-collapse: collapse; margin: 18px 0;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    th, td {
+      padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border);
+      vertical-align: top; font-size: 0.92rem;
+    }
+    th { background: var(--panel-2); color: #fff; font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    ul { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    footer {
+      margin-top: 48px; padding: 24px 0 40px;
+      border-top: 1px solid var(--border); color: var(--muted); font-size: 0.88rem;
+    }
+  </style>
+  <link rel="stylesheet" href="./site-nav.css" />
+</head>
+<body>
+  <nav class="site-nav" aria-label="Site">
+    <div class="container inner">
+      <a class="brand" href="./index.html">network-<span>lexicon</span></a>
+      <div class="menus">
+        <a href="./index.html">Home</a>
+        <details name="site-menu"><summary>Reference</summary><div class="menu">
+          <a href="./index.html#explorer">KB Explorer</a>
+          <a href="./index.html#guides">All Guides</a>
+          <a href="./index.html#modules">Reference Modules</a>
+          <a href="./index.html#tools">Python CLI Tools</a>
+        </div></details>
+        <details name="site-menu"><summary>Troubleshooting</summary><div class="menu">
+          <a href="./three-tier-app-troubleshooting.html">3-Tier App Troubleshooting</a>
+          <a href="./firewall-packet-flow.html">Packet Flow Through a Firewall</a>
+          <a href="./wireshark-column-layouts.html">Wireshark Column Layouts</a>
+          <a href="./common-network-skills.html">Common Network Skills</a>
+        </div></details>
+        <details name="site-menu" class="here"><summary>Architecture &amp; Ops</summary><div class="menu">
+          <a href="./network-cmdb.html">Network CMDB Schema</a>
+          <a href="./solarwinds-orion-schema.html" aria-current="page">SolarWinds Orion SWIS Schema</a>
+          <a href="./self-documenting-network.html">Self-Documenting Network</a>
+        </div></details>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="hero">
+      <span class="badge">SolarWinds SWIS / SWQL</span>
+      <h1>SolarWinds Orion Schema: Nodes, Interfaces &amp; IPs</h1>
+      <p class="muted">Reference schema for <code>Orion.Nodes</code>, <code>Orion.NPM.Interfaces</code>, and <code>Orion.NodeIPAddresses</code>—how polling IPs, secondary IPs, SVIs, Loopbacks, and VIPs join cleanly in SWQL.</p>
+    </section>
+
+    <h2>1. <code>Orion.Nodes</code> (Primary Managed Devices)</h2>
+    <p><code>Orion.Nodes</code> stores one row per managed network device, server, or appliance. Its <code>IPAddress</code> column holds only the single <em>polling/management</em> IP.</p>
+    <table>
+      <thead>
+        <tr><th>Column</th><th>Type</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>NodeID</code></td><td>Int32 (PK)</td><td>Unique Orion node identifier.</td></tr>
+        <tr><td><code>Caption</code></td><td>String</td><td>Display name in Orion (usually hostname or FQDN).</td></tr>
+        <tr><td><code>IPAddress</code></td><td>String</td><td>Primary polling/management IP address.</td></tr>
+        <tr><td><code>IPAddressType</code></td><td>String</td><td><code>IPv4</code> or <code>IPv6</code>.</td></tr>
+        <tr><td><code>DNS</code></td><td>String</td><td>Resolved DNS name.</td></tr>
+        <tr><td><code>SysName</code></td><td>String</td><td>SNMP <code>sysName</code> reported by the device.</td></tr>
+        <tr><td><code>Vendor</code></td><td>String</td><td>Device vendor (e.g., <code>Cisco</code>, <code>F5 Networks</code>, <code>Juniper</code>).</td></tr>
+        <tr><td><code>MachineType</code></td><td>String</td><td>Hardware model or OS family (e.g., <code>Cisco Catalyst 9300</code>).</td></tr>
+        <tr><td><code>Status</code></td><td>Int32</td><td>Numeric status (<code>1</code>=Up, <code>2</code>=Down, <code>3</code>=Warning, <code>9</code>=Unmanaged, <code>14</code>=Critical).</td></tr>
+        <tr><td><code>EngineID</code></td><td>Int32</td><td>Polling engine ID managing the node.</td></tr>
+        <tr><td><code>Location</code></td><td>String</td><td>SNMP <code>sysLocation</code>.</td></tr>
+        <tr><td><code>ObjectSubType</code></td><td>String</td><td>Polling method (<code>SNMP</code>, <code>ICMP</code>, <code>WMI</code>, <code>Agent</code>).</td></tr>
+      </tbody>
+    </table>
+
+    <h2>2. <code>Orion.NPM.Interfaces</code> (Physical &amp; Logical Interfaces)</h2>
+    <p><code>Orion.NPM.Interfaces</code> stores monitored interfaces discovered on each node.</p>
+    <table>
+      <thead>
+        <tr><th>Column</th><th>Type</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>InterfaceID</code></td><td>Int32 (PK)</td><td>Unique Orion interface identifier.</td></tr>
+        <tr><td><code>NodeID</code></td><td>Int32 (FK)</td><td>References <code>Orion.Nodes.NodeID</code>.</td></tr>
+        <tr><td><code>InterfaceIndex</code></td><td>Int32</td><td>SNMP <code>ifIndex</code> (unique per <code>NodeID</code>, not globally unique).</td></tr>
+        <tr><td><code>InterfaceName</code></td><td>String</td><td>Short interface name (e.g., <code>Gi1/0/1</code>, <code>Vlan100</code>, <code>Loopback0</code>).</td></tr>
+        <tr><td><code>Caption</code></td><td>String</td><td>Full Orion interface caption (often <code>InterfaceName - Alias</code>).</td></tr>
+        <tr><td><code>Alias</code></td><td>String</td><td>SNMP <code>ifAlias</code> / interface description.</td></tr>
+        <tr><td><code>MAC</code></td><td>String</td><td>Layer 2 MAC address.</td></tr>
+        <tr><td><code>Speed</code></td><td>Int64</td><td>Interface speed in bps (<code>ifSpeed</code> / <code>ifHighSpeed</code>).</td></tr>
+        <tr><td><code>MTU</code></td><td>Int32</td><td>Interface MTU in bytes.</td></tr>
+        <tr><td><code>AdminStatus</code></td><td>Int32</td><td>Administrative status (<code>1</code>=Up, <code>2</code>=Down, <code>3</code>=Testing).</td></tr>
+        <tr><td><code>OperStatus</code></td><td>Int32</td><td>Operational status (<code>1</code>=Up, <code>2</code>=Down, <code>3</code>=Testing, <code>4</code>=Unknown, <code>5</code>=Dormant).</td></tr>
+        <tr><td><code>TypeDescription</code></td><td>String</td><td>Interface media/type description (e.g., <code>Ethernet</code>, <code>L3IPVLAN</code>, <code>SoftwareLoopback</code>).</td></tr>
+      </tbody>
+    </table>
+
+    <h2>3. <code>Orion.NodeIPAddresses</code> (All Bound IPs)</h2>
+    <p><code>Orion.NodeIPAddresses</code> records every IP address discovered on a node—including secondary interface IPs, VLAN SVIs, Loopbacks, and F5/load-balancer VIPs or Self-IPs.</p>
+    <table>
+      <thead>
+        <tr><th>Column</th><th>Type</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>NodeID</code></td><td>Int32 (FK)</td><td>References <code>Orion.Nodes.NodeID</code>.</td></tr>
+        <tr><td><code>InterfaceIndex</code></td><td>Int32</td><td>SNMP <code>ifIndex</code> of the interface hosting this IP.</td></tr>
+        <tr><td><code>IPAddress</code></td><td>String</td><td>IPv4 or IPv6 address.</td></tr>
+        <tr><td><code>SubnetMask</code></td><td>String</td><td>Subnet mask (e.g., <code>255.255.255.0</code>).</td></tr>
+        <tr><td><code>IPAddressType</code></td><td>String</td><td><code>IPv4</code> or <code>IPv6</code>.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <strong>Mapping Secondary IPs, SVIs, Loopbacks &amp; VIPs:</strong>
+      Join <code>Orion.NodeIPAddresses</code> to <code>Orion.NPM.Interfaces</code> on <strong>both</strong> <code>NodeID</code> and <code>InterfaceIndex</code>. Use a <code>LEFT JOIN</code> to <code>Orion.NPM.Interfaces</code> because Loopbacks, VIPs, or unmonitored interfaces can appear in <code>Orion.NodeIPAddresses</code> without a corresponding monitored row in <code>Orion.NPM.Interfaces</code>.
+    </div>
+
+    <h2>4. Exact SWQL <code>JOIN</code> Query</h2>
+    <pre>SELECT
+    n.NodeID,
+    n.Caption AS NodeCaption,
+    n.IPAddress AS PollingIP,
+    n.Vendor,
+    n.MachineType,
+    n.Status AS NodeStatus,
+    ip.IPAddress AS BoundIP,
+    ip.SubnetMask,
+    ip.IPAddressType,
+    ip.InterfaceIndex,
+    i.InterfaceID,
+    i.InterfaceName,
+    i.Caption AS InterfaceCaption,
+    i.Alias,
+    i.MAC,
+    i.Speed,
+    i.MTU,
+    i.AdminStatus,
+    i.OperStatus,
+    i.TypeDescription
+FROM Orion.Nodes n
+JOIN Orion.NodeIPAddresses ip
+    ON n.NodeID = ip.NodeID
+LEFT JOIN Orion.NPM.Interfaces i
+    ON ip.NodeID = i.NodeID
+   AND ip.InterfaceIndex = i.InterfaceIndex
+ORDER BY n.Caption, ip.InterfaceIndex, ip.IPAddress</pre>
+
+    <footer>
+      Part of the <a href="index.html">network-lexicon</a> knowledge base.
+    </footer>
+  </main>
+  <script src="./site-nav.js"></script>
+</body>
+</html>
