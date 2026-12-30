@@ -316,7 +316,7 @@ Firewall rule toward the servers must allow:
   AutoMap    -> .2, .3 (monitors) and .5 (users)
   SNAT pool  -> .2, .3 (monitors) and .21, .22 (users)
     </pre>
-    <p><strong>Which to use:</strong> start with AutoMap for small, low-volume virtual servers. Use a SNAT pool when any of these is true:</p>
+    <p><strong>Which to use:</strong> start with AutoMap for small, low-volume virtual servers—<strong>or don't ever use AutoMap and it will never be a problem</strong>. Always use a <strong>SNAT Pool</strong> (and add a SNAT Pool IP whenever you double server count), especially when any of these is true:</p>
     <ul>
       <li>Open connections to one server could approach 64,000.</li>
       <li>Firewall rules or logs need to tell applications apart.</li>
