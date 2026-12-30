@@ -324,6 +324,15 @@ dig @10.10.1.10 _kerberos._tcp.corp.local SRV +short
       <li><a href="./index.html#tcp-netstat">TCP Handshake &amp; netstat Reference</a> &mdash; Interactive state machine and socket state reference.</li>
     </ul>
 
+    <h2>6. OpenSSL Connect Test &amp; Self-Signed Certificate</h2>
+    <pre>
+# 1. Quick TLS connect test (with SNI and full cert chain)
+openssl s_client -connect app.example.com:443 -servername app.example.com -showcerts &lt;/dev/null
+
+# 2. Create a quick self-signed certificate (for lab / F5 / nginx testing)
+openssl req -x509 -newkey rsa:2048 -keyout key.pem -out cert.pem -sha256 -days 365 -nodes -subj "/CN=app.example.com" -addext "subjectAltName=DNS:app.example.com"
+    </pre>
+
     <footer>
       Part of the <a href="index.html">network-lexicon</a> knowledge base.
     </footer>
