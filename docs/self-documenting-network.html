@@ -186,6 +186,34 @@ python scripts/hostname_gen.py NA AUS CORE 1 --domain corp.local
     </div>
   </section>
 
+  <section id="cdp-lldp-security-debate">
+    <div class="container">
+      <h2>4. CDP / LLDP Everywhere Internally (The Security Debate)</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>The Security Objection</h3>
+          <p>
+            Auditors often flag CDP/LLDP as <strong>"information disclosure"</strong> because frames advertise the switch
+            hostname, management IP, OS version, and native VLAN.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Why NetOps Keeps It Enabled Internally</h3>
+          <p>
+            CDP (<code>01:00:0c:cc:cc:cc</code>) and LLDP (<code>01:80:c2:00:00:0e</code>) are <strong>L2-only, non-routable
+            multicast</strong>—frames never cross a Layer 3 boundary. An attacker on the wire already has L2 access.
+            Meanwhile, VoIP/PoE+ (<code>LLDP-MED</code>), wireless APs, ESXi/hypervisors, and automated L1/L2 topology
+            discovery (<code>show cdp neighbors</code> / <code>network-discovery</code>) depend on it.
+          </p>
+        </div>
+      </div>
+      <p style="color:var(--muted); margin-top:14px;">
+        <strong>The Actual Boundary:</strong> Disable CDP/LLDP on <strong>external/untrusted ISP and DMZ edge ports</strong>
+        (<code>no cdp enable</code> / <code>no lldp transmit</code>), and keep it enabled everywhere internally.
+      </p>
+    </div>
+  </section>
+
   <footer>
     <div class="container">
       <a href="./index.html#network-hygiene">&larr; Back to network-lexicon</a> ·
