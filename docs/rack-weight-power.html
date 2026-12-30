@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rack Weight &amp; Power Limits — network-lexicon</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --panel-2: #19223c;
+      --border: #263253;
+      --text: #e6ecff;
+      --muted: #9aa8cc;
+      --accent: #4ea1ff;
+      --accent-2: #38d9a9;
+      --warn: #ffb84d;
+      --danger: #ff6b6b;
+      --code-bg: #090d1a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 16, 32, 0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 58px;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.2px; color: #fff; }
+    .brand span { color: var(--accent-2); }
+    .nav-links { display: flex; gap: 18px; font-size: 0.92rem; }
+    .hero {
+      padding: 48px 0 32px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: rgba(78, 161, 255, 0.14); color: var(--accent);
+      border: 1px solid rgba(78, 161, 255, 0.35);
+      font-size: 0.8rem; font-weight: 600; margin-bottom: 12px;
+    }
+    h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 12px; }
+    h2 { font-size: 1.4rem; margin: 36px 0 12px; color: #fff; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    h3 { font-size: 1.1rem; margin: 22px 0 8px; color: var(--accent-2); }
+    p { margin: 0 0 14px; color: var(--text); }
+    .muted { color: var(--muted); }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 18px 20px; margin: 18px 0;
+    }
+    .callout {
+      border-left: 4px solid var(--warn);
+      background: rgba(255, 184, 77, 0.08);
+      padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 18px 0;
+    }
+    .callout strong { color: var(--warn); }
+    pre {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px 16px; overflow-x: auto;
+      font-size: 0.88rem; line-height: 1.5; color: #d6e4ff;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+    table {
+      width: 100%; border-collapse: collapse; margin: 18px 0;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    th, td {
+      padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border);
+      vertical-align: top; font-size: 0.92rem;
+    }
+    th { background: var(--panel-2); color: #fff; font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    ul { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    footer {
+      margin-top: 48px; padding: 24px 0 40px;
+      border-top: 1px solid var(--border); color: var(--muted); font-size: 0.88rem;
+    }
+  </style>
+  <link rel="stylesheet" href="./site-nav.css" />
+</head>
+<body>
+  <nav class="site-nav" aria-label="Site">
+    <div class="container inner">
+      <a class="brand" href="./index.html">network-<span>lexicon</span></a>
+      <div class="menus">
+        <a href="./index.html">Home</a>
+        <details name="site-menu"><summary>Reference</summary><div class="menu">
+          <a href="./index.html#explorer">KB Explorer</a>
+          <a href="./index.html#guides">All Guides</a>
+          <a href="./index.html#modules">Reference Modules</a>
+          <a href="./index.html#tcp-netstat">TCP Handshake &amp; netstat</a>
+          <a href="./index.html#transport-addressing">Unicast / Anycast &amp; IP / UDP / TCP</a>
+          <a href="./index.html#packet-headers">Packet Header Layouts</a>
+          <a href="./index.html#multicast">Multicast, PIM &amp; IGMP</a>
+          <a href="./index.html#qos-tagging">QoS: DSCP, CoS &amp; EXP</a>
+          <a href="./index.html#ntp-time">NTP &amp; Time</a>
+          <a href="./index.html#keepalives">Keepalives</a>
+          <a href="./index.html#ttl-guide">TTL &amp; DNS Cache</a>
+          <a href="./index.html#f5-iquery">F5 iQuery</a>
+          <a href="./index.html#unix-tcp-tuning">OS TCP Tuning</a>
+          <a href="./index.html#reserved-ranges">Reserved IP Ranges</a>
+          <a href="./index.html#buffers-llq">Buffers &amp; Priority Queues</a>
+          <a href="./index.html#app-library">Application Dictionary</a>
+          <a href="./index.html#network-hygiene">PTR Hygiene &amp; IPAM</a>
+          <a href="./index.html#tools">Python CLI Tools</a>
+        </div></details>
+        <details name="site-menu"><summary>Troubleshooting</summary><div class="menu">
+          <a href="./three-tier-app-troubleshooting.html">3-Tier App Troubleshooting</a>
+          <a href="./firewall-packet-flow.html">Packet Flow Through a Firewall</a>
+          <a href="./common-network-skills.html">Common Network Skills</a>
+          <a href="./siem-logging-equalizer.html">SIEM &amp; Logging as Equalizers</a>
+          <a href="./why-network-fixes-everything.html">Why the Network Team Fixes Everything</a>
+        </div></details>
+        <details name="site-menu"><summary>Protocols</summary><div class="menu">
+          <a href="./arp-and-gratuitous-arp.html">ARP, Gratuitous ARP &amp; NDP</a>
+          <a href="./icmp-redirects.html">ICMP Redirects</a>
+          <a href="./mss-jumbo-frames.html">MSS &amp; Jumbo Frames</a>
+          <a href="./nfsv3-ports-firewalls.html">NFSv3, Low Ports &amp; Firewalls</a>
+        </div></details>
+        <details name="site-menu"><summary>F5</summary><div class="menu">
+          <a href="./f5-big-ip.html">F5 Knowledge Base</a>
+          <a href="./f5-big-ip.html#virtual-servers">Virtual Server Types</a>
+          <a href="./f5-big-ip.html#snat">SNAT, AutoMap &amp; SNAT Pools</a>
+          <a href="./f5-big-ip.html#snat-pool-vs-automap">SNAT Pools vs. AutoMap Self IPs</a>
+          <a href="./f5-big-ip.html#pools">Pools &amp; Load Balancing</a>
+          <a href="./f5-big-ip.html#monitors">Health Monitors</a>
+          <a href="./f5-big-ip.html#tcp-profiles">TCP Profiles &amp; Timeouts</a>
+          <a href="./f5-big-ip.html#ha">High Availability</a>
+          <a href="./f5-big-ip.html#apm-vpn">APM &amp; VPN Sessions</a>
+          <a href="./f5-big-ip.html#ucs-backup">Config Backups Without BIG-IQ</a>
+          <a href="./f5-big-ip.html#sort">Using sort on Logs &amp; Connections</a>
+          <a href="./f5-big-ip.html#f5-triage">Troubleshooting Order</a>
+          <a href="./firewall-packet-flow.html#f5-big-ip">Flow Through LTM &amp; WAF</a>
+          <a href="./index.html#f5-iquery">iQuery, GTM &amp; LTM</a>
+          <a href="./index.html#proxy-correlation">Matching Flows Across Proxies</a>
+        </div></details>
+        <details name="site-menu" class="here"><summary>Operations</summary><div class="menu">
+          <a href="./network-cmdb.html">Network CMDB Schema</a>
+          <a href="./self-documenting-network.html">Self-Documenting Network</a>
+          <a href="./loopback-telemetry.html">Loopback Telemetry</a>
+          <a href="./passive-optical-tap.html">Passive Optical TAPs</a>
+          <a href="./rack-weight-power.html" aria-current="page">Rack Weight &amp; Power</a>
+          <a href="./cable-headend-drop-insert.html">Cable Headend Drop &amp; Insert</a>
+        </div></details>
+        <a href="https://github.com/christopherwhull/network-lexicon">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <span class="badge">Racks, Power &amp; Cooling</span>
+      <h1>Rack Weight &amp; Power Limits</h1>
+      <p class="muted">
+        A standard 42U floor-standing rack typically holds 2,000 to 3,000 lbs and is fed for 5 to 10 kW.
+        The frame sets the weight limit. The circuits, and then the cooling, set the power limit.
+      </p>
+      <p><a href="#weight">Weight</a> &middot; <a href="#power">Power</a> &middot; <a href="#redundancy">A+B feeds</a> &middot; <a href="#cooling">Cooling</a> &middot; <a href="#checklist">Checklist</a></p>
+    </div>
+  </header>
+
+  <main class="container">
+    <h2 id="weight">1. Weight</h2>
+    <p>
+      <strong>Static load</strong> is a rack standing still on its leveling feet. <strong>Dynamic load</strong> is a rack rolling on its casters, and is always lower.
+    </p>
+    <table>
+      <thead><tr><th>Rack Type</th><th>Typical Static Load</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td><strong>4-post 42U enclosure</strong></td><td>2,000&ndash;3,000 lbs (900&ndash;1,360 kg)</td><td>1,500&ndash;2,250 lbs rolling. The empty cabinet adds 150&ndash;350 lbs</td></tr>
+        <tr><td><strong>2-post open relay rack</strong></td><td>800&ndash;1,500 lbs</td><td>Only when bolted to the floor</td></tr>
+        <tr><td><strong>Wall-mounted rack</strong> (6U&ndash;18U)</td><td>130&ndash;200 lbs</td><td>Depends on frame depth and what is behind the wall</td></tr>
+        <tr><td><strong>Heavy-duty / AI cabinet</strong></td><td>4,000&ndash;5,000+ lbs</td><td>Reinforced for batteries or liquid-cooled servers</td></tr>
+      </tbody>
+    </table>
+    <p>
+      These are typical ranges. Use the manufacturer's rating for your model. For example, the 42U
+      <a href="https://www.vertiv.com/en-us/products-catalog/facilities-enclosures-and-racks/racks-and-containment/vr3105/">Vertiv VR3105</a>
+      is rated for 3,000 lbs static and 2,250 lbs dynamic, and weighs 279 lbs empty.
+    </p>
+    <ul>
+      <li><strong>Shelves and rails hold far less than the frame,</strong> often 50&ndash;250 lbs each. Check their rating separately.</li>
+      <li><strong>Heaviest at the bottom.</strong> Put UPS units and batteries in the lowest rack units so the rack cannot tip.</li>
+      <li><strong>The floor has a limit too.</strong> Add the cabinet's own weight to the equipment, then check the raised-floor tile or slab rating with facilities.</li>
+    </ul>
+
+    <h2 id="power">2. Power</h2>
+    <p>
+      In the US, a continuous load may use only <strong>80%</strong> of the circuit breaker's rating (National Electrical Code).
+    </p>
+    <pre>
+Single-phase kW = volts x amps x 0.8 / 1000
+Three-phase kW  = volts x amps x 1.732 x 0.8 / 1000
+    </pre>
+    <table>
+      <thead><tr><th>Where</th><th>Circuit</th><th>Usable Power</th></tr></thead>
+      <tbody>
+        <tr><td>Small closet or home lab</td><td>120V / 15A</td><td>1.44 kW</td></tr>
+        <tr><td>Small closet or home lab</td><td>120V / 20A</td><td>1.92 kW</td></tr>
+        <tr><td><strong>Standard enterprise rack</strong></td><td>208V / 30A single-phase (L6-30)</td><td><strong>5.0 kW</strong></td></tr>
+        <tr><td>Higher-density enterprise</td><td>208V / 30A three-phase</td><td>8.6 kW</td></tr>
+        <tr><td>High density</td><td>208V / 50A three-phase</td><td>14.4 kW</td></tr>
+        <tr><td>High density</td><td>208V / 60A three-phase</td><td>17.3 kW</td></tr>
+      </tbody>
+    </table>
+    <p>
+      Each value is for <strong>one feed</strong>, and assumes a power factor near 1, which is normal for modern power supplies. Going past about 17 kW with
+      redundancy takes larger circuits, a higher voltage such as 415V three-phase, or more than one pair of feeds.
+    </p>
+
+    <h2 id="redundancy">3. A+B Feeds: Two Feeds Do Not Double the Power</h2>
+    <p>
+      With redundant power supplies, each feed must be able to carry the <strong>whole rack</strong> if the other fails. Two 5 kW feeds give you
+      <strong>5 kW</strong> of usable power, not 10.
+    </p>
+    <table>
+      <thead><tr><th>Rack Load on Two 5 kW Feeds</th><th>Normal</th><th>One Feed Fails</th></tr></thead>
+      <tbody>
+        <tr><td>4 kW</td><td>2 kW on each</td><td>4 kW on the other: <strong>OK</strong></td></tr>
+        <tr><td>7 kW</td><td>3.5 kW on each, looks fine</td><td>7 kW on the other: <strong>breaker trips, whole rack goes down</strong></td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <strong>This overload is invisible until a feed fails.</strong> Add the A and B readings together and compare the total with <em>one</em> feed's limit.
+      As a simple alarm, warn when either PDU passes 40% of its breaker rating.
+    </div>
+    <ul>
+      <li>Plug each device's two power supplies into <em>different</em> PDUs, fed from different upstream sources.</li>
+      <li>Devices with one power supply lose power with their feed. Use a rack transfer switch if they matter.</li>
+      <li>On three-phase PDUs, spread the load across phases. One phase can trip while the total still looks low.</li>
+    </ul>
+
+    <h2 id="cooling">4. Cooling</h2>
+    <p>
+      Nearly all the power a rack uses becomes heat: <code>1 kW = 3,412 BTU/hr</code>. A 5 kW rack needs about 17,000 BTU/hr of cooling, or 1.4 tons.
+    </p>
+    <p>
+      Ordinary room air conditioning usually struggles once a rack passes <strong>8&ndash;10 kW</strong>. Above that, plan for hot- or cold-aisle
+      containment or liquid cooling. Fill empty rack units with blanking panels so hot air does not loop back to the intakes.
+    </p>
+
+    <h2 id="checklist">5. Before You Add Equipment</h2>
+    <ol>
+      <li><strong>Weight:</strong> equipment + cabinet, against the rack's rating and the floor's.</li>
+      <li><strong>Power:</strong> measured A + B load, plus the new device, against one feed's usable power.</li>
+      <li><strong>PoE:</strong> for a switch, include the PoE it will deliver. A full PoE switch can draw several times its base power.</li>
+      <li><strong>Cooling:</strong> the new total in kW, against what the room can remove.</li>
+      <li><strong>Record it:</strong> rack position, weight, power draw, and A/B outlets in the <a href="./network-cmdb.html">CMDB</a>.</li>
+    </ol>
+    <p>Use measured load from the PDU when you can. Power supply nameplate ratings are maximums and usually far above real use.</p>
+    <p class="muted">
+      Planning guidance for US power. Have a licensed electrician confirm circuits, and facilities confirm floor loading.
+      Diagramming a rack? See the <a href="https://christopherwhull.github.io/cisco-visio-diagram-generator/">cisco-visio</a> rack elevations.
+    </p>
+
+    <footer>
+      Part of the <a href="index.html">network-lexicon</a> knowledge base.
+    </footer>
+  </main>
+  <script src="./site-nav.js"></script>
+</body>
+</html>
