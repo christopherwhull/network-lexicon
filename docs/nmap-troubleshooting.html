@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nmap Network Troubleshooting — network-lexicon</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --panel-2: #19223c;
+      --border: #263253;
+      --text: #e6ecff;
+      --muted: #9aa8cc;
+      --accent: #4ea1ff;
+      --accent-2: #38d9a9;
+      --warn: #ffb84d;
+      --code-bg: #090d1a;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    nav { position: sticky; top: 0; z-index: 20; background: rgba(11, 16, 32, 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+    nav .inner { display: flex; align-items: center; justify-content: space-between; height: 58px; }
+    .brand { font-weight: 700; font-size: 1.05rem; color: #fff; }
+    .brand span { color: var(--accent-2); }
+    .nav-links { display: flex; gap: 18px; font-size: 0.92rem; }
+    .hero { padding: 48px 0 32px; border-bottom: 1px solid var(--border); }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; background: rgba(78, 161, 255, 0.14); color: var(--accent); border: 1px solid rgba(78, 161, 255, 0.35); font-size: 0.8rem; font-weight: 600; margin-bottom: 12px; }
+    h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 12px; }
+    h2 { font-size: 1.4rem; margin: 36px 0 12px; color: #fff; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    p { margin: 0 0 14px; }
+    .muted { color: var(--muted); }
+    pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-size: 0.88rem; line-height: 1.5; color: #d6e4ff; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+    table { width: 100%; border-collapse: collapse; margin: 18px 0; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    th { background: var(--panel-2); color: #fff; font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    footer { margin-top: 48px; padding: 24px 0 40px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container inner">
+      <a class="brand" href="index.html">network-<span>lexicon</span></a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="common-network-skills.html">Common Network Skills</a>
+        <a href="wireshark-column-layouts.html">Wireshark</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <span class="badge">Sub-Skill: nmap-troubleshooting</span>
+      <h1>Nmap Network Troubleshooting</h1>
+      <p class="muted">
+        Practical Nmap workflows for <strong>service/port reachability</strong>, <strong>TLS &amp; certificate inspection</strong>,
+        <strong>OS fingerprinting</strong>, <strong>L2 MAC/OUI discovery</strong>, and <strong>subnet scanning</strong>.
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <h2>1. Service &amp; Port Troubleshooting (<code>open</code> vs. <code>filtered</code> vs. <code>closed</code>)</h2>
+    <pre>
+# TCP SYN scan (fast, requires root/Admin) with service version detection
+nmap -sS -sV -Pn -p 22,80,443,1521,2049,8080,8443 10.20.14.11
+
+# TCP Connect scan (no raw sockets needed)
+nmap -sT -Pn -p 443,8443 198.51.100.45
+
+# UDP scan (DNS, NTP, SNMP, Syslog)
+nmap -sU -p 53,123,161,514 10.10.2.10
+    </pre>
+    <table>
+      <thead><tr><th>State</th><th>What Nmap Saw</th><th>Network / Firewall Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>open</code></td><td><code>SYN-ACK</code> received</td><td>Port is reachable and a daemon is listening.</td></tr>
+        <tr><td><code>closed</code></td><td><code>RST</code> received</td><td>Host is reachable, but no process is bound to that port.</td></tr>
+        <tr><td><code>filtered</code></td><td>No reply or ICMP Admin Prohibited</td><td>Firewall/ACL is silently dropping or rejecting packets.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>2. TLS &amp; Certificate Inspection</h2>
+    <pre>
+# Enumerate supported TLS versions, cipher suites, and inspect certificate chain
+nmap --script ssl-enum-ciphers,ssl-cert,ssl-dh-params -p 443,8443 198.51.100.45
+    </pre>
+
+    <h2>3. Machine OS Identification &amp; L2 MAC / OUI Discovery</h2>
+    <pre>
+# OS fingerprinting + aggressive service/script detection
+nmap -O --osscan-guess -A 10.20.14.11
+
+# L2 ARP ping on local subnet (reveals MAC address + OUI manufacturer)
+nmap -sn -PR 10.20.14.0/24
+
+# List local interfaces and routes Nmap sees
+nmap --iflist
+    </pre>
+
+    <h2>4. Subnet Scanning &amp; XML/Grepable Output</h2>
+    <pre>
+# Fast host discovery without DNS resolution, saving all formats (.nmap, .gnmap, .xml)
+nmap -sn -n -PE -PS22,80,443 -T4 -oA subnet_10_20_14 10.20.14.0/24
+    </pre>
+
+    <footer>
+      Part of the <a href="index.html#modules">network-lexicon</a> knowledge base.
+    </footer>
+  </main>
+</body>
+</html>
