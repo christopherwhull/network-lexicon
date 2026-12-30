@@ -587,6 +587,21 @@ tmsh load sys ucs /shared/backup/&lt;file&gt;.ucs passphrase "&lt;passphrase&gt;
     <pre>
 ... | awk '{print $FIELD}' | sort | uniq -c | sort -rn | head -20
     </pre>
+    <h3><code>tmsh show sys connection</code> Column Reference (<code>$1</code>&ndash;<code>$7</code>)</h3>
+    <table>
+      <thead>
+        <tr><th><code>awk</code> Field</th><th>F5 Connection Field</th><th>Example</th><th>Meaning</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>$1</code></td><td><code>cs-client-addr:port</code></td><td><code>10.99.10.25:54312</code></td><td>Client-side source IP &amp; ephemeral port</td></tr>
+        <tr><td><code>$2</code></td><td><code>cs-server-addr:port</code></td><td><code>198.51.100.45:443</code></td><td>Client-side destination (Virtual Server VIP:port)</td></tr>
+        <tr><td><code>$3</code></td><td><code>ss-client-addr:port</code></td><td><code>10.20.14.5:54312</code></td><td>Server-side source (SNAT / AutoMap IP:port)</td></tr>
+        <tr><td><code>$4</code></td><td><code>ss-server-addr:port</code></td><td><code>10.20.14.11:8443</code></td><td>Server-side destination (Pool Member IP:port)</td></tr>
+        <tr><td><code>$5</code></td><td><code>protocol</code></td><td><code>tcp</code> / <code>udp</code></td><td>Layer 4 protocol</td></tr>
+        <tr><td><code>$6</code></td><td><code>idle-time</code></td><td><code>0</code> / <code>42</code></td><td>Seconds since last packet</td></tr>
+        <tr><td><code>$7</code></td><td><code>tmm</code> / <code>state</code></td><td><code>(tmm: 0) none</code></td><td>TMM core &amp; connection state</td></tr>
+      </tbody>
+    </table>
     <table>
       <thead><tr><th>Option</th><th>Meaning</th><th>Use For</th></tr></thead>
       <tbody>
