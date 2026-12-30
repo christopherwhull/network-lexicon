@@ -661,8 +661,8 @@ tmsh show net interface raw field-fmt | awk '/^net interface/ {i=$3} $1=="counte
 # Most frequent message IDs
 grep -oE '[0-9a-f]{8}:[0-7]:' /var/log/ltm | sort | uniq -c | sort -rn | head
 
-# Pool members that go down most often (flapping)
-grep '01070638' /var/log/ltm | grep -oE 'Pool [^ ]+ member [^ ]+' | sort | uniq -c | sort -rn | head
+# Pool members that go down most often (flapping, code 01070638)
+grep 'monitor status down' /var/log/ltm | grep -oE 'Pool [^ ]+ member [^ ]+' | sort | uniq -c | sort -rn | head
 
 # Messages per hour: when did it start?
 awk '{print $1, $2, substr($3,1,2) ":00"}' /var/log/ltm | uniq -c
