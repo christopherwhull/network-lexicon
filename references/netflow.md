@@ -36,3 +36,76 @@ Flow telemetry for traffic visibility, capacity planning, and security forensics
 | **Cisco ASA / FTD (NSEL)** | NetFlow Security Event Logging (exports flow-create, flow-teardown, flow-denied):<br/>`flow-export destination inside 10.10.100.30 2055`<br/>`class-map global_class` -> `policy-map global_policy` -> `flow-export event-type all destination 10.10.100.30` |
 | **Check Point (Gaia)** | Export via `cpconfig` / SmartConsole (*Logs & Masters -> NetFlow*): supports NetFlow v5/v9 & IPFIX over UDP `2055`/`4739` (`fw netflow` / `rad_netflow`). |
 | **F5 BIG-IP** | Uses **Analytics (AVR)** + **High-Speed Logging (HSL)** or **IPFIX** (`tmsh create sys log-config destination ipfix ...`) to stream L4/L7 flow & HTTP telemetry without impacting TMM. |
+
+---
+
+## 4. NetFlow / IPFIX Configuration Examples on L3 Interfaces
+
+### Cisco IOS-XE (Flexible NetFlow)
+```ios
+flow record REC_IPV4
+ match ipv4 source address
+ match ipv4 destination address
+ match ipv4 protocol
+ match transport source-port
+ match transport destination-port
+ match interface input
+ collect counter bytes long
+ collect counter packets long
+ collect timestamp sys-uptime first
+ collect timestamp sys-uptime last
+
+flow exporter EXP_COLLECTOR
+ destination 10.10.100.30
+ source Loopback0
+ transport udp 2055          ! or 9995
+ export-protocol netflow-v9  ! or ipfix (UDP 4739)
+
+flow monitor MON_IPV4
+ exporter EXP_COLLECTOR
+ record REC_IPV4
+ cache timeout active 60
+ cache timeout inactive 15
+
+interface GigabitEthernet0/0/0
+ ip flow monitor MON_IPV4 input
+ ip flow monitor MON_IPV4 output
+```
+
+### F5 BIG-IP (IPFIX / NetFlow)
+```bash
+# Create IPFIX destination & exporter (via HSL pool)
+tmsh create sys log-config destination ipfix IPFIX_DEST pool-name POOL_COLLECTOR protocol-version ipfix
+tmsh create net ipfix destination IPFIX_DEST pool POOL_COLLECTOR
+tmsh create net ipfix exporter EXP_COLLECTOR destinations add { IPFIX_DEST } template-refresh-interval 60
+
+# Attach IPFIX / NetFlow telemetry to a Virtual Server or L3 forwarding VIP
+tmsh modify ltm virtual VS_APP_443 ipfix-exporter EXP_COLLECTOR
+# Verify L3 telemetry & stats
+tmsh show net ipfix exporter EXP_COLLECTOR
+```
+
+### Cisco ASA (`flow-export`)
+```ios
+flow-export destination inside 10.10.100.30 2055
+flow-export template timeout-rate 1
+flow-export delay flow-create 15
+
+policy-map global_policy
+ class class-default
+  flow-export event-type all destination 10.10.100.30
+```
+
+### Check Point (Gaia / SmartConsole)
+- **SmartConsole:** *Gateway Properties -> Logs -> NetFlow* -> Add collector IP (`10.10.100.30`), port `2055` (NetFlow v5/v9) or `4739` (IPFIX), and install policy.
+- **Gaia CLI (`clish`):**
+```bash
+set netflow export-status on
+set netflow collector 10.10.100.30 port 2055 version 9
+save config
+```
+- **Verify:**
+```bash
+fw ctl pstat
+tcpdump -ni any port 2055
+```
