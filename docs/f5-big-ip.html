@@ -602,6 +602,18 @@ tmsh load sys ucs /shared/backup/&lt;file&gt;.ucs passphrase "&lt;passphrase&gt;
         <tr><td><code>$7</code></td><td><code>tmm</code> / <code>state</code></td><td><code>(tmm: 0) none</code></td><td>TMM core &amp; connection state</td></tr>
       </tbody>
     </table>
+    <h3>Column Selection &amp; Math with <code>awk</code> (After <code>sort | uniq -c</code>)</h3>
+    <pre>
+# Filter by idle time ($6 &gt; 60s), client subnet ($1), or VIP port ($2)
+tmsh show sys connection | awk '$6 &gt; 60 {print $1, $2, $4, $6}'
+tmsh show sys connection | awk '$1 ~ /^10\.99\./ &amp;&amp; $2 ~ /:443$/ {print $1, $2, $4}'
+
+# Math after uniq -c ($1 = count, $2 = value): total, unique count, average
+... | awk '{print $1}' | sort | uniq -c | sort -rn | awk '{sum += $1; n++} END {print "Total:", sum, "Unique:", n, "Avg:", sum/n}'
+
+# Threshold filter (&gt; 100 connections)
+... | awk '{print $1}' | sort | uniq -c | sort -rn | awk '$1 &gt; 100 {print $1, $2}'
+    </pre>
     <table>
       <thead><tr><th>Option</th><th>Meaning</th><th>Use For</th></tr></thead>
       <tbody>
