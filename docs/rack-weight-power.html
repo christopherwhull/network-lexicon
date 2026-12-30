@@ -168,7 +168,7 @@
         A standard 42U floor-standing rack typically holds 2,000 to 3,000 lbs and is fed for 5 to 10 kW.
         The frame sets the weight limit. The circuits, and then the cooling, set the power limit.
       </p>
-      <p><a href="#weight">Weight</a> &middot; <a href="#power">Power</a> &middot; <a href="#redundancy">A+B feeds</a> &middot; <a href="#cooling">Cooling</a> &middot; <a href="#checklist">Checklist</a></p>
+      <p><a href="#weight">Weight</a> &middot; <a href="#power">Power</a> &middot; <a href="#redundancy">A+B feeds</a> &middot; <a href="#cooling">Cooling</a> &middot; <a href="#checklist">Checklist</a> &middot; <a href="#never-by-hand">Elevations from data</a></p>
     </div>
   </header>
 
@@ -263,7 +263,47 @@ Three-phase kW  = volts x amps x 1.732 x 0.8 / 1000
     <p>Use measured load from the PDU when you can. Power supply nameplate ratings are maximums and usually far above real use.</p>
     <p class="muted">
       Planning guidance for US power. Have a licensed electrician confirm circuits, and facilities confirm floor loading.
-      Diagramming a rack? See the <a href="https://christopherwhull.github.io/cisco-visio-diagram-generator/">cisco-visio</a> rack elevations.
+    </p>
+
+    <h2 id="never-by-hand">6. Never Draw Rack Elevations by Hand</h2>
+    <div class="callout">
+      <strong>A hand-drawn rack elevation starts going out of date the day you finish it.</strong> The data already exists somewhere.
+      Pull it from your source of truth and let an AI skill draw the rack.
+    </div>
+    <p>
+      The <a href="https://github.com/christopherwhull/cisco-visio-diagram-generator"><strong>cisco-visio</strong></a> skill builds front and rear
+      elevations from a CSV, with real Cisco and F5 faceplates, as an editable Visio file. Use any source that can export one:
+    </p>
+    <ul>
+      <li>A CMDB or DCIM, such as ServiceNow or NetBox</li>
+      <li>Monitoring or discovery data, for models and serial numbers. Rack positions usually have to come from elsewhere</li>
+      <li>The asset spreadsheet you already keep</li>
+    </ul>
+    <p><strong>1. Export one row per device:</strong></p>
+    <pre>
+Rack,Rack Height,U,Hostname,Model,Asset Tag,Serial Number,Warranty Expiration
+IDF-2 - Floor 3,24,22,IDF2-SW1,C9300-48P,HQ-100501,FOC0000A501,2030-08-04
+IDF-2 - Floor 3,24,21,IDF2-SW2,C9300-48P,HQ-100502,FOC0000A502,2030-08-04
+    </pre>
+    <p><strong>2. Ask your AI assistant,</strong> with the skill installed:</p>
+    <pre>
+Build a rack elevation for IDF-2 from racks.csv. Label each device with its asset tag.
+    </pre>
+    <p><strong>Or run it yourself</strong> with the included sample, no Visio needed to build:</p>
+    <pre>
+git clone https://github.com/christopherwhull/cisco-visio-diagram-generator
+cd cisco-visio-diagram-generator/scripts
+python -m cisco_visio.build_ooxml --spec ../samples/Rack-From-CSV.json --output racks.vsdx
+    </pre>
+    <ul>
+      <li><strong>Asset details travel with the drawing.</strong> Serial numbers, owners, and warranty dates are stored in each device's Shape Data.</li>
+      <li><strong>It catches mistakes,</strong> such as two devices in the same rack unit or one placed above the top of the rack.</li>
+      <li><strong>When something changes, fix the source and rebuild.</strong> Never edit the drawing.</li>
+      <li><strong>The drawing is only as good as the data.</strong> Walk the rack now and then, and correct the source when they disagree.</li>
+    </ul>
+    <p>
+      Vendor faceplates need the Cisco or F5 Visio stencils installed.
+      <a href="https://christopherwhull.github.io/cisco-visio-diagram-generator/">Setup and examples</a>
     </p>
 
     <footer>
