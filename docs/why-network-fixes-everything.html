@@ -198,8 +198,9 @@
     <p>
       When an application team sees a generic <code>Connection timed out</code> or <code>502 Bad Gateway</code>
       in an error log, the human instinct is to look outward: <em>&ldquo;Our code didn&rsquo;t change, so the
-      network must be dropping packets.&rdquo;</em> The database team sees idle worker threads and assumes clients
+      network must be dropping packets.&rdquo;</em> <em>The database team sees idle worker threads and assumes clients
       aren&rsquo;t reaching the listener. The storage team sees I/O wait spikes and blames iSCSI or NFS latency.
+      (The assumption is those teams even look on the incident response call.)</em>
       The security team sees a blocked session and asks if routing changed.
     </p>
     <p>
