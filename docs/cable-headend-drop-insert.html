@@ -1642,7 +1642,42 @@ Margin                                 5.5 dB</pre>
   </section>
   <section>
     <div class="container">
-      <h2 id="revenue-model">10. The Revenue Model: Who Gets Paid for Drop &amp; Insert</h2>
+      <h2 id="cam-cas">10. Headend to STB / CableCARD &amp; Conditional Access Management (CAM / CAS)</h2>
+      <p>
+        Clean QAM RF and a healthy MPEG-TS stream do not guarantee a picture. The subscriber's <strong>Set-Top Box (STB)</strong>
+        or <strong>CableCARD</strong> must also be authorized to decrypt the program via the <strong>Conditional Access System (CAS)</strong>
+        and <strong>Conditional Access Module (CAM)</strong>.
+      </p>
+
+      <h3>Headend Encryption, ECMs, and EMMs</h3>
+      <ul>
+        <li><strong>Headend / DCM scrambling:</strong> The headend (or <strong>Cisco DCM</strong>) scrambles MPEG-TS video and audio PIDs using a rotating control word (CW) and injects <strong>ECM (Entitlement Control Messages)</strong> in-band alongside the program PIDs. Each ECM carries the encrypted control word for the current crypto-period.</li>
+        <li><strong>CAS / CAM entitlements:</strong> The <strong>CAS</strong> (e.g., PowerKey, MediaCipher, VideoGuard, Nagra) generates <strong>EMM (Entitlement Management Messages)</strong> that grant or revoke subscriber tiers, PPV events, and blackouts.</li>
+      </ul>
+
+      <h3>Out-of-Band (OOB) &amp; DSG Delivery to STB / CableCARD</h3>
+      <ul>
+        <li><strong>SCTE 55-1 / 55-2 OOB:</strong> Legacy/classic HFC plants use dedicated <strong>OOB</strong> forward (FDC) and reverse (RDC) data channels to push EMMs, channel maps (<strong>VCT / SI</strong>), and firmware to STBs and CableCARDs, and to carry upstream PPV/SDV requests.</li>
+        <li><strong>DSG (DOCSIS Set-Top Gateway):</strong> Modern plants encapsulate OOB/EMM/VCT traffic inside DOCSIS <strong>DSG</strong> tunnels over the cable modem downstream, eliminating separate OOB modulators.</li>
+        <li><strong>CableCARD pairing:</strong> A CableCARD requires explicit <strong><code>Card ID</code></strong>, <strong><code>Host ID</code></strong>, and <strong><code>Data ID</code></strong> pairing in the billing/CAS system before it will decrypt channels on a third-party DVR or TV.</li>
+      </ul>
+
+      <h3>Drop &amp; Insert + Encryption Boundary</h3>
+      <div class="callout">
+        <strong>Splicing must happen in the clear:</strong> Local ad insertion (<code>SCTE 35</code> &rarr; <code>SCTE 30</code> &rarr; Cisco DCM)
+        must occur <em>before</em> final headend encryption (or via decrypt &rarr; splice &rarr; re-encrypt). A splicer cannot insert
+        local ads into an already-encrypted elementary stream.
+      </div>
+      <p>
+        <strong>Troubleshooting "Not Authorized" with clean RF:</strong> If QAM power/MER and MPEG-TS multicast are clean but the viewer
+        sees <em>Not Authorized</em> or a black screen, check EMM delivery and the <strong>OOB / DSG</strong> path (or CableCARD
+        <code>Card ID</code> / <code>Host ID</code> / <code>Data ID</code> pairing) rather than the RF plant.
+      </p>
+    </div>
+  </section>
+  <section>
+    <div class="container">
+      <h2 id="revenue-model">11. The Revenue Model: Who Gets Paid for Drop &amp; Insert</h2>
       <p>
         Drop and insert exists because the same minute of airtime can be sold more than once, in different places. A national feed
         leaves a few short gaps. In each market, the operator or station that controls that gap sells it to local businesses.
