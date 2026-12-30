@@ -250,12 +250,12 @@ notice mcpd[7124]: 01070638:5: Pool /Common/pool_app_prod member /Common/10.80.1
 notice mcpd[7124]: 01070727:5: Pool /Common/pool_app_prod member /Common/10.80.14.22:8443 monitor status up.
 
 # Virtual Server (VIP) availability transitions
-notice mcpd[7124]: 01071681:5: Virtual Server /Common/vs_app_prod_443 is now offline (all pool members down).
-notice mcpd[7124]: 01071682:5: Virtual Server /Common/vs_app_prod_443 is now available.
+notice mcpd[7124]: 01071682:5: SNMP_TRAP: Virtual /Common/vs_app_prod_443 has become unavailable
+notice mcpd[7124]: 01071681:5: SNMP_TRAP: Virtual /Common/vs_app_prod_443 has become available
       </pre>
       <div class="callout">
         <strong>Why This Eliminates Blame:</strong>
-        When <code>01070638:5</code> and <code>01070727:5</code> events are searchable in the SIEM, App and Server
+        When <code>monitor status down</code> (code 01070638) and <code>monitor status up</code> (code 01070727) events are searchable in the SIEM, App and Server
         teams see in real time that their own backend node missed its healthcheck deadline or flapped&mdash;proving
         the F5 VIP only reacted to the server's health state rather than a network outage.
       </div>
