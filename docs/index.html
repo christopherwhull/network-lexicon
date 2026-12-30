@@ -129,6 +129,7 @@
         <details name="site-menu"><summary>Troubleshooting</summary><div class="menu">
           <a href="./three-tier-app-troubleshooting.html">3-Tier App Troubleshooting</a>
           <a href="./firewall-packet-flow.html">Packet Flow Through a Firewall</a>
+          <a href="./wireshark-column-layouts.html">Wireshark Column Layouts</a>
           <a href="./common-network-skills.html">Common Network Skills</a>
           <a href="./siem-logging-equalizer.html">SIEM &amp; Logging as Equalizers</a>
           <a href="./why-network-fixes-everything.html">Why the Network Team Fixes Everything</a>
@@ -137,6 +138,7 @@
           <a href="./arp-and-gratuitous-arp.html">ARP, Gratuitous ARP &amp; NDP</a>
           <a href="./icmp-redirects.html">ICMP Redirects</a>
           <a href="./mss-jumbo-frames.html">MSS &amp; Jumbo Frames</a>
+          <a href="./multicast-command-reference.html">Multicast Commands: IOS &amp; NX-OS</a>
           <a href="./nfsv3-ports-firewalls.html">NFSv3, Low Ports &amp; Firewalls</a>
         </div></details>
         <details name="site-menu"><summary>F5</summary><div class="menu">
@@ -171,7 +173,7 @@
 
   <header class="hero">
     <div class="container">
-      <div class="badge">AI Agent Skill &amp; Enterprise Networking KB · v1.14.1</div>
+      <div class="badge">AI Agent Skill &amp; Enterprise Networking KB<span id="kb-version"></span></div>
       <h1>Canonical Networking Lexicon, Architecture &amp; CLI Playbooks</h1>
       <p class="lead">
         A standalone knowledge base and AI skill for <strong>Cisco</strong> (IOS/IOS-XE, NX-OS, IOS-XR) and
@@ -360,6 +362,8 @@
         <div class="card"><h4><a href="./loopback-telemetry.html">Loopback Telemetry</a></h4><p>Using dedicated loopback interfaces for Syslog, SNMP, NetFlow/IPFIX, TACACS+/RADIUS, and BGP/OSPF stability.</p></div>
         <div class="card"><h4><a href="./passive-optical-tap.html">Passive Optical TAPs</a></h4><p>Passive Optical TAPs, Cisco SPAN, Junos mirror, tcpdump/tshark, F5 :nnnp, SSLKEYLOGFILE &amp; TRANSUM.</p></div>
         <div class="card"><h4><a href="./rack-weight-power.html">Rack Weight &amp; Power</a></h4><p>How much a rack can hold and draw: static and rolling loads, the 80% rule, A+B feeds, cooling limits, and why to build rack elevations from data.</p></div>
+        <div class="card"><h4><a href="./wireshark-column-layouts.html">Wireshark Column Layouts</a></h4><p>Nine column layouts to paste into a profile: everyday, TCP, multi-point, application response, TLS, DNS, Layer 2, multicast video, and F5.</p></div>
+        <div class="card"><h4><a href="./multicast-command-reference.html">Multicast Command Reference</a></h4><p>IOS and NX-OS commands side by side, plus vPC, VXLAN, and MVPN checks, and a Catalyst 6500 Sup32 vs. Sup720 throwback.</p></div>
         <div class="card"><h4><a href="./cable-headend-drop-insert.html">Cable Headend Drop &amp; Insert</a></h4><p>Optical and video signal flow, QAM, PON, and MoCA explained, SCTE 35/30 ad insertion, super headends, the move from satellite to fiber, Notre Dame and F1 examples, CableCARD, and local NFL ad revenue.</p></div>
       </div>
     </div>
@@ -852,7 +856,7 @@ TCP outside 203.0.113.10:51892 inside 192.0.2.50:8443, idle 0:00:04, bytes 18420
           <tr><td><strong>PIM-SSM (<code>232.0.0.0/8</code>)</strong></td><td>Source-Specific Multicast: receivers use IGMPv3 to join <code>(S,G)</code> directly—<strong>no RP required</strong>.</td></tr>
           <tr><td><strong>Sparse vs. Sparse-Dense vs. Dense</strong></td><td><strong>Sparse</strong> (<code>ip pim sparse-mode</code>): pull-only via RP (modern standard). <strong>Sparse-Dense</strong> (<code>ip pim sparse-dense-mode</code>): uses Sparse if an RP is known, falls back to Dense if no RP (legacy Auto-RP). <strong>Dense</strong> (<code>ip pim dense-mode</code>): flood-and-prune.</td></tr>
           <tr><td><strong>Default Multicast on Cisco Switches</strong></td><td><strong>IGMP Snooping</strong> is enabled by default on Catalyst/Nexus switches. Link-local multicast (<code>224.0.0.0/24</code>: OSPF <code>.5/.6</code>, HSRP <code>.2/.102</code>, VRRP <code>.18</code>, mDNS <code>.251</code>) is always flooded in the VLAN; routed multicast requires an <strong>IGMP Querier</strong> (or SVI) so Snooping doesn't drop or flood traffic.</td></tr>
-          <tr><td><strong>Cisco Verify</strong></td><td><code>show ip pim neighbor</code>, <code>show ip pim rp mapping</code>, <code>show ip mroute</code>, <code>show ip igmp groups</code></td></tr>
+          <tr><td><strong>Cisco Verify</strong></td><td><code>show ip pim neighbor</code>, <code>show ip pim rp mapping</code>, <code>show ip mroute</code>, <code>show ip igmp groups</code> &middot; <a href="./multicast-command-reference.html">Full IOS and NX-OS reference &rarr;</a></td></tr>
           <tr><td><strong>Junos Verify</strong></td><td><code>show pim neighbors</code>, <code>show pim rps</code>, <code>show multicast route</code>, <code>show igmp group</code></td></tr>
           <tr><td><strong>Use Cases</strong></td><td><strong>Finance / Trading:</strong> Ultra-low-latency market-data feeds (ITCH/OUCH/FIX) so every desk receives quotes simultaneously.<br/><strong>Video Delivery:</strong> IPTV, broadcast/digital signage, and live corporate townhalls (1 stream -&gt; thousands of viewers) · <a href="./cable-headend-drop-insert.html">Cable Headend Drop &amp; Insert (Cisco) &rarr;</a><br/><strong>Software Distribution:</strong> PXE/OS imaging (SCCM, Clonezilla, Ghost) pushing one image to hundreds of hosts at once.<br/><strong>Backup &amp; Replication:</strong> Cluster heartbeats, cache invalidation, and parallel node sync without multiplying WAN/LAN bandwidth.</td></tr>
         </tbody>
@@ -1299,6 +1303,13 @@ python scripts/route_audit.py samples/juniper-advertised.txt --expect samples/in
       document.getElementById(id).classList.add('active');
       btn.classList.add('active');
     }
+  </script>
+  <script>
+    // Version badge: read from project.json on main, so it never needs editing here. Shows no version if the lookup fails.
+    fetch('https://raw.githubusercontent.com/christopherwhull/network-lexicon/main/project.json')
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (p) { if (p.version) document.getElementById('kb-version').textContent = ' · v' + p.version; })
+      .catch(function () {});
   </script>
   <script src="./site-nav.js"></script>
 </body>

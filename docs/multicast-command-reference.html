@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multicast Command Reference: IOS and NX-OS — network-lexicon</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --panel-2: #19223c;
+      --border: #263253;
+      --text: #e6ecff;
+      --muted: #9aa8cc;
+      --accent: #4ea1ff;
+      --accent-2: #38d9a9;
+      --warn: #ffb84d;
+      --danger: #ff6b6b;
+      --code-bg: #090d1a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 16, 32, 0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 58px;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.2px; color: #fff; }
+    .brand span { color: var(--accent-2); }
+    .nav-links { display: flex; gap: 18px; font-size: 0.92rem; }
+    .hero {
+      padding: 48px 0 32px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: rgba(78, 161, 255, 0.14); color: var(--accent);
+      border: 1px solid rgba(78, 161, 255, 0.35);
+      font-size: 0.8rem; font-weight: 600; margin-bottom: 12px;
+    }
+    h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 12px; }
+    h2 { font-size: 1.4rem; margin: 36px 0 12px; color: #fff; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    h3 { font-size: 1.1rem; margin: 22px 0 8px; color: var(--accent-2); }
+    p { margin: 0 0 14px; color: var(--text); }
+    .muted { color: var(--muted); }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 18px 20px; margin: 18px 0;
+    }
+    .callout {
+      border-left: 4px solid var(--warn);
+      background: rgba(255, 184, 77, 0.08);
+      padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 18px 0;
+    }
+    .callout strong { color: var(--warn); }
+    pre {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px 16px; overflow-x: auto;
+      font-size: 0.88rem; line-height: 1.5; color: #d6e4ff;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+    table {
+      width: 100%; border-collapse: collapse; margin: 18px 0;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    th, td {
+      padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border);
+      vertical-align: top; font-size: 0.92rem;
+    }
+    th { background: var(--panel-2); color: #fff; font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    .scroll { overflow-x: auto; margin: 18px 0; }
+    .scroll table { margin: 0; }
+    .cap td, .cap th { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.8rem; padding: 6px 9px; white-space: nowrap; }
+    .cap tr.hit td { background: rgba(255, 184, 77, 0.12); }
+    .cmp td:first-child { min-width: 170px; }
+    .cmp code { white-space: normal; overflow-wrap: anywhere; }
+    ol { margin: 0 0 14px; padding-left: 22px; }
+    .src { color: var(--muted); font-size: 0.88rem; }
+    ul { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    footer {
+      margin-top: 48px; padding: 24px 0 40px;
+      border-top: 1px solid var(--border); color: var(--muted); font-size: 0.88rem;
+    }
+  </style>
+  <link rel="stylesheet" href="./site-nav.css" />
+</head>
+<body>
+  <nav class="site-nav" aria-label="Site">
+    <div class="container inner">
+      <a class="brand" href="./index.html">network-<span>lexicon</span></a>
+      <div class="menus">
+        <a href="./index.html">Home</a>
+        <details name="site-menu"><summary>Reference</summary><div class="menu">
+          <a href="./index.html#explorer">KB Explorer</a>
+          <a href="./index.html#guides">All Guides</a>
+          <a href="./index.html#modules">Reference Modules</a>
+          <a href="./index.html#tcp-netstat">TCP Handshake &amp; netstat</a>
+          <a href="./index.html#transport-addressing">Unicast / Anycast &amp; IP / UDP / TCP</a>
+          <a href="./index.html#packet-headers">Packet Header Layouts</a>
+          <a href="./index.html#multicast">Multicast, PIM &amp; IGMP</a>
+          <a href="./index.html#qos-tagging">QoS: DSCP, CoS &amp; EXP</a>
+          <a href="./index.html#ntp-time">NTP &amp; Time</a>
+          <a href="./index.html#keepalives">Keepalives</a>
+          <a href="./index.html#ttl-guide">TTL &amp; DNS Cache</a>
+          <a href="./index.html#f5-iquery">F5 iQuery</a>
+          <a href="./index.html#unix-tcp-tuning">OS TCP Tuning</a>
+          <a href="./index.html#reserved-ranges">Reserved IP Ranges</a>
+          <a href="./index.html#buffers-llq">Buffers &amp; Priority Queues</a>
+          <a href="./index.html#app-library">Application Dictionary</a>
+          <a href="./index.html#network-hygiene">PTR Hygiene &amp; IPAM</a>
+          <a href="./index.html#tools">Python CLI Tools</a>
+        </div></details>
+        <details name="site-menu"><summary>Troubleshooting</summary><div class="menu">
+          <a href="./three-tier-app-troubleshooting.html">3-Tier App Troubleshooting</a>
+          <a href="./firewall-packet-flow.html">Packet Flow Through a Firewall</a>
+          <a href="./wireshark-column-layouts.html">Wireshark Column Layouts</a>
+          <a href="./common-network-skills.html">Common Network Skills</a>
+          <a href="./siem-logging-equalizer.html">SIEM &amp; Logging as Equalizers</a>
+          <a href="./why-network-fixes-everything.html">Why the Network Team Fixes Everything</a>
+        </div></details>
+        <details name="site-menu" class="here"><summary>Protocols</summary><div class="menu">
+          <a href="./arp-and-gratuitous-arp.html">ARP, Gratuitous ARP &amp; NDP</a>
+          <a href="./icmp-redirects.html">ICMP Redirects</a>
+          <a href="./mss-jumbo-frames.html">MSS &amp; Jumbo Frames</a>
+          <a href="./multicast-command-reference.html" aria-current="page">Multicast Commands: IOS &amp; NX-OS</a>
+          <a href="./nfsv3-ports-firewalls.html">NFSv3, Low Ports &amp; Firewalls</a>
+        </div></details>
+        <details name="site-menu"><summary>F5</summary><div class="menu">
+          <a href="./f5-big-ip.html">F5 Knowledge Base</a>
+          <a href="./f5-big-ip.html#virtual-servers">Virtual Server Types</a>
+          <a href="./f5-big-ip.html#snat">SNAT, AutoMap &amp; SNAT Pools</a>
+          <a href="./f5-big-ip.html#snat-pool-vs-automap">SNAT Pools vs. AutoMap Self IPs</a>
+          <a href="./f5-big-ip.html#pools">Pools &amp; Load Balancing</a>
+          <a href="./f5-big-ip.html#monitors">Health Monitors</a>
+          <a href="./f5-big-ip.html#tcp-profiles">TCP Profiles &amp; Timeouts</a>
+          <a href="./f5-big-ip.html#ha">High Availability</a>
+          <a href="./f5-big-ip.html#apm-vpn">APM &amp; VPN Sessions</a>
+          <a href="./f5-big-ip.html#ucs-backup">Config Backups Without BIG-IQ</a>
+          <a href="./f5-big-ip.html#sort">Using sort on Logs &amp; Connections</a>
+          <a href="./f5-big-ip.html#f5-triage">Troubleshooting Order</a>
+          <a href="./firewall-packet-flow.html#f5-big-ip">Flow Through LTM &amp; WAF</a>
+          <a href="./index.html#f5-iquery">iQuery, GTM &amp; LTM</a>
+          <a href="./index.html#proxy-correlation">Matching Flows Across Proxies</a>
+        </div></details>
+        <details name="site-menu"><summary>Operations</summary><div class="menu">
+          <a href="./network-cmdb.html">Network CMDB Schema</a>
+          <a href="./self-documenting-network.html">Self-Documenting Network</a>
+          <a href="./loopback-telemetry.html">Loopback Telemetry</a>
+          <a href="./passive-optical-tap.html">Passive Optical TAPs</a>
+          <a href="./rack-weight-power.html">Rack Weight &amp; Power</a>
+          <a href="./cable-headend-drop-insert.html">Cable Headend Drop &amp; Insert</a>
+        </div></details>
+        <a href="https://github.com/christopherwhull/network-lexicon">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <span class="badge">Multicast</span>
+      <h1>Multicast Command Reference: IOS and NX-OS</h1>
+      <p class="muted">Side-by-side commands for a network with both Catalyst and Nexus equipment: what to check first, how the two differ, and how vPC, VXLAN, and MPLS change the picture.</p>
+      <p><a href="#order">Where to start</a> &middot; <a href="#show">Show commands</a> &middot; <a href="#config">Configuration</a> &middot; <a href="#differences">Differences</a> &middot; <a href="#symptoms">Symptoms</a> &middot; <a href="#complex">vPC, VXLAN, MVPN</a> &middot; <a href="#throwback">6500 throwback</a></p>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <h2 id="order">Check in This Order</h2>
+    <p>Pick <strong>one group and one source</strong>, then follow them. Most multicast problems are a missing join, a failed reverse path check, or a missing rendezvous point (RP).</p>
+    <ol>
+      <li><strong>Receiver:</strong> did the router next to the receiver hear an IGMP join?</li>
+      <li><strong>RP:</strong> does every router agree on the RP for this group? Skip this for SSM, which has no RP.</li>
+      <li><strong>Tree:</strong> is there an (S,G) entry, and does it list an outgoing interface?</li>
+      <li><strong>Reverse path (RPF):</strong> does the route back to the source point at the interface where the stream arrives?</li>
+      <li><strong>Hardware:</strong> are packet counts going up in the forwarding table, not just in the routing table?</li>
+      <li><strong>Switch:</strong> is the receiver's port in the IGMP snooping table?</li>
+    </ol>
+    <p>New to multicast? Start with <a href="./index.html#multicast">multicast, PIM, RP, and IGMP basics</a>. Examples here use source 192.0.2.10, SSM group 232.1.1.10, and any-source group 239.1.1.10.</p>
+    <div class="callout"><strong>Not run on equipment.</strong> These commands come from Cisco documentation and general practice. Forms vary by platform and release, so press <code>?</code> first. Every <code>show</code> command here is read-only.</div>
+
+    <h2 id="show">Show Commands, Side by Side</h2>
+    <h3>Receivers and IGMP</h3>
+    <div class="scroll cmp"><table><thead><tr><th>Task</th><th>IOS / IOS-XE</th><th>NX-OS (Nexus)</th></tr></thead><tbody>
+<tr><td>Who joined, on the router</td><td><code>show ip igmp groups</code><br/><code>show ip igmp membership</code></td><td><code>show ip igmp groups</code><br/><code>show ip igmp route</code></td></tr>
+<tr><td>IGMP version, querier, timers</td><td><code>show ip igmp interface Vlan100</code></td><td><code>show ip igmp interface vlan 100</code></td></tr>
+<tr><td>Which ports get the group</td><td><code>show ip igmp snooping groups vlan 100</code></td><td><code>show ip igmp snooping groups vlan 100</code></td></tr>
+<tr><td>Is there a querier?</td><td><code>show ip igmp snooping querier</code></td><td><code>show ip igmp snooping querier</code></td></tr>
+<tr><td>Ports facing a multicast router</td><td><code>show ip igmp snooping mrouter</code></td><td><code>show ip igmp snooping mrouter</code><br/>Some Nexus guides show <code>mroute</code> instead.</td></tr>
+</tbody></table></div>
+    <h3>PIM and the RP</h3>
+    <div class="scroll cmp"><table><thead><tr><th>Task</th><th>IOS / IOS-XE</th><th>NX-OS (Nexus)</th></tr></thead><tbody>
+<tr><td>Neighbors</td><td><code>show ip pim neighbor</code></td><td><code>show ip pim neighbor</code></td></tr>
+<tr><td>Interfaces and designated router</td><td><code>show ip pim interface</code></td><td><code>show ip pim interface brief</code></td></tr>
+<tr><td>All known RPs</td><td><code>show ip pim rp mapping</code></td><td><code>show ip pim rp</code></td></tr>
+<tr><td>RP for one group</td><td><code>show ip pim rp mapping 239.1.1.10</code><br/><code>show ip pim rp-hash 239.1.1.10</code></td><td><code>show ip pim rp 239.1.1.10</code></td></tr>
+<tr><td>Mode of each group range (ASM, SSM, Bidir)</td><td><code>show ip pim rp mapping</code></td><td><code>show ip pim group-range</code></td></tr>
+<tr><td>PIM's own view of a route</td><td><code>show ip mroute 239.1.1.10</code></td><td><code>show ip pim route 239.1.1.10</code></td></tr>
+<tr><td>Bidir designated forwarder</td><td><code>show ip pim interface df</code></td><td><code>show ip pim df</code></td></tr>
+<tr><td>Register tunnels</td><td><code>show ip pim tunnel</code></td><td>No equivalent tunnel interface</td></tr>
+</tbody></table></div>
+    <h3>The tree and the reverse path</h3>
+    <div class="scroll cmp"><table><thead><tr><th>Task</th><th>IOS / IOS-XE</th><th>NX-OS (Nexus)</th></tr></thead><tbody>
+<tr><td>One stream</td><td><code>show ip mroute 232.1.1.10 192.0.2.10</code></td><td><code>show ip mroute 232.1.1.10 192.0.2.10</code><br/><code>show ip mroute detail</code></td></tr>
+<tr><td>How many routes</td><td><code>show ip mroute summary</code><br/><code>show ip mroute count</code></td><td><code>show ip mroute summary</code></td></tr>
+<tr><td>Which streams are busy</td><td><code>show ip mroute active</code></td><td><code>show ip mroute summary</code><br/>Compare packet and rate counters.</td></tr>
+<tr><td>Reverse path to the source</td><td><code>show ip rpf 192.0.2.10</code></td><td><code>show ip route 192.0.2.10</code><br/>Then compare with "Incoming interface" in <code>show ip mroute</code>.</td></tr>
+<tr><td>Static reverse path</td><td><code>show ip mroute static</code></td><td><code>show ip static-route multicast</code></td></tr>
+<tr><td>Trace the path back to the source</td><td><code>mtrace 192.0.2.10 239.1.1.10</code></td><td>Check each hop with <code>show ip mroute</code></td></tr>
+</tbody></table></div>
+    <h3>Hardware forwarding</h3>
+    <div class="scroll cmp"><table><thead><tr><th>Task</th><th>IOS / IOS-XE</th><th>NX-OS (Nexus)</th></tr></thead><tbody>
+<tr><td>Forwarding entry and counters</td><td><code>show ip mfib 232.1.1.10 192.0.2.10</code></td><td><code>show forwarding multicast route group 232.1.1.10 source 192.0.2.10</code></td></tr>
+<tr><td>What was handed to the line cards</td><td><code>show ip mfib count</code></td><td><code>show forwarding distribution multicast route group 232.1.1.10</code></td></tr>
+<tr><td>ASIC programming</td><td>Catalyst 9000: <code>show platform software fed switch active ip mfib</code><br/>Some models leave out <code>switch</code>.</td><td><code>show consistency-checker l3 multicast group ?</code></td></tr>
+</tbody></table></div>
+    <h3>MSDP</h3>
+    <div class="scroll cmp"><table><thead><tr><th>Task</th><th>IOS / IOS-XE</th><th>NX-OS (Nexus)</th></tr></thead><tbody>
+<tr><td>Peer state</td><td><code>show ip msdp summary</code><br/><code>show ip msdp peer</code></td><td><code>show ip msdp summary</code><br/><code>show ip msdp peer</code></td></tr>
+<tr><td>Sources learned from peers</td><td><code>show ip msdp sa-cache</code></td><td><code>show ip msdp sa-cache</code><br/><code>show ip msdp route</code> is the same.</td></tr>
+<tr><td>Counts</td><td><code>show ip msdp count</code></td><td><code>show ip msdp count</code></td></tr>
+</tbody></table></div>
+    <p>For a VRF, add <code>vrf NAME</code>. IOS puts it early: <code>show ip mroute vrf VIDEO</code>, <code>show ip pim vrf VIDEO neighbor</code>. NX-OS puts it at the end: <code>show ip pim neighbor vrf VIDEO</code>.</p>
+
+    <h2 id="config">Configuration, Side by Side</h2>
+    <h3>Sparse mode with a static RP</h3>
+    <pre>! IOS-XE
+ip multicast-routing
+!   some routers and older switches need: ip multicast-routing distributed
+ip access-list standard MCAST-ASM
+ permit 239.0.0.0 0.255.255.255
+ip pim rp-address 10.255.0.1 MCAST-ASM
+interface Vlan100
+ ip pim sparse-mode
+
+! NX-OS
+feature pim
+ip pim rp-address 10.255.0.1 group-list 239.0.0.0/8
+interface Vlan100
+  ip pim sparse-mode</pre>
+    <p>Turn on <code>sparse-mode</code> on every routed link on the path, and on the RP's loopback. One missed link breaks the tree.</p>
+    <h3>Source-specific multicast (SSM)</h3>
+    <pre>! IOS-XE
+ip pim ssm default
+interface Vlan100
+ ip pim sparse-mode
+ ip igmp version 3
+
+! NX-OS: 232.0.0.0/8 is already the default SSM range
+interface Vlan100
+  ip pim sparse-mode
+  ip igmp version 3</pre>
+    <h3>Two RPs that share one address (Anycast RP)</h3>
+    <p>Both RPs use 10.255.0.1 on Loopback1. Each also has its own address on Loopback0: .11 and .12. Something must tell each RP about sources that registered with the other.</p>
+    <pre>! IOS-XE, on the .11 router: MSDP between the RPs
+ip msdp peer 10.255.0.12 connect-source Loopback0
+ip msdp originator-id Loopback0
+
+! NX-OS, on both switches: no MSDP needed. List every member, including itself.
+ip pim anycast-rp 10.255.0.1 10.255.0.11
+ip pim anycast-rp 10.255.0.1 10.255.0.12
+
+! NX-OS using MSDP instead, on the .11 switch
+feature msdp
+ip msdp peer 10.255.0.12 connect-source loopback0
+ip msdp originator-id loopback0</pre>
+    <p><strong>One RP of each kind?</strong> Use MSDP on both, and do not mix methods inside one RP set. With three or more peers, note that mesh-group arguments are reversed: IOS is <code>ip msdp mesh-group NAME PEER</code> and NX-OS is <code>ip msdp mesh-group PEER NAME</code>.</p>
+    <h3>IGMP snooping querier, for a VLAN with no multicast router</h3>
+    <pre>! IOS-XE
+ip igmp snooping querier
+ip igmp snooping vlan 100 querier address 10.1.100.2
+
+! NX-OS
+vlan configuration 100
+  ip igmp snooping querier 10.1.100.2</pre>
+    <h3>Learning the RP automatically</h3>
+    <pre>! IOS-XE: let Auto-RP groups flood in a sparse-mode network
+ip pim autorp listener
+
+! NX-OS: ignores Auto-RP and BSR until told otherwise. Choose one.
+ip pim auto-rp forward listen
+ip pim bsr forward listen</pre>
+    <h3>Protect the RP</h3>
+    <pre>! IOS-XE: ACL of permitted sources and groups
+ip pim accept-register list ALLOWED-SOURCES
+
+! NX-OS: route-map of permitted sources and groups
+ip pim register-policy ALLOWED-SOURCES</pre>
+
+    <h2 id="differences">Differences That Cause Trouble</h2>
+    <div class="scroll cmp"><table><thead><tr><th>Topic</th><th>IOS / IOS-XE</th><th>NX-OS</th><th>What goes wrong</th></tr></thead><tbody>
+<tr><td>Starting point</td><td><code>ip multicast-routing</code></td><td><code>feature pim</code></td><td>Interface commands are rejected or do nothing</td></tr>
+<tr><td>Dense mode</td><td>Dense and sparse-dense are available</td><td>Sparse only</td><td>Old sparse-dense designs do not carry over</td></tr>
+<tr><td>SSM range</td><td>Off until configured</td><td>232.0.0.0/8 by default</td><td>232.x works on Nexus but not at the IOS edge</td></tr>
+<tr><td>Auto-RP and BSR</td><td>Listens to BSR when PIM is on</td><td>Ignores both by default</td><td>Nexus has no RP while its neighbors do</td></tr>
+<tr><td>Equal-cost paths</td><td>Uses the neighbor with the highest address, unless <code>ip multicast multipath</code> is set</td><td>Spreads by source and group</td><td>Traffic takes a different path than expected. RPF looks wrong but is not.</td></tr>
+<tr><td>Seeing the reverse path</td><td><code>show ip rpf</code></td><td>No direct match</td><td>Use the incoming interface in <code>show ip mroute</code></td></tr>
+<tr><td>Route output</td><td>Letter flags</td><td>Names the owner, such as <code>igmp</code>, <code>pim</code>, <code>ip</code></td><td>Scripts written for one fail on the other</td></tr>
+<tr><td>Masks</td><td>ACL with wildcard bits</td><td>Prefix or route-map</td><td>Copied configuration is rejected</td></tr>
+</tbody></table></div>
+    <h3>IOS mroute flags worth knowing</h3>
+    <div class="scroll "><table><thead><tr><th>Flag</th><th>Meaning</th><th>What it suggests</th></tr></thead><tbody>
+<tr><td><code>S</code> / <code>s</code></td><td>Sparse / SSM group</td><td>Confirms the mode you expected</td></tr>
+<tr><td><code>C</code> / <code>L</code></td><td>Receiver directly connected / this router itself joined</td><td><code>L</code> alone means no real receiver is attached</td></tr>
+<tr><td><code>J</code> / <code>T</code></td><td>Will switch to the shortest path / traffic is using it</td><td><code>T</code> on (S,G) is the healthy state</td></tr>
+<tr><td><code>P</code></td><td>Pruned, nobody downstream</td><td>Normal with no receivers. A problem if you expect some.</td></tr>
+<tr><td><code>F</code></td><td>Registering the source with the RP</td><td>Stuck here: the RP is not reachable or not answering</td></tr>
+<tr><td><code>R</code></td><td>Entry on the RP tree</td><td>Receivers may have moved to the direct path</td></tr>
+<tr><td><code>M</code> / <code>A</code></td><td>Learned by MSDP / may be advertised by MSDP</td><td>Missing on an RP: check MSDP</td></tr>
+<tr><td><code>B</code></td><td>Bidirectional group</td><td>No (S,G) entries is normal</td></tr>
+</tbody></table></div>
+
+    <h2 id="symptoms">From Symptom to Command</h2>
+    <div class="scroll "><table><thead><tr><th>Symptom</th><th>Likely cause</th><th>Look at</th></tr></thead><tbody>
+<tr><td>No (*,G) entry near the receiver</td><td>No join arrived, or wrong IGMP version</td><td><code>show ip igmp groups</code>, then the snooping table</td></tr>
+<tr><td>(*,G) exists, but no (S,G)</td><td>Source not registered, wrong RP, or a TTL of 1</td><td>RP on every router, then capture at the source</td></tr>
+<tr><td>(S,G) exists, outgoing list empty</td><td>No downstream join, or PIM missing on a link</td><td><code>show ip pim neighbor</code> hop by hop</td></tr>
+<tr><td>Incoming interface is Null, or RPF failures rise</td><td>Unicast route to the source is missing or points elsewhere</td><td><code>show ip rpf</code> or <code>show ip route</code> for the source</td></tr>
+<tr><td>Works for a few minutes, then stops</td><td>No querier in the VLAN</td><td><code>show ip igmp snooping querier</code></td></tr>
+<tr><td>Every port gets the stream</td><td>Snooping off, or a group that maps to a flooded MAC address</td><td>Avoid groups such as 239.0.0.x and 239.128.0.x</td></tr>
+<tr><td>Only sources behind the other RP are missing</td><td>MSDP or Anycast RP set incomplete</td><td><code>show ip msdp sa-cache</code>, or the member list</td></tr>
+<tr><td>Tree is right, no packets</td><td>Not programmed in hardware, or table full</td><td>Forwarding commands above, then platform capacity</td></tr>
+</tbody></table></div>
+    <p>To see the joins and the stream itself, use the <a href="./wireshark-column-layouts.html#mcast">multicast column layout for Wireshark</a>.</p>
+
+    <h2 id="complex">Complex Environments</h2>
+    <h3>Nexus vPC pairs</h3>
+    <pre>show vpc
+show ip pim internal vpc rpf-source
+show ip mroute detail
+show ip igmp snooping groups vlan 100</pre>
+    <ul>
+      <li><strong>Run every command on both switches.</strong> Both can hold the route while only one forwards it. "Tie" or "not forwarding" on one side can be normal.</li>
+      <li>The <code>rpf-source</code> output shows which peer is responsible for each source. For sources in a vPC VLAN, both may be able to forward.</li>
+      <li><strong>Bidir PIM is not supported on a vPC</strong> on Nexus 9000.</li>
+      <li>Joins should appear on both peers. If they differ, check the peer link first.</li>
+    </ul>
+    <h3>VXLAN fabrics: Tenant Routed Multicast (NX-OS)</h3>
+    <pre>show ip mroute detail vrf TENANT-A
+show bgp ipv4 mvpn
+show nve vrf TENANT-A mdt
+show nve peers</pre>
+    <ul>
+      <li>Check two layers: the tenant's group in its VRF, then the fabric's own group that carries it. The fabric layer must be PIM sparse mode, not SSM or Bidir.</li>
+      <li>The fabric always routes tenant multicast, so TTL goes down even inside one subnet. A source that sends with TTL 1 fails.</li>
+      <li>Tenant VRFs need <code>ip multicast multipath s-g-hash next-hop-based</code> set by hand.</li>
+    </ul>
+    <h3>Multicast VPN over MPLS (IOS-XE)</h3>
+    <pre>show ip pim vrf VIDEO neighbor
+show ip mroute vrf VIDEO 232.1.1.10 192.0.2.10
+show ip pim vrf VIDEO mdt
+show ip mroute</pre>
+    <p>The PE routers should see each other as PIM neighbors through a tunnel inside the VRF (in draft-rosen designs). If not, fix multicast in the provider core first.</p>
+    <h3>Commands that can hurt</h3>
+    <div class="scroll "><table><thead><tr><th>Command</th><th>Risk</th><th>Safer</th></tr></thead><tbody>
+<tr><td><code>clear ip mroute *</code></td><td>Rebuilds every tree. All streams can drop.</td><td>Clear one group: <code>clear ip mroute 232.1.1.10</code></td></tr>
+<tr><td><code>clear ip pim rp-mapping</code></td><td>Groups lose their RP until it is learned again</td><td>Fix the RP configuration</td></tr>
+<tr><td><code>debug ip pim</code></td><td>Can overload a busy router</td><td>Limit it to one group, in a window</td></tr>
+<tr><td>Changing <code>ip multicast multipath</code></td><td>Moves live streams. Mismatched settings between routers can cause loops.</td><td>Same setting everywhere, in a window</td></tr>
+</tbody></table></div>
+
+    <h2 id="throwback">Throwback: Sup32 vs. Sup720 on the Catalyst 6500</h2>
+    <p>For years the 6500 was where many engineers learned multicast. Its supervisors look alike on paper, but they copy packets in different places.</p>
+    <div class="callout"><strong>Looking for "Sup3"?</strong> The 6500 never had a Supervisor 3. The Supervisor Engine III was a Catalyst 5000 part, and a later one fit the Catalyst 4500. People usually mean the <strong>Sup32</strong>, or the Sup720 and its <strong>PFC3</strong> forwarding card.</div>
+    <div class="scroll cmp"><table><thead><tr><th></th><th>Sup32</th><th>Sup720</th><th>Sup2T (the successor)</th></tr></thead><tbody>
+<tr><td>Forwarding card</td><td>PFC3B</td><td>PFC3A, 3B, or 3BXL (3C on the 10G model)</td><td>PFC4</td></tr>
+<tr><td>Path between slots</td><td>Shared 32 Gbps bus</td><td>720 Gbps switch fabric, plus the bus for older cards</td><td>2 Tbps switch fabric</td></tr>
+<tr><td>Where copies are made</td><td><strong>Ingress only</strong></td><td>Ingress or egress, detected automatically</td><td>Ingress or egress, detected automatically</td></tr>
+<tr><td>IPv4 multicast routes</td><td>32,000 by default (sparse mode)</td><td>Same as Sup32 with a PFC3B</td><td>128,000 listed</td></tr>
+<tr><td>Bidir PIM in hardware</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Best remembered for</td><td>Wiring closets</td><td>Campus core and data center</td><td>Keeping an old chassis alive</td></tr>
+</tbody></table></div>
+    <h3>Why the place of copying matters</h3>
+    <ul>
+      <li><strong>Ingress replication:</strong> the card that receives the stream makes every copy and sends each one across the backplane. Ten outgoing VLANs on another card can mean ten copies crossing.</li>
+      <li><strong>Egress replication:</strong> one copy crosses, and the outgoing card makes the rest. This saves the most when many outgoing interfaces are on cards with their own forwarding engine (a DFC). Without DFCs, it can be slower.</li>
+      <li><strong>One old card can change everything.</strong> A module that cannot do egress replication puts the whole system in ingress mode.</li>
+      <li><strong>Side effects of egress mode:</strong> egress SPAN of multicast, ingress marking, and egress policing do not work with it. That explains many confusing captures.</li>
+    </ul>
+    <h3>Sup720 and Sup32 commands (12.2SX)</h3>
+    <pre>show mls ip multicast capability             ! replication mode and what each slot can do
+show mls ip multicast summary                ! how many routes are in hardware
+show mls ip multicast group 239.1.1.10       ! is this stream in hardware?
+show platform hardware capacity multicast    ! table use
+show ip mroute 239.1.1.10                    ! look for the H flag and RPF-MFD
+
+! only if you must: force ingress mode, for example to make egress SPAN work
+mls ip multicast replication-mode ingress</pre>
+    <p>In <code>show ip mroute</code>, <strong>H</strong> means the outgoing interface is switched in hardware, and <strong>RPF-MFD</strong> means the whole flow is. If they are missing, the CPU may be forwarding video, and a high-CPU ticket is on its way.</p>
+    <p>Normally, leave replication on automatic. Most <code>mls</code> commands are gone on the Sup2T, where <code>show platform hardware capacity multicast</code> still shows the mode. All of this hardware is past end of sale, so treat this section as history or as help for a migration.</p>
+
+    <p class="src"><strong>Sources:</strong>
+      <a href="https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/105x/configuration/multicast/cisco-nexus-9000-series-nx-os-multicast-routing-configuration-guide-105x.pdf">Nexus 9000 multicast guide, 10.5</a> &middot;
+      <a href="https://www.cisco.com/c/en/us/support/docs/ip/multicast/214140-multicast-forwarding-in-vpc-based-on-loc.html">Multicast forwarding in vPC</a> &middot;
+      <a href="https://www.cisco.com/c/en/us/td/docs/dcn/nx-os/nexus9000/105x/configuration/vxlan/cisco-nexus-9000-series-nx-os-vxlan-configuration-guide-release-105x/m_configuring_tenant_routed_multicast_93x.html">Tenant Routed Multicast</a> &middot;
+      <a href="https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9500/software/release/17-9/command_reference/b_179_9500_cr/ip_multicast_routing_commands.html">Catalyst 9500 multicast commands, 17.9</a> &middot;
+      <a href="https://community.cisco.com/t5/networking-knowledge-base/catalyst-6500-multicast-configuration-best-practice/ta-p/3130767">Catalyst 6500 multicast best practice</a> &middot;
+      <a href="https://www.cisco.com/c/en/us/products/collateral/interfaces-modules/catalyst-6500-supervisor-engine-32/product_data_sheet0900aecd801c5cab.pdf">Sup32 data sheet</a> &middot;
+      <a href="https://www.cisco.com/c/en/us/products/collateral/interfaces-modules/catalyst-6500-series-supervisor-engine-2t/data_sheet_c78-648214.pdf">Sup2T data sheet</a>
+    </p>
+
+    <footer>
+      Part of the <a href="index.html">network-lexicon</a> knowledge base.
+    </footer>
+  </main>
+  <script src="./site-nav.js"></script>
+</body>
+</html>

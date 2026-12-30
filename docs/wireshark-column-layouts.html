@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wireshark Column Layouts — network-lexicon</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --panel-2: #19223c;
+      --border: #263253;
+      --text: #e6ecff;
+      --muted: #9aa8cc;
+      --accent: #4ea1ff;
+      --accent-2: #38d9a9;
+      --warn: #ffb84d;
+      --danger: #ff6b6b;
+      --code-bg: #090d1a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 16, 32, 0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 58px;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.2px; color: #fff; }
+    .brand span { color: var(--accent-2); }
+    .nav-links { display: flex; gap: 18px; font-size: 0.92rem; }
+    .hero {
+      padding: 48px 0 32px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: rgba(78, 161, 255, 0.14); color: var(--accent);
+      border: 1px solid rgba(78, 161, 255, 0.35);
+      font-size: 0.8rem; font-weight: 600; margin-bottom: 12px;
+    }
+    h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 12px; }
+    h2 { font-size: 1.4rem; margin: 36px 0 12px; color: #fff; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    h3 { font-size: 1.1rem; margin: 22px 0 8px; color: var(--accent-2); }
+    p { margin: 0 0 14px; color: var(--text); }
+    .muted { color: var(--muted); }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 18px 20px; margin: 18px 0;
+    }
+    .callout {
+      border-left: 4px solid var(--warn);
+      background: rgba(255, 184, 77, 0.08);
+      padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 18px 0;
+    }
+    .callout strong { color: var(--warn); }
+    pre {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px 16px; overflow-x: auto;
+      font-size: 0.88rem; line-height: 1.5; color: #d6e4ff;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+    table {
+      width: 100%; border-collapse: collapse; margin: 18px 0;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    th, td {
+      padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border);
+      vertical-align: top; font-size: 0.92rem;
+    }
+    th { background: var(--panel-2); color: #fff; font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    .scroll { overflow-x: auto; margin: 18px 0; }
+    .scroll table { margin: 0; }
+    .cap td, .cap th { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.8rem; padding: 6px 9px; white-space: nowrap; }
+    .cap tr.hit td { background: rgba(255, 184, 77, 0.12); }
+    .cmp td:first-child { min-width: 170px; }
+    .cmp code { white-space: normal; overflow-wrap: anywhere; }
+    ol { margin: 0 0 14px; padding-left: 22px; }
+    .src { color: var(--muted); font-size: 0.88rem; }
+    ul { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    footer {
+      margin-top: 48px; padding: 24px 0 40px;
+      border-top: 1px solid var(--border); color: var(--muted); font-size: 0.88rem;
+    }
+  </style>
+  <link rel="stylesheet" href="./site-nav.css" />
+</head>
+<body>
+  <nav class="site-nav" aria-label="Site">
+    <div class="container inner">
+      <a class="brand" href="./index.html">network-<span>lexicon</span></a>
+      <div class="menus">
+        <a href="./index.html">Home</a>
+        <details name="site-menu"><summary>Reference</summary><div class="menu">
+          <a href="./index.html#explorer">KB Explorer</a>
+          <a href="./index.html#guides">All Guides</a>
+          <a href="./index.html#modules">Reference Modules</a>
+          <a href="./index.html#tcp-netstat">TCP Handshake &amp; netstat</a>
+          <a href="./index.html#transport-addressing">Unicast / Anycast &amp; IP / UDP / TCP</a>
+          <a href="./index.html#packet-headers">Packet Header Layouts</a>
+          <a href="./index.html#multicast">Multicast, PIM &amp; IGMP</a>
+          <a href="./index.html#qos-tagging">QoS: DSCP, CoS &amp; EXP</a>
+          <a href="./index.html#ntp-time">NTP &amp; Time</a>
+          <a href="./index.html#keepalives">Keepalives</a>
+          <a href="./index.html#ttl-guide">TTL &amp; DNS Cache</a>
+          <a href="./index.html#f5-iquery">F5 iQuery</a>
+          <a href="./index.html#unix-tcp-tuning">OS TCP Tuning</a>
+          <a href="./index.html#reserved-ranges">Reserved IP Ranges</a>
+          <a href="./index.html#buffers-llq">Buffers &amp; Priority Queues</a>
+          <a href="./index.html#app-library">Application Dictionary</a>
+          <a href="./index.html#network-hygiene">PTR Hygiene &amp; IPAM</a>
+          <a href="./index.html#tools">Python CLI Tools</a>
+        </div></details>
+        <details name="site-menu" class="here"><summary>Troubleshooting</summary><div class="menu">
+          <a href="./three-tier-app-troubleshooting.html">3-Tier App Troubleshooting</a>
+          <a href="./firewall-packet-flow.html">Packet Flow Through a Firewall</a>
+          <a href="./wireshark-column-layouts.html" aria-current="page">Wireshark Column Layouts</a>
+          <a href="./common-network-skills.html">Common Network Skills</a>
+          <a href="./siem-logging-equalizer.html">SIEM &amp; Logging as Equalizers</a>
+          <a href="./why-network-fixes-everything.html">Why the Network Team Fixes Everything</a>
+        </div></details>
+        <details name="site-menu"><summary>Protocols</summary><div class="menu">
+          <a href="./arp-and-gratuitous-arp.html">ARP, Gratuitous ARP &amp; NDP</a>
+          <a href="./icmp-redirects.html">ICMP Redirects</a>
+          <a href="./mss-jumbo-frames.html">MSS &amp; Jumbo Frames</a>
+          <a href="./multicast-command-reference.html">Multicast Commands: IOS &amp; NX-OS</a>
+          <a href="./nfsv3-ports-firewalls.html">NFSv3, Low Ports &amp; Firewalls</a>
+        </div></details>
+        <details name="site-menu"><summary>F5</summary><div class="menu">
+          <a href="./f5-big-ip.html">F5 Knowledge Base</a>
+          <a href="./f5-big-ip.html#virtual-servers">Virtual Server Types</a>
+          <a href="./f5-big-ip.html#snat">SNAT, AutoMap &amp; SNAT Pools</a>
+          <a href="./f5-big-ip.html#snat-pool-vs-automap">SNAT Pools vs. AutoMap Self IPs</a>
+          <a href="./f5-big-ip.html#pools">Pools &amp; Load Balancing</a>
+          <a href="./f5-big-ip.html#monitors">Health Monitors</a>
+          <a href="./f5-big-ip.html#tcp-profiles">TCP Profiles &amp; Timeouts</a>
+          <a href="./f5-big-ip.html#ha">High Availability</a>
+          <a href="./f5-big-ip.html#apm-vpn">APM &amp; VPN Sessions</a>
+          <a href="./f5-big-ip.html#ucs-backup">Config Backups Without BIG-IQ</a>
+          <a href="./f5-big-ip.html#sort">Using sort on Logs &amp; Connections</a>
+          <a href="./f5-big-ip.html#f5-triage">Troubleshooting Order</a>
+          <a href="./firewall-packet-flow.html#f5-big-ip">Flow Through LTM &amp; WAF</a>
+          <a href="./index.html#f5-iquery">iQuery, GTM &amp; LTM</a>
+          <a href="./index.html#proxy-correlation">Matching Flows Across Proxies</a>
+        </div></details>
+        <details name="site-menu"><summary>Operations</summary><div class="menu">
+          <a href="./network-cmdb.html">Network CMDB Schema</a>
+          <a href="./self-documenting-network.html">Self-Documenting Network</a>
+          <a href="./loopback-telemetry.html">Loopback Telemetry</a>
+          <a href="./passive-optical-tap.html">Passive Optical TAPs</a>
+          <a href="./rack-weight-power.html">Rack Weight &amp; Power</a>
+          <a href="./cable-headend-drop-insert.html">Cable Headend Drop &amp; Insert</a>
+        </div></details>
+        <a href="https://github.com/christopherwhull/network-lexicon">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <span class="badge">Packet Analysis</span>
+      <h1>Wireshark Column Layouts for Every Problem</h1>
+      <p class="muted">Nine ready-made column layouts. Pick the one that matches your problem, paste it into a profile, and the answer is often visible without opening a packet.</p>
+      <p><a href="#rules">Choosing</a> &middot; <a href="#setup">Setup</a> &middot; <a href="#base">Everyday</a> &middot; <a href="#tcp">TCP</a> &middot; <a href="#multi">Multi-point</a> &middot; <a href="#app">Response time</a> &middot; <a href="#tls">TLS</a> &middot; <a href="#dns">DNS</a> &middot; <a href="#l2">Layer 2</a> &middot; <a href="#mcast">Multicast</a> &middot; <a href="#f5">F5</a></p>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <h2 id="rules">What Makes a Good Layout</h2>
+    <p>Wireshark's default columns hide what most problems turn on: ports, stream numbers, and gaps in time. The best fix is one small layout per kind of problem, not one giant layout.</p>
+    <ul>
+      <li><strong>Read left to right:</strong> when, who, which conversation, what happened. Keep Info last, because it takes whatever room is left.</li>
+      <li><strong>Stop at about 13 columns.</strong> If you scroll sideways, you stop noticing things.</li>
+      <li><strong>Pick columns you compare down the page,</strong> such as time gaps, sequence numbers, and window size. Look up one-off values in the packet details.</li>
+      <li><strong>Use a separate profile for each layout.</strong> A profile also keeps its own colors, filters, and name-resolution settings.</li>
+      <li><strong>Leave name resolution off</strong> while troubleshooting. Names hide the address that matters, and lookups add traffic of their own.</li>
+    </ul>
+    <h3>Which one to use</h3>
+    <div class="scroll "><table><thead><tr><th>Problem</th><th>Layout</th><th>Column to watch</th></tr></thead><tbody>
+<tr><td>Not sure yet</td><td><a href="#base">Everyday</a></td><td>Delta, Stream</td></tr>
+<tr><td>"The network is slow"</td><td><a href="#tcp">TCP performance</a></td><td>Stream Delta, Window, ACK RTT</td></tr>
+<tr><td>Traffic disappears between two devices</td><td><a href="#multi">Multi-point capture</a></td><td>IP ID, Raw Seq, TTL</td></tr>
+<tr><td>Is it the network or the server?</td><td><a href="#app">Application response</a></td><td>HTTP Time</td></tr>
+<tr><td>Certificate or handshake errors</td><td><a href="#tls">TLS</a></td><td>Server Name, Alert</td></tr>
+<tr><td>Names fail or resolve slowly</td><td><a href="#dns">DNS</a></td><td>Result, DNS Time</td></tr>
+<tr><td>Duplicate IP, wrong VLAN</td><td><a href="#l2">Layer 2 and ARP</a></td><td>Sender MAC, VLAN</td></tr>
+<tr><td>Video tiling, missing multicast</td><td><a href="#mcast">Multicast and video</a></td><td>RTP Seq, TTL, CC Drop</td></tr>
+<tr><td>Resets or missing replies on a BIG-IP</td><td><a href="#f5">F5 BIG-IP</a></td><td>Virtual Server, Flow ID, Reset Cause</td></tr>
+</tbody></table></div>
+
+    <h2 id="setup">How to Set One Up</h2>
+    <h3>By hand</h3>
+    <ol>
+      <li>Create a profile: <strong>Edit &rarr; Configuration Profiles &rarr; +</strong>. Give it a name such as <code>TCP</code>.</li>
+      <li>Find the field in the packet details, right-click it, and choose <strong>Apply as Column</strong>.</li>
+      <li>Drag the column into place. Right-click its header to rename, align, or hide it.</li>
+      <li>Switch profiles by clicking the profile name at the bottom right of the window.</li>
+    </ol>
+    <h3>By pasting</h3>
+    <ol>
+      <li>Create the profile, then switch to a different one and close Wireshark. It rewrites this file while it is running.</li>
+      <li>Open the profile's folder. <strong>Help &rarr; About Wireshark &rarr; Folders</strong> shows where personal configuration is kept. Look under <code>profiles</code>.</li>
+      <li>In the file named <code>preferences</code>, replace the whole <code>gui.column.format:</code> entry with a block from this page. Create the file if it is missing.</li>
+    </ol>
+    <p>In these blocks, <code>%Cus:</code> means a custom column built from any display filter field. The number after the field picks which occurrence to show if it appears more than once (0 means all), and <code>R</code> shows the readable form of the value.</p>
+    <div class="callout"><strong>Tested:</strong> every layout here was loaded in Wireshark 5.0.1's command-line tool, <code>tshark</code>. The examples are real output from a small made-up capture. The F5 layout is the exception: its field names were checked, but it was not run on a real BIG-IP capture.</div>
+
+    <h2 id="base">1. Everyday</h2>
+    <p>Start here. It adds ports and stream number to the defaults. One stream number is one conversation, so you can follow it without filtering. TCP and UDP are numbered separately, so TCP stream 0 and UDP stream 0 are different conversations.</p>
+    <div class="scroll cap"><table><thead><tr><th>No.</th><th>Time</th><th>Delta</th><th>Stream</th><th>Source</th><th>SPort</th><th>Destination</th><th>DPort</th><th>Protocol</th><th>Length</th><th>Info</th></tr></thead><tbody><tr><td>5</td><td>1.000000</td><td>0.965800</td><td>0</td><td>192.0.2.10</td><td>51514</td><td>198.51.100.20</td><td>80</td><td>TCP</td><td>66</td><td>51514 → 80 [SYN] Seq=0 Win=64240 Len=0 MSS=1460 WS=256 SACK_PERM</td></tr><tr><td>6</td><td>1.030200</td><td>0.030200</td><td>0</td><td>198.51.100.20</td><td>80</td><td>192.0.2.10</td><td>51514</td><td>TCP</td><td>66</td><td>80 → 51514 [SYN, ACK] Seq=0 Ack=1 Win=65160 Len=0 MSS=1460 WS=256 SAC…</td></tr><tr><td>7</td><td>1.030300</td><td>0.000100</td><td>0</td><td>192.0.2.10</td><td>51514</td><td>198.51.100.20</td><td>80</td><td>TCP</td><td>54</td><td>51514 → 80 [ACK] Seq=1 Ack=1 Win=262656 Len=0</td></tr><tr><td>8</td><td>1.031000</td><td>0.000700</td><td>0</td><td>192.0.2.10</td><td>51514</td><td>198.51.100.20</td><td>80</td><td>HTTP</td><td>105</td><td>GET /api/orders HTTP/1.1</td></tr><tr><td>9</td><td>1.061300</td><td>0.030300</td><td>0</td><td>198.51.100.20</td><td>80</td><td>192.0.2.10</td><td>51514</td><td>TCP</td><td>54</td><td>80 → 51514 [ACK] Seq=1 Ack=52 Win=130304 Len=0</td></tr><tr class="hit"><td>10</td><td>1.912000</td><td>0.850700</td><td>0</td><td>198.51.100.20</td><td>80</td><td>192.0.2.10</td><td>51514</td><td>TCP</td><td>1354</td><td>HTTP/1.1 200 OK</td></tr><tr><td>11</td><td>1.912200</td><td>0.000200</td><td>0</td><td>198.51.100.20</td><td>80</td><td>192.0.2.10</td><td>51514</td><td>TCP</td><td>95</td><td>[TCP Previous segment not captured] 80 → 51514 [PSH, ACK] Seq=2601 Ac…</td></tr><tr><td>12</td><td>1.912300</td><td>0.000100</td><td>0</td><td>192.0.2.10</td><td>51514</td><td>198.51.100.20</td><td>80</td><td>TCP</td><td>54</td><td>51514 → 80 [ACK] Seq=52 Ack=1301 Win=261376 Len=0</td></tr><tr class="hit"><td>13</td><td>2.213000</td><td>0.300700</td><td>0</td><td>198.51.100.20</td><td>80</td><td>192.0.2.10</td><td>51514</td><td>HTTP</td><td>1354</td><td>[TCP Retransmission] HTTP/1.1 200 OK</td></tr><tr><td>14</td><td>2.213100</td><td>0.000100</td><td>0</td><td>192.0.2.10</td><td>51514</td><td>198.51.100.20</td><td>80</td><td>TCP</td><td>54</td><td>51514 → 80 [ACK] Seq=52 Ack=2642 Win=262656 Len=0</td></tr></tbody></table></div>
+    <p>Packet 10 arrived 0.85 seconds after the packet before it. Packet 13 is a retransmission after another 0.3 seconds. Both stand out in the Delta column.</p>
+    <pre>gui.column.format: 
+	"No.", "%m",
+	"Time", "%t",
+	"Delta", "%Gt",
+	"Stream", "%Cus:tcp.stream or udp.stream:0:R",
+	"Source", "%s",
+	"SPort", "%uS",
+	"Destination", "%d",
+	"DPort", "%uD",
+	"Protocol", "%p",
+	"Length", "%L",
+	"Info", "%i"</pre>
+
+    <h2 id="tcp">2. TCP Performance</h2>
+    <p>Filter to one conversation first, for example <code>tcp.stream eq 0</code>.</p>
+    <div class="scroll cap"><table><thead><tr><th>No.</th><th>Time</th><th>Stream Delta</th><th>Source</th><th>Flags</th><th>Seq</th><th>Next Seq</th><th>Ack</th><th>Len</th><th>Window</th><th>In Flight</th><th>ACK RTT</th><th>Info</th></tr></thead><tbody><tr><td>5</td><td>1.000000</td><td>0.000000000</td><td>192.0.2.10</td><td>··········S·</td><td>0</td><td>1</td><td>0</td><td>0</td><td>64240</td><td></td><td></td><td>51514 → 80 [SYN] Seq=0 Win=64240 Len=0 MSS=14…</td></tr><tr><td>6</td><td>1.030200</td><td>0.030200000</td><td>198.51.100.20</td><td>·······A··S·</td><td>0</td><td>1</td><td>1</td><td>0</td><td>65160</td><td></td><td>0.030200000</td><td>80 → 51514 [SYN, ACK] Seq=0 Ack=1 Win=65160 L…</td></tr><tr><td>7</td><td>1.030300</td><td>0.000100000</td><td>192.0.2.10</td><td>·······A····</td><td>1</td><td>1</td><td>1</td><td>0</td><td>262656</td><td></td><td>0.000100000</td><td>51514 → 80 [ACK] Seq=1 Ack=1 Win=262656 Len=0</td></tr><tr><td>8</td><td>1.031000</td><td>0.000700000</td><td>192.0.2.10</td><td>·······AP···</td><td>1</td><td>52</td><td>1</td><td>51</td><td>262656</td><td>51</td><td></td><td>GET /api/orders HTTP/1.1</td></tr><tr><td>9</td><td>1.061300</td><td>0.030300000</td><td>198.51.100.20</td><td>·······A····</td><td>1</td><td>1</td><td>52</td><td>0</td><td>130304</td><td></td><td>0.030300000</td><td>80 → 51514 [ACK] Seq=1 Ack=52 Win=130304 Len=0</td></tr><tr class="hit"><td>10</td><td>1.912000</td><td>0.850700000</td><td>198.51.100.20</td><td>·······A····</td><td>1</td><td>1301</td><td>52</td><td>1300</td><td>130304</td><td>1300</td><td></td><td>HTTP/1.1 200 OK</td></tr><tr class="hit"><td>11</td><td>1.912200</td><td>0.000200000</td><td>198.51.100.20</td><td>·······AP···</td><td>2601</td><td>2642</td><td>52</td><td>41</td><td>130304</td><td></td><td></td><td>[TCP Previous segment not captured] 80 → 5151…</td></tr><tr><td>12</td><td>1.912300</td><td>0.000100000</td><td>192.0.2.10</td><td>·······A····</td><td>52</td><td>52</td><td>1301</td><td>0</td><td>261376</td><td></td><td>0.000300000</td><td>51514 → 80 [ACK] Seq=52 Ack=1301 Win=261376 L…</td></tr><tr class="hit"><td>13</td><td>2.213000</td><td>0.300700000</td><td>198.51.100.20</td><td>·······A····</td><td>1301</td><td>2601</td><td>52</td><td>1300</td><td>130304</td><td>1341</td><td></td><td>[TCP Retransmission] HTTP/1.1 200 OK</td></tr><tr><td>14</td><td>2.213100</td><td>0.000100000</td><td>192.0.2.10</td><td>·······A····</td><td>52</td><td>52</td><td>2642</td><td>0</td><td>262656</td><td></td><td>0.300900000</td><td>51514 → 80 [ACK] Seq=52 Ack=2642 Win=262656 L…</td></tr></tbody></table></div>
+    <ul>
+      <li><strong>Stream Delta</strong> is the gap since the last packet in the <em>same</em> conversation. The ordinary Delta is distorted by other traffic.</li>
+      <li><strong>Next Seq</strong> should match the Seq of the next data packet from that side. Here packet 10 says 1301, but packet 11 starts at 2601. The missing 1,300 bytes arrive in packet 13.</li>
+      <li><strong>Window</strong> shrinking toward zero means the receiver cannot keep up. That is a host problem, not the network.</li>
+      <li><strong>In Flight</strong> that stops growing at the same value suggests a window or congestion limit.</li>
+      <li><strong>ACK RTT</strong> depends on where you captured. Near the client, the server's ACKs show the real round trip and the client's own ACKs look instant.</li>
+    </ul>
+    <p>Window is only correct if the capture includes the TCP handshake, because the scaling factor is sent only there.</p>
+    <pre>gui.column.format: 
+	"No.", "%m",
+	"Time", "%t",
+	"Stream Delta", "%Cus:tcp.time_delta:0:R",
+	"Source", "%s",
+	"Flags", "%Cus:tcp.flags.str:0:R",
+	"Seq", "%Cus:tcp.seq:0:R",
+	"Next Seq", "%Cus:tcp.nxtseq:0:R",
+	"Ack", "%Cus:tcp.ack:0:R",
+	"Len", "%Cus:tcp.len:0:R",
+	"Window", "%Cus:tcp.window_size:0:R",
+	"In Flight", "%Cus:tcp.analysis.bytes_in_flight:0:R",
+	"ACK RTT", "%Cus:tcp.analysis.ack_rtt:0:R",
+	"Info", "%i"</pre>
+
+    <h2 id="multi">3. Multi-Point Capture</h2>
+    <p>Use this to match the same packet at two places, such as both sides of a firewall. UTC avoids time zone confusion, and all capture points need good NTP.</p>
+    <div class="scroll cap"><table><thead><tr><th>No.</th><th>UTC Time</th><th>Interface</th><th>Source</th><th>SPort</th><th>Destination</th><th>DPort</th><th>IP ID</th><th>TTL</th><th>Raw Seq</th><th>Raw Ack</th><th>Len</th><th>Info</th></tr></thead><tbody><tr><td>5</td><td>00:00:01.000000</td><td></td><td>192.0.2.10</td><td>51514</td><td>198.51.100.20</td><td>80</td><td>0x1a03 (6659)</td><td>64</td><td>1000000</td><td>0</td><td>0</td><td>51514 → 80 [SYN] Seq=0 Win=64240 Len=0 …</td></tr><tr><td>6</td><td>00:00:01.030200</td><td></td><td>198.51.100.20</td><td>80</td><td>192.0.2.10</td><td>51514</td><td>0x1a01 (6657)</td><td>60</td><td>5000000</td><td>1000001</td><td>0</td><td>80 → 51514 [SYN, ACK] Seq=0 Ack=1 Win=6…</td></tr><tr><td>7</td><td>00:00:01.030300</td><td></td><td>192.0.2.10</td><td>51514</td><td>198.51.100.20</td><td>80</td><td>0x1a04 (6660)</td><td>64</td><td>1000001</td><td>5000001</td><td>0</td><td>51514 → 80 [ACK] Seq=1 Ack=1 Win=262656…</td></tr><tr><td>8</td><td>00:00:01.031000</td><td></td><td>192.0.2.10</td><td>51514</td><td>198.51.100.20</td><td>80</td><td>0x1a05 (6661)</td><td>64</td><td>1000001</td><td>5000001</td><td>51</td><td>GET /api/orders HTTP/1.1</td></tr><tr><td>9</td><td>00:00:01.061300</td><td></td><td>198.51.100.20</td><td>80</td><td>192.0.2.10</td><td>51514</td><td>0x1a02 (6658)</td><td>60</td><td>5000001</td><td>1000052</td><td>0</td><td>80 → 51514 [ACK] Seq=1 Ack=52 Win=13030…</td></tr><tr><td>10</td><td>00:00:01.912000</td><td></td><td>198.51.100.20</td><td>80</td><td>192.0.2.10</td><td>51514</td><td>0x1a03 (6659)</td><td>60</td><td>5000001</td><td>1000052</td><td>1300</td><td>HTTP/1.1 200 OK</td></tr></tbody></table></div>
+    <ul>
+      <li><strong>Raw Seq, not Seq.</strong> Wireshark normally renumbers each conversation from 0, so relative numbers match even when the packets are different ones.</li>
+      <li><strong>IP ID and Raw Seq together</strong> identify one packet through routers and plain NAT. Some firewalls rewrite either one.</li>
+      <li><strong>Across an F5 Standard virtual server or another proxy, neither will match.</strong> It opens a second connection. See <a href="./index.html#proxy-correlation">matching flows across proxies</a>.</li>
+      <li><strong>TTL</strong> shows how many routed hops lie between two capture points. A sudden change in one conversation suggests another path, or a device answering for the server.</li>
+      <li><strong>Interface</strong> is filled in only for pcapng files that recorded it, so it is empty in this example.</li>
+    </ul>
+    <pre>gui.column.format: 
+	"No.", "%m",
+	"UTC Time", "%Aut",
+	"Interface", "%Cus:frame.interface_name:0:R",
+	"Source", "%s",
+	"SPort", "%uS",
+	"Destination", "%d",
+	"DPort", "%uD",
+	"IP ID", "%Cus:ip.id:0:R",
+	"TTL", "%Cus:ip.ttl:0:R",
+	"Raw Seq", "%Cus:tcp.seq_raw:0:R",
+	"Raw Ack", "%Cus:tcp.ack_raw:0:R",
+	"Len", "%Cus:tcp.len:0:R",
+	"Info", "%i"</pre>
+
+    <h2 id="app">4. Application Response</h2>
+    <p>This answers "is it the network or the server?" Filter on <code>http</code>.</p>
+    <div class="scroll cap"><table><thead><tr><th>No.</th><th>Time</th><th>Stream</th><th>Source</th><th>Destination</th><th>Host</th><th>Method</th><th>URI</th><th>Status</th><th>HTTP Time</th><th>Info</th></tr></thead><tbody><tr><td>8</td><td>1.031000</td><td>0</td><td>192.0.2.10</td><td>198.51.100.20</td><td>app.example.com</td><td>GET</td><td>/api/orders</td><td></td><td></td><td>GET /api/orders HTTP/1.1</td></tr><tr class="hit"><td>13</td><td>2.213000</td><td>0</td><td>198.51.100.20</td><td>192.0.2.10</td><td></td><td></td><td>/api/orders</td><td>200</td><td>1.182000000</td><td>[TCP Retransmission] HTTP/1.1 200 OK</td></tr></tbody></table></div>
+    <p>HTTP Time is 1.182 seconds here. The TCP layout shows why: the round trip is 0.03 seconds, the server took about 0.85 seconds before its first data, and a lost packet added 0.3 seconds. So it is mostly the server, plus one loss.</p>
+    <p>Encrypted traffic shows nothing here unless you can decrypt it. For other protocols, swap in <code>rpc.time</code> (NFS), <code>smb2.time</code> (Windows file shares), or <code>dns.time</code>. Wireshark's TRANSUM feature can separate server time from transfer time for many protocols (<code>transum.st</code> and <code>transum.art</code>). It is off by default, so turn it on under <strong>Analyze &rarr; Enabled Protocols</strong>.</p>
+    <pre>gui.column.format: 
+	"No.", "%m",
+	"Time", "%t",
+	"Stream", "%Cus:tcp.stream:0:R",
+	"Source", "%s",
+	"Destination", "%d",
+	"Host", "%Cus:http.host:0:R",
+	"Method", "%Cus:http.request.method:0:R",
+	"URI", "%Cus:http.request.uri:0:R",
+	"Status", "%Cus:http.response.code:0:R",
+	"HTTP Time", "%Cus:http.time:0:R",
+	"Info", "%i"</pre>
+
+    <h2 id="tls">5. TLS</h2>
+    <p>No decryption needed: the start of the handshake is readable. Filter on <code>tls.handshake or tls.alert_message</code>.</p>
+    <div class="scroll cap"><table><thead><tr><th>No.</th><th>Time</th><th>Stream</th><th>Source</th><th>Destination</th><th>Server Name</th><th>Handshake</th><th>First Version</th><th>First Cipher</th><th>ALPN</th><th>Alert</th><th>Info</th></tr></thead><tbody><tr><td>18</td><td>3.031000</td><td>1</td><td>192.0.2.10</td><td>198.51.100.20</td><td>shop.example.com</td><td>Client Hello</td><td>TLS 1.3</td><td>TLS_AES_256_GCM_SHA384</td><td></td><td></td><td>Client Hello (SNI=shop.example.com)</td></tr><tr class="hit"><td>19</td><td>3.061500</td><td>1</td><td>198.51.100.20</td><td>192.0.2.10</td><td></td><td></td><td></td><td></td><td></td><td>Handshake Failure</td><td>Alert (Level: Fatal, Description: Handshake…</td></tr></tbody></table></div>
+    <ul>
+      <li><strong>Server Name</strong> is the site the client asked for. If it is empty, the server may send the wrong certificate.</li>
+      <li><strong>Alert</strong> usually names the problem. The side that sent it is the side that objected.</li>
+      <li><strong>First Version and First Cipher</strong> show the client's first offer in a Client Hello, and the server's choice in a Server Hello.</li>
+      <li>In TLS 1.3, alerts after the Server Hello are encrypted, so a failure may show only as a closed connection.</li>
+    </ul>
+    <pre>gui.column.format: 
+	"No.", "%m",
+	"Time", "%t",
+	"Stream", "%Cus:tcp.stream:0:R",
+	"Source", "%s",
+	"Destination", "%d",
+	"Server Name", "%Cus:tls.handshake.extensions_server_name:0:R",
+	"Handshake", "%Cus:tls.handshake.type:0:R",
+	"First Version", "%Cus:tls.handshake.extensions.supported_version:1:R",
+	"First Cipher", "%Cus:tls.handshake.ciphersuite:1:R",
+	"ALPN", "%Cus:tls.handshake.extensions_alpn_str:0:R",
+	"Alert", "%Cus:tls.alert_message.desc:0:R",
+	"Info", "%i"</pre>
+
+    <h2 id="dns">6. DNS</h2>
+    <div class="scroll cap"><table><thead><tr><th>No.</th><th>Time</th><th>Source</th><th>SPort</th><th>Destination</th><th>DNS ID</th><th>Name</th><th>Type</th><th>Result</th><th>Answer</th><th>DNS Time</th><th>Info</th></tr></thead><tbody><tr><td>1</td><td>0.000000</td><td>192.0.2.10</td><td>53124</td><td>192.0.2.53</td><td>0x4a1b</td><td>app.example.com</td><td>A</td><td></td><td></td><td></td><td>Standard query 0x4a1b A app.example.com</td></tr><tr><td>2</td><td>0.023100</td><td>192.0.2.53</td><td>53</td><td>192.0.2.10</td><td>0x4a1b</td><td>app.example.com</td><td>A</td><td>No error</td><td>198.51.100.20</td><td>0.023100000</td><td>Standard query response 0x4a1b A app.example.com …</td></tr><tr><td>3</td><td>0.030000</td><td>192.0.2.10</td><td>53125</td><td>192.0.2.53</td><td>0x4a1c</td><td>old.example.com</td><td>A</td><td></td><td></td><td></td><td>Standard query 0x4a1c A old.example.com</td></tr><tr class="hit"><td>4</td><td>0.034200</td><td>192.0.2.53</td><td>53</td><td>192.0.2.10</td><td>0x4a1c</td><td>old.example.com</td><td>A</td><td>No such name</td><td></td><td>0.004200000</td><td>Standard query response 0x4a1c No such name A old…</td></tr></tbody></table></div>
+    <ul>
+      <li><strong>DNS ID</strong> pairs each reply with its question.</li>
+      <li><strong>Result</strong> separates "no such name" from a server failure or a refusal. An empty result with no reply below it is a timeout.</li>
+      <li>To list unanswered questions, filter on <code>dns.flags.response == 0 and not dns.response_in</code>. In <code>tshark</code>, add <code>-2</code>, or answered questions are listed too.</li>
+    </ul>
+    <pre>gui.column.format: 
+	"No.", "%m",
+	"Time", "%t",
+	"Source", "%s",
+	"SPort", "%uS",
+	"Destination", "%d",
+	"DNS ID", "%Cus:dns.id:0:R",
+	"Name", "%Cus:dns.qry.name:0:R",
+	"Type", "%Cus:dns.qry.type:0:R",
+	"Result", "%Cus:dns.flags.rcode:0:R",
+	"Answer", "%Cus:dns.a:0:R",
+	"DNS Time", "%Cus:dns.time:0:R",
+	"Info", "%i"</pre>
+
+    <h2 id="l2">7. Layer 2 and ARP</h2>
+    <div class="scroll cap"><table><thead><tr><th>No.</th><th>Time</th><th>Src MAC</th><th>Dst MAC</th><th>VLAN</th><th>CoS</th><th>Protocol</th><th>ARP Op</th><th>Sender IP</th><th>Sender MAC</th><th>Target IP</th><th>Info</th></tr></thead><tbody><tr><td>21</td><td>4.000000</td><td>00:00:5e:00:53:10</td><td>ff:ff:ff:ff:ff:ff</td><td>100</td><td>0</td><td>ARP</td><td>request</td><td>192.0.2.10</td><td>00:00:5e:00:53:10</td><td>192.0.2.1</td><td>Who has 192.0.2.1? Tell 192.0.2.10</td></tr><tr><td>22</td><td>4.000400</td><td>00:00:5e:00:53:01</td><td>00:00:5e:00:53:10</td><td>100</td><td>0</td><td>ARP</td><td>reply</td><td>192.0.2.1</td><td>00:00:5e:00:53:01</td><td>192.0.2.10</td><td>192.0.2.1 is at 00:00:5e:00:53:01</td></tr><tr class="hit"><td>23</td><td>4.500000</td><td>00:00:5e:00:53:20</td><td>ff:ff:ff:ff:ff:ff</td><td>100</td><td>0</td><td>ARP</td><td>reply</td><td>192.0.2.1</td><td>00:00:5e:00:53:20</td><td>192.0.2.1</td><td>Gratuitous ARP for 192.0.2.1 (Reply) (duplicate use of 192.0.…</td></tr></tbody></table></div>
+    <p>In packet 23, a second MAC address claims 192.0.2.1. That is either a duplicate IP address or a normal failover. See <a href="./arp-and-gratuitous-arp.html">ARP and gratuitous ARP</a>.</p>
+    <p>If VLAN is always empty, the capture may not include tags. Access ports do not send them, and many network cards and SPAN sessions strip them.</p>
+    <pre>gui.column.format: 
+	"No.", "%m",
+	"Time", "%t",
+	"Src MAC", "%uhs",
+	"Dst MAC", "%uhd",
+	"VLAN", "%Cus:vlan.id:0:R",
+	"CoS", "%Cus:vlan.priority:0:U",
+	"Protocol", "%p",
+	"ARP Op", "%Cus:arp.opcode:0:R",
+	"Sender IP", "%Cus:arp.src.proto_ipv4:0:R",
+	"Sender MAC", "%Cus:arp.src.hw_mac:0:R",
+	"Target IP", "%Cus:arp.dst.proto_ipv4:0:R",
+	"Info", "%i"</pre>
+
+    <h2 id="mcast">8. Multicast and Video</h2>
+    <p>Filter on <code>ip.dst == 224.0.0.0/4</code>. If the video shows only as UDP, right-click a packet and use <strong>Decode As</strong> to choose RTP, or MP2T if there is no RTP header.</p>
+    <div class="scroll cap"><table><thead><tr><th>No.</th><th>Time</th><th>Delta</th><th>Source</th><th>Group</th><th>TTL</th><th>DSCP</th><th>IGMP Group</th><th>RTP Seq</th><th>TS PID</th><th>CC Drop</th><th>Info</th></tr></thead><tbody><tr><td>24</td><td>5.000000</td><td></td><td>192.0.2.10</td><td>224.0.0.22</td><td>1</td><td>48</td><td>232.1.1.10</td><td></td><td></td><td></td><td>Membership Report / Group 232.1.1.10, new sou…</td></tr><tr><td>25</td><td>5.050000</td><td>0.050000</td><td>198.51.100.50</td><td>232.1.1.10</td><td>60</td><td>24</td><td></td><td>700</td><td>0x0100</td><td></td><td>PT=MPEG-II transport streams, SSRC=0x1234, Se…</td></tr><tr><td>26</td><td>5.051050</td><td>0.001050</td><td>198.51.100.50</td><td>232.1.1.10</td><td>60</td><td>24</td><td></td><td>701</td><td>0x0100</td><td></td><td>PT=MPEG-II transport streams, SSRC=0x1234, Se…</td></tr><tr><td>27</td><td>5.052100</td><td>0.001050</td><td>198.51.100.50</td><td>232.1.1.10</td><td>60</td><td>24</td><td></td><td>702</td><td>0x0100</td><td></td><td>PT=MPEG-II transport streams, SSRC=0x1234, Se…</td></tr><tr class="hit"><td>28</td><td>5.053150</td><td>0.001050</td><td>198.51.100.50</td><td>232.1.1.10</td><td>60</td><td>24</td><td></td><td>704</td><td>0x0100</td><td>1</td><td>PT=MPEG-II transport streams, SSRC=0x1234, Se…</td></tr><tr><td>29</td><td>5.054400</td><td>0.001250</td><td>198.51.100.50</td><td>232.1.1.10</td><td>60</td><td>24</td><td></td><td>705</td><td>0x0100</td><td></td><td>PT=MPEG-II transport streams, SSRC=0x1234, Se…</td></tr><tr><td>30</td><td>5.055250</td><td>0.000850</td><td>198.51.100.50</td><td>232.1.1.10</td><td>60</td><td>24</td><td></td><td>706</td><td>0x0100</td><td></td><td>PT=MPEG-II transport streams, SSRC=0x1234, Se…</td></tr></tbody></table></div>
+    <ul>
+      <li><strong>RTP Seq</strong> jumps from 702 to 704, so one packet was lost before this capture point. <strong>CC Drop</strong> flags the same loss inside the video stream.</li>
+      <li><strong>TTL</strong> of 1 on a video stream means it cannot cross a router. That is a common sender mistake.</li>
+      <li><strong>DSCP</strong> should be the same at every capture point.</li>
+      <li><strong>IGMP Group</strong> shows who asked for what. Video with no join points to flooding.</li>
+    </ul>
+    <p>Next step on the switch or router: <a href="./multicast-command-reference.html">multicast command reference</a>.</p>
+    <pre>gui.column.format: 
+	"No.", "%m",
+	"Time", "%t",
+	"Delta", "%Gt",
+	"Source", "%s",
+	"Group", "%d",
+	"TTL", "%Cus:ip.ttl:0:R",
+	"DSCP", "%Cus:ip.dsfield.dscp:0:U",
+	"IGMP Group", "%Cus:igmp.maddr:0:R",
+	"RTP Seq", "%Cus:rtp.seq:0:R",
+	"TS PID", "%Cus:mp2t.pid:1:R",
+	"CC Drop", "%Cus:mp2t.analysis.drops:0:R",
+	"Info", "%i"</pre>
+
+    <h2 id="f5">9. F5 BIG-IP</h2>
+    <p>A BIG-IP can add its own notes to every packet it captures. Ask for them with <code>:nnn</code>, and add <code>p</code> to include the other side of the proxied connection:</p>
+    <pre>tcpdump -nni 0.0:nnnp -s0 -w /var/tmp/case.pcap host 192.0.2.10</pre>
+    <div class="scroll "><table><thead><tr><th>Column</th><th>What it tells you</th></tr></thead><tbody>
+<tr><td>In/Out</td><td>Whether the packet was entering or leaving the BIG-IP</td></tr>
+<tr><td>Virtual Server</td><td>Which virtual server handled it. Empty often means none matched.</td></tr>
+<tr><td>TMM</td><td>Which traffic process handled it</td></tr>
+<tr><td>Flow ID and Peer ID</td><td>The client side and server side are one session. Each side's Peer ID is the other side's Flow ID, which solves the matching problem in layout 3.</td></tr>
+<tr><td>Reset Cause</td><td>Why the BIG-IP sent a reset, in words</td></tr>
+</tbody></table></div>
+    <p>More on this in the <a href="./f5-big-ip.html">F5 knowledge base</a> and <a href="./firewall-packet-flow.html#f5-big-ip">flow through LTM and WAF</a>.</p>
+    <pre>gui.column.format: 
+	"No.", "%m",
+	"Time", "%t",
+	"Source", "%s",
+	"SPort", "%uS",
+	"Destination", "%d",
+	"DPort", "%uD",
+	"In/Out", "%Cus:f5ethtrailer.flags.ingress:0:R",
+	"Virtual Server", "%Cus:f5ethtrailer.vip:0:R",
+	"TMM", "%Cus:f5ethtrailer.tmm:0:R",
+	"Flow ID", "%Cus:f5ethtrailer.flowid:0:R",
+	"Peer ID", "%Cus:f5ethtrailer.peerid:0:R",
+	"Reset Cause", "%Cus:f5ethtrailer.rstcausetxt:0:R",
+	"Info", "%i"</pre>
+
+    <h2 id="tshark">Use the Same Columns From the Command Line</h2>
+    <p>If you built a profile called <code>TCP</code>, this prints the same columns, which is handy for a ticket:</p>
+    <pre>tshark -C TCP -n -r case.pcapng -Y "tcp.stream eq 0"</pre>
+    <p>To get a spreadsheet instead, name the fields directly:</p>
+    <pre>tshark -n -r case.pcapng -Y "tcp.stream eq 0" -T fields -E header=y -E separator=, -E quote=d -e frame.number -e tcp.time_delta -e ip.src -e tcp.seq -e tcp.len -e tcp.window_size</pre>
+    <div class="callout"><strong>Before sharing:</strong> captures and exports can contain addresses, host names, and passwords. Check them before they go into a ticket.</div>
+
+    <footer>
+      Part of the <a href="index.html">network-lexicon</a> knowledge base.
+    </footer>
+  </main>
+  <script src="./site-nav.js"></script>
+</body>
+</html>
