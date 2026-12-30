@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>F5 BIG-IP: Client-Side vs. Server-Side Full Proxy — network-lexicon</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --panel-2: #19223c;
+      --border: #263253;
+      --text: #e6ecff;
+      --muted: #9aa8cc;
+      --accent: #4ea1ff;
+      --accent-2: #38d9a9;
+      --warn: #ffb84d;
+      --danger: #ff6b6b;
+      --code-bg: #090d1a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 16, 32, 0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 58px;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.2px; color: #fff; }
+    .brand span { color: var(--accent-2); }
+    .nav-links { display: flex; gap: 18px; font-size: 0.92rem; }
+    .hero {
+      padding: 48px 0 32px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: rgba(78, 161, 255, 0.14); color: var(--accent);
+      border: 1px solid rgba(78, 161, 255, 0.35);
+      font-size: 0.8rem; font-weight: 600; margin-bottom: 12px;
+    }
+    h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 12px; }
+    h2 { font-size: 1.4rem; margin: 36px 0 12px; color: #fff; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    h3 { font-size: 1.1rem; margin: 22px 0 8px; color: var(--accent-2); }
+    p { margin: 0 0 14px; color: var(--text); }
+    .muted { color: var(--muted); }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 18px 20px; margin: 18px 0;
+    }
+    .callout {
+      border-left: 4px solid var(--warn);
+      background: rgba(255, 184, 77, 0.08);
+      padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 18px 0;
+    }
+    .callout strong { color: var(--warn); }
+    pre {
+      background: var(--code-bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px 16px; overflow-x: auto;
+      font-size: 0.88rem; line-height: 1.5; color: #d6e4ff;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+    table {
+      width: 100%; border-collapse: collapse; margin: 18px 0;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    }
+    th, td {
+      padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border);
+      vertical-align: top; font-size: 0.92rem;
+    }
+    th { background: var(--panel-2); color: #fff; font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    ul { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    .svg-wrap {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin: 18px 0;
+      overflow-x: auto;
+    }
+    footer {
+      margin-top: 48px; padding: 24px 0 40px;
+      border-top: 1px solid var(--border); color: var(--muted); font-size: 0.88rem;
+    }
+  </style>
+  <link rel="stylesheet" href="./site-nav.css" />
+</head>
+<body>
+  <nav class="site-nav" aria-label="Site">
+    <div class="container inner">
+      <a class="brand" href="./index.html">network-<span>lexicon</span></a>
+      <div class="menus">
+        <a href="./index.html">Home</a>
+        <details name="site-menu"><summary>Reference</summary><div class="menu">
+          <a href="./index.html#explorer">KB Explorer</a>
+          <a href="./index.html#guides">All Guides</a>
+          <a href="./index.html#modules">Reference Modules</a>
+          <a href="./index.html#tcp-netstat">TCP Handshake &amp; netstat</a>
+          <a href="./index.html#transport-addressing">Unicast / Anycast &amp; IP / UDP / TCP</a>
+          <a href="./index.html#packet-headers">Packet Header Layouts</a>
+          <a href="./index.html#multicast">Multicast, PIM &amp; IGMP</a>
+          <a href="./index.html#qos-tagging">QoS: DSCP, CoS &amp; EXP</a>
+          <a href="./index.html#ntp-time">NTP &amp; Time</a>
+          <a href="./index.html#keepalives">Keepalives</a>
+          <a href="./index.html#ttl-guide">TTL &amp; DNS Cache</a>
+          <a href="./index.html#f5-iquery">F5 iQuery</a>
+          <a href="./index.html#unix-tcp-tuning">OS TCP Tuning</a>
+          <a href="./index.html#reserved-ranges">Reserved IP Ranges</a>
+          <a href="./index.html#buffers-llq">Buffers &amp; Priority Queues</a>
+          <a href="./index.html#app-library">Application Dictionary</a>
+          <a href="./index.html#network-hygiene">PTR Hygiene &amp; IPAM</a>
+          <a href="./index.html#tools">Python CLI Tools</a>
+        </div></details>
+        <details name="site-menu"><summary>Troubleshooting</summary><div class="menu">
+          <a href="./three-tier-app-troubleshooting.html">3-Tier App Troubleshooting</a>
+          <a href="./firewall-packet-flow.html">Packet Flow Through a Firewall</a>
+          <a href="./wireshark-column-layouts.html">Wireshark Column Layouts</a>
+          <a href="./common-network-skills.html">Common Network Skills</a>
+          <a href="./siem-logging-equalizer.html">SIEM &amp; Logging as Equalizers</a>
+          <a href="./why-network-fixes-everything.html">Why the Network Team Fixes Everything</a>
+        </div></details>
+        <details name="site-menu"><summary>Protocols</summary><div class="menu">
+          <a href="./arp-and-gratuitous-arp.html">ARP, Gratuitous ARP &amp; NDP</a>
+          <a href="./catalyst-nexus-switching.html">Catalyst &amp; Nexus Switching</a>
+          <a href="./icmp-redirects.html">ICMP Redirects</a>
+          <a href="./mss-jumbo-frames.html">MSS &amp; Jumbo Frames</a>
+          <a href="./multicast-command-reference.html">Multicast Commands: IOS &amp; NX-OS</a>
+          <a href="./nfsv3-ports-firewalls.html">NFSv3, Low Ports &amp; Firewalls</a>
+        </div></details>
+        <details name="site-menu" class="here"><summary>F5</summary><div class="menu">
+          <a href="./f5-big-ip.html">F5 Knowledge Base</a>
+          <a href="./f5-client-vs-server-side.html" aria-current="page">Client-Side vs. Server-Side Full Proxy</a>
+          <a href="./f5-big-ip.html#virtual-servers">Virtual Server Types</a>
+          <a href="./f5-big-ip.html#snat">SNAT, AutoMap &amp; SNAT Pools</a>
+          <a href="./f5-big-ip.html#snat-pool-vs-automap">SNAT Pools vs. AutoMap Self IPs</a>
+          <a href="./f5-big-ip.html#pools">Pools &amp; Load Balancing</a>
+          <a href="./f5-big-ip.html#monitors">Health Monitors</a>
+          <a href="./f5-big-ip.html#tcp-profiles">TCP Profiles &amp; Timeouts</a>
+          <a href="./f5-big-ip.html#ha">High Availability</a>
+          <a href="./f5-big-ip.html#apm-vpn">APM &amp; VPN Sessions</a>
+          <a href="./f5-big-ip.html#ucs-backup">Config Backups Without BIG-IQ</a>
+          <a href="./f5-big-ip.html#sort">Using sort on Logs &amp; Connections</a>
+          <a href="./f5-big-ip.html#f5-triage">Troubleshooting Order</a>
+          <a href="./firewall-packet-flow.html#f5-big-ip">Flow Through LTM &amp; WAF</a>
+          <a href="./index.html#f5-iquery">iQuery, GTM &amp; LTM</a>
+          <a href="./index.html#proxy-correlation">Matching Flows Across Proxies</a>
+        </div></details>
+        <details name="site-menu"><summary>Operations</summary><div class="menu">
+          <a href="./network-cmdb.html">Network CMDB Schema</a>
+          <a href="./self-documenting-network.html">Self-Documenting Network</a>
+          <a href="./loopback-telemetry.html">Loopback Telemetry</a>
+          <a href="./passive-optical-tap.html">Passive Optical TAPs</a>
+          <a href="./rack-weight-power.html">Rack Weight &amp; Power</a>
+          <a href="./cable-headend-drop-insert.html">Cable Headend Drop &amp; Insert</a>
+        </div></details>
+        <a href="https://github.com/christopherwhull/network-lexicon">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <span class="badge">F5 BIG-IP &middot; Full Proxy Architecture</span>
+      <h1>F5 BIG-IP: Client-Side vs. Server-Side Full Proxy</h1>
+      <p class="muted">
+        Unlike a packet-forwarding router or stateless firewall, F5 BIG-IP LTM terminates the client's TCP and TLS connection
+        on the <strong>client-side</strong>, inspects or transforms the payload in <strong>TMM</strong>, and opens a
+        completely independent TCP/TLS connection on the <strong>server-side</strong>.
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <h2>1. The Full-Proxy Split</h2>
+    <p>
+      In a Standard Virtual Server, there is no end-to-end TCP connection between the client and the pool member.
+      There are <strong>two separate TCP state machines</strong> stitched together inside the Traffic Management Microkernel (TMM).
+    </p>
+
+    <div class="svg-wrap">
+      <svg viewBox="0 0 960 320" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="F5 BIG-IP Full Proxy Split Diagram">
+        <defs>
+          <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ea1ff" />
+          </marker>
+          <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#38d9a9" />
+          </marker>
+        </defs>
+
+        <!-- Client Box -->
+        <rect x="20" y="60" width="170" height="190" rx="10" fill="#131a2e" stroke="#4ea1ff" stroke-width="1.5" />
+        <text x="105" y="90" text-anchor="middle" fill="#4ea1ff" font-size="14" font-weight="700">Client</text>
+        <text x="105" y="114" text-anchor="middle" fill="#e6ecff" font-size="12" font-family="ui-monospace, monospace">Client IP:ephemeral</text>
+        <text x="105" y="142" text-anchor="middle" fill="#9aa8cc" font-size="11">WAN / Internet / Branch</text>
+        <text x="105" y="164" text-anchor="middle" fill="#9aa8cc" font-size="11">High RTT (30-150ms)</text>
+        <text x="105" y="184" text-anchor="middle" fill="#9aa8cc" font-size="11">MTU 1500 / MSS 1460</text>
+        <text x="105" y="204" text-anchor="middle" fill="#9aa8cc" font-size="11">TLS 1.2 / 1.3</text>
+
+        <!-- Client-Side Arrow -->
+        <line x1="190" y1="135" x2="320" y2="135" stroke="#4ea1ff" stroke-width="2" marker-end="url(#arrow-blue)" />
+        <text x="255" y="108" text-anchor="middle" fill="#4ea1ff" font-size="12" font-weight="700">Client-Side</text>
+        <text x="255" y="125" text-anchor="middle" fill="#e6ecff" font-size="11" font-family="ui-monospace, monospace">-&gt; VIP:443</text>
+        <text x="255" y="156" text-anchor="middle" fill="#9aa8cc" font-size="11">tcp-wan-optimized</text>
+        <text x="255" y="174" text-anchor="middle" fill="#9aa8cc" font-size="11">ClientSSL</text>
+        <text x="255" y="192" text-anchor="middle" fill="#9aa8cc" font-size="11">Client MSS/MTU/RTT</text>
+
+        <!-- F5 TMM Core Box -->
+        <rect x="325" y="30" width="310" height="250" rx="12" fill="#19223c" stroke="#ffb84d" stroke-width="2" />
+        <text x="480" y="60" text-anchor="middle" fill="#ffb84d" font-size="15" font-weight="700">F5 BIG-IP TMM Core</text>
+        <text x="480" y="80" text-anchor="middle" fill="#9aa8cc" font-size="11">Full Proxy (Two Independent TCP Stacks)</text>
+
+        <rect x="348" y="98" width="264" height="36" rx="6" fill="#090d1a" stroke="#263253" />
+        <text x="480" y="121" text-anchor="middle" fill="#e6ecff" font-size="12">SNAT / AutoMap / SNAT Pool</text>
+
+        <rect x="348" y="144" width="264" height="36" rx="6" fill="#090d1a" stroke="#263253" />
+        <text x="480" y="167" text-anchor="middle" fill="#e6ecff" font-size="12">iRules &amp; Traffic Policies</text>
+
+        <rect x="348" y="190" width="264" height="36" rx="6" fill="#090d1a" stroke="#263253" />
+        <text x="480" y="213" text-anchor="middle" fill="#e6ecff" font-size="12">Persistence (Cookie / Source IP)</text>
+
+        <rect x="348" y="236" width="264" height="32" rx="6" fill="#090d1a" stroke="#263253" />
+        <text x="480" y="256" text-anchor="middle" fill="#e6ecff" font-size="12">HTTP / L7 Inspection (ASM / WAF)</text>
+
+        <!-- Server-Side Arrow -->
+        <line x1="635" y1="135" x2="765" y2="135" stroke="#38d9a9" stroke-width="2" marker-end="url(#arrow-green)" />
+        <text x="700" y="108" text-anchor="middle" fill="#38d9a9" font-size="12" font-weight="700">Server-Side</text>
+        <text x="700" y="125" text-anchor="middle" fill="#e6ecff" font-size="11" font-family="ui-monospace, monospace">SNAT IP:ephem -&gt;</text>
+        <text x="700" y="156" text-anchor="middle" fill="#9aa8cc" font-size="11">tcp-lan-optimized</text>
+        <text x="700" y="174" text-anchor="middle" fill="#9aa8cc" font-size="11">ServerSSL</text>
+        <text x="700" y="192" text-anchor="middle" fill="#9aa8cc" font-size="11">Server MSS/MTU/RTT</text>
+
+        <!-- Pool Member Box -->
+        <rect x="770" y="60" width="170" height="190" rx="10" fill="#131a2e" stroke="#38d9a9" stroke-width="1.5" />
+        <text x="855" y="90" text-anchor="middle" fill="#38d9a9" font-size="14" font-weight="700">Pool Member</text>
+        <text x="855" y="114" text-anchor="middle" fill="#e6ecff" font-size="12" font-family="ui-monospace, monospace">Pool Member:8443</text>
+        <text x="855" y="142" text-anchor="middle" fill="#9aa8cc" font-size="11">Data Center LAN</text>
+        <text x="855" y="164" text-anchor="middle" fill="#9aa8cc" font-size="11">Low RTT (&lt;1ms)</text>
+        <text x="855" y="184" text-anchor="middle" fill="#9aa8cc" font-size="11">MTU 1500 or 9000</text>
+        <text x="855" y="204" text-anchor="middle" fill="#9aa8cc" font-size="11">TLS 1.2 / Cleartext</text>
+      </svg>
+    </div>
+
+    <h2>2. Why Both Sides Can Differ Completely</h2>
+    <p>
+      Because TMM terminates and re-originates both L4 and L7 sessions, the client-side and server-side can have
+      completely different parameters:
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Layer / Parameter</th>
+          <th>Client-Side</th>
+          <th>Server-Side</th>
+          <th>Operational Impact</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>TCP Profile &amp; Buffers</strong></td>
+          <td><code>tcp-wan-optimized</code> (larger buffers, SACK, window scaling for lossy/high-RTT links)</td>
+          <td><code>tcp-lan-optimized</code> (smaller buffers, aggressive timeouts for low-RTT DC LAN)</td>
+          <td>Slow client downloads don't stall the app server; TMM buffers the response and drains it at WAN speed.</td>
+        </tr>
+        <tr>
+          <td><strong>TLS / SSL Version</strong></td>
+          <td><code>ClientSSL</code>: TLS 1.3 with modern ciphers &amp; public CA cert</td>
+          <td><code>ServerSSL</code>: TLS 1.2 (or cleartext HTTP:8080) with internal/self-signed cert</td>
+          <td>Legacy backend servers can stay on TLS 1.2 or cleartext while clients see modern TLS 1.3.</td>
+        </tr>
+        <tr>
+          <td><strong>MSS &amp; Jumbo MTU</strong></td>
+          <td>MTU 1500 / MSS 1460 (or lower over VPN/PPPoE)</td>
+          <td>MTU 9000 / MSS 8960 on server VLAN</td>
+          <td>Jumbo frames on the server side never leak onto the WAN; TMM re-segments packets per side.</td>
+        </tr>
+        <tr>
+          <td><strong>RST Origins</strong></td>
+          <td>Client sends RST, or TMM sends RST (e.g. ASM block, idle timeout, no pool members)</td>
+          <td>Pool member sends RST, or TMM sends RST (e.g. client disconnected mid-request)</td>
+          <td>A RST on one side does <em>not</em> mean the same host sent it on the other; TMM translates or originates RSTs.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <strong>Key takeaway:</strong> Never assume the IP, port, MSS, TLS version, or TCP flags you see on a client-side capture
+      match what the pool member sees on the server-side. Always correlate both halves.
+    </div>
+
+    <h2>3. Inspecting Both Sides Simultaneously</h2>
+    <p>
+      To troubleshoot a live or failing flow, you need to see both the client-side and server-side 4-tuples together.
+    </p>
+
+    <h3>A. Connection Table (<code>tmsh show sys connection</code>)</h3>
+    <p>Filter by client IP (<code>cs-client-addr</code>) or backend server IP (<code>ss-server-addr</code>) to view the paired 4-tuples side by side:</p>
+<pre><code># Match by client IP
+tmsh show sys connection cs-client-addr 198.51.100.42
+
+# Match by pool member IP
+tmsh show sys connection ss-server-addr 10.20.30.15
+
+# Example output (Client-Side &lt;-&gt; Server-Side):
+# 198.51.100.42:54321  203.0.113.10:443   10.20.30.1:41002  10.20.30.15:8443   tcp  14  (tmm: 2)</code></pre>
+
+    <h3>B. Simultaneous Packet Capture (<code>tcpdump -nni 0.0:nnnp</code>)</h3>
+    <p>
+      Capturing on interface <code>0.0</code> with the <code>:nnnp</code> modifier captures <strong>all TMM interfaces</strong>
+      and embeds the F5 trailer metadata (including the <strong>peer/flow ID</strong> and <strong>RST cause</strong>) so
+      Wireshark can link the client-side and server-side streams:
+    </p>
+<pre><code>tcpdump -nni 0.0:nnnp -s0 -w /var/tmp/fullproxy.pcap "host 198.51.100.42 or host 10.20.30.15"</code></pre>
+    <ul>
+      <li><code>0.0</code> captures across all VLANs/interfaces handled by TMM.</li>
+      <li><code>:nnnp</code> adds high-detail F5 Ethernet trailer (peer flow ID, TMM number, RST reason) for Wireshark's <code>f5ethtrailer</code> dissector.</li>
+      <li>In Wireshark, right-click a packet &rarr; <strong>Follow &rarr; F5 TCP Stream</strong> (or filter <code>f5ethtrailer.peerid</code>) to jump directly between the client-side and server-side halves.</li>
+    </ul>
+
+  </main>
+
+  <footer>
+    <div class="container">
+      network-lexicon &middot; <a href="./f5-big-ip.html">F5 Knowledge Base</a> &middot; <a href="./index.html">Home</a>
+    </div>
+  </footer>
+</body>
+</html>
