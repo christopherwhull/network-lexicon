@@ -87,7 +87,7 @@ nmap -sU --reason -p 53,123,161,514 10.10.2.10
       <tbody>
         <tr><td><code>open</code></td><td><code>SYN-ACK</code> received (or valid UDP reply)</td><td>Port is reachable and a daemon is listening.</td></tr>
         <tr><td><code>closed</code></td><td><code>RST</code> (TCP) or <code>ICMP Port Unreachable</code> (UDP)</td><td>Host is reachable, but no process is bound to that port.</td></tr>
-        <tr><td><code>filtered</code></td><td>No reply or <code>ICMP Admin Prohibited</code></td><td>Firewall/ACL is silently dropping or rejecting packets.</td></tr>
+        <tr style="background: rgba(255, 107, 107, 0.12); color: #ff6b6b;"><td><code style="color: #ff6b6b;">filtered</code></td><td>No reply or <code>ICMP Admin Prohibited</code></td><td><strong>Firewall/ACL is silently dropping or rejecting packets.</strong></td></tr>
         <tr><td><code>open|filtered</code></td><td>No UDP reply after retransmissions</td><td>Common on UDP; use <code>-sUV</code> or protocol NSE scripts to disambiguate.</td></tr>
       </tbody>
     </table>
