@@ -7,6 +7,8 @@ description: End-to-end network data pipeline for moving inventory, topology, an
 
 Operational patterns for extracting network inventory and topology data from **SolarWinds Orion (SWIS / SWQL)**, normalizing it across **Excel (`.xlsx`)**, **CSV**, **JSON**, and **XML**, and rendering **Visio (`.vsdx`)** diagrams via `cisco-visio` (`build_ooxml.py` and `clone.py`).
 
+For direct read-only MSSQL host-list extraction from Orion (`dbo.Nodes` / `dbo.Interfaces` -> `.txt` host lists, `nodes.csv`, `interfaces.csv`), see [`solarwinds-node-export`](https://christopherwhull.github.io/solarwinds-node-export/) (`C:\Users\johnsmith\Projects\solarwinds-node-export`).
+
 ---
 
 ## 1. SolarWinds Orion / SWIS (`orionsdk` & SWQL) -> JSON / CSV
@@ -86,6 +88,144 @@ WHERE c.ConfigType = 'Running'
       SELECT MAX(c2.DownloadTime) FROM NCM.ConfigArchive c2
       WHERE c2.NodeID = c.NodeID AND c2.ConfigType = 'Running'
   )
+```
+
+---
+
+## SolarWinds Orion Schema: Nodes, Interfaces & IPs
+
+Understanding how SolarWinds Orion's SWIS entities relate is essential for accurate inventory exports, IPAM reconciliation, and Visio topology generation.
+
+### Entity Overview
+
+1. **`Orion.Nodes`** (Primary managed device table)
+   - `NodeID` (Int32, PK): Unique Orion node identifier.
+   - `Caption` (String): Display name in Orion (usually hostname or FQDN).
+   - `IPAddress` (String): Primary polling/management IP address.
+   - `IPAddressType` (String): `IPv4` or `IPv6`.
+   - `DNS` (String): Resolved DNS name.
+   - `SysName` (String): SNMP `sysName` reported by the device.
+   - `Vendor` (String): Device vendor (e.g., `Cisco`, `F5 Networks`, `Juniper`).
+   - `MachineType` (String): Hardware model / OS family (e.g., `Cisco Catalyst 9300`, `BIG-IP`).
+   - `Status` (Int32): Numeric Orion status (`1` = Up, `2` = Down, `3` = Warning, `9` = Unmanaged, `14` = Critical).
+   - `EngineID` (Int32): Polling engine ID managing the node.
+   - `Location` (String): SNMP `sysLocation`.
+   - `ObjectSubType` (String): Polling method (`SNMP`, `ICMP`, `WMI`, `Agent`).
+
+2. **`Orion.NPM.Interfaces`** (Discovered physical and logical interfaces)
+   - `InterfaceID` (Int32, PK): Unique Orion interface identifier.
+   - `NodeID` (Int32, FK -> `Orion.Nodes.NodeID`): Owning node.
+   - `InterfaceIndex` (Int32): SNMP `ifIndex` (unique per `NodeID`, **not** globally unique).
+   - `InterfaceName` (String): Short interface name (`Gi1/0/1`, `Vlan100`, `Loopback0`).
+   - `Caption` (String): Full Orion interface caption (often `InterfaceName - Alias`).
+   - `Alias` (String): SNMP `ifAlias` / interface description.
+   - `MAC` (String): Layer 2 MAC address (without colons in some Orion versions).
+   - `Speed` (Int64): Interface speed in bps (`ifSpeed` / `ifHighSpeed`).
+   - `MTU` (Int32): Interface MTU in bytes.
+   - `AdminStatus` (Int32): Administrative status (`1` = Up, `2` = Down, `3` = Testing).
+   - `OperStatus` (Int32): Operational status (`1` = Up, `2` = Down, `3` = Testing, `4` = Unknown, `5` = Dormant).
+   - `TypeDescription` (String): Interface media/type description (e.g., `Ethernet`, `L3IPVLAN`, `SoftwareLoopback`).
+
+3. **`Orion.NodeIPAddresses`** (All IP addresses bound to a node)
+   - `NodeID` (Int32, FK -> `Orion.Nodes.NodeID`): Owning node.
+   - `InterfaceIndex` (Int32): SNMP `ifIndex` of the interface hosting this IP.
+   - `IPAddress` (String): IPv4 or IPv6 address.
+   - `SubnetMask` (String): Subnet mask (e.g., `255.255.255.0`).
+   - `IPAddressType` (String): `IPv4` or `IPv6`.
+   - **How secondary IPs, SVIs, Loopbacks, and VIPs map back:** `Orion.Nodes.IPAddress` only stores the single *polling* IP. Every additional IP on the device—secondary interface IPs, VLAN SVIs (`Vlan100`), Loopbacks (`Loopback0`), and F5/load-balancer VIPs or Self-IPs—appears as a row in `Orion.NodeIPAddresses` keyed by `(NodeID, InterfaceIndex)`. Joining on **both** `NodeID` and `InterfaceIndex` maps each IP to its exact `Orion.NPM.Interfaces` record (use `LEFT JOIN` because some Loopbacks, VIPs, or unmonitored interfaces may exist in `NodeIPAddresses` without a corresponding monitored row in `Orion.NPM.Interfaces`).
+
+### Exact SWQL `JOIN` Query (Nodes + Interfaces + IPs)
+
+```sql
+SELECT
+    n.NodeID,
+    n.Caption AS NodeCaption,
+    n.IPAddress AS PollingIP,
+    n.Vendor,
+    n.MachineType,
+    n.Status AS NodeStatus,
+    ip.IPAddress AS BoundIP,
+    ip.SubnetMask,
+    ip.IPAddressType,
+    ip.InterfaceIndex,
+    i.InterfaceID,
+    i.InterfaceName,
+    i.Caption AS InterfaceCaption,
+    i.Alias,
+    i.MAC,
+    i.Speed,
+    i.MTU,
+    i.AdminStatus,
+    i.OperStatus,
+    i.TypeDescription
+FROM Orion.Nodes n
+JOIN Orion.NodeIPAddresses ip
+    ON n.NodeID = ip.NodeID
+LEFT JOIN Orion.NPM.Interfaces i
+    ON ip.NodeID = i.NodeID
+   AND ip.InterfaceIndex = i.InterfaceIndex
+ORDER BY n.Caption, ip.InterfaceIndex, ip.IPAddress
+```
+
+### F5 BIG-IP LTM SWIS Entities (`Orion.F5.*`)
+
+When SolarWinds NPM polls an F5 BIG-IP appliance, LTM objects are exposed under the `Orion.F5.LTM.*` namespace, linked back to the parent BIG-IP device in `Orion.Nodes` via `NodeID`:
+
+1. **`Orion.F5.LTM.VirtualServer` (VIP):**
+   - `VirtualServerID` (Int32, PK), `NodeID` (Int32, FK -> `Orion.Nodes.NodeID`), `Name` (String), `IPAddress` (String), `Port` (Int32), `Protocol` (String), `PoolID` (Int32, FK -> `Orion.F5.LTM.Pool.PoolID`), `F5Status` (Int32), `EnabledState` (Int32), `ConnectionLimit` (Int64).
+2. **`Orion.F5.LTM.Pool` (Pool):**
+   - `PoolID` (Int32, PK), `NodeID` (Int32, FK -> `Orion.Nodes.NodeID`), `Name` (String), `LoadBalancingMode` (String), `MonitorAssociation` (String), `F5Status` (Int32), `ActiveMemberCount` (Int32).
+3. **`Orion.F5.LTM.Node` (Node):**
+   - `F5NodeID` (Int32, PK), `NodeID` (Int32, FK -> `Orion.Nodes.NodeID`), `Name` (String), `IPAddress` (String), `F5Status` (Int32), `EnabledState` (Int32), `MonitorStatus` (Int32).
+4. **`Orion.F5.LTM.PoolMember` (Member):**
+   - `MemberID` (Int32, PK), `PoolID` (Int32, FK -> `Orion.F5.LTM.Pool.PoolID`), `F5NodeID` (Int32, FK -> `Orion.F5.LTM.Node.F5NodeID`), `NodeID` (Int32, FK -> `Orion.Nodes.NodeID`), `Name` (String), `IPAddress` (String), `Port` (Int32), `F5Status` (Int32), `EnabledState` (Int32), `Ratio` (Int32), `CurrentConnections` (Int64).
+5. **Profiles & Policies:**
+   - `Orion.F5.LTM.Profile` and `Orion.F5.LTM.VirtualServerProfile` map attached LTM profiles (`TCP`, `ClientSSL`, `ServerSSL`, `HTTP`, `Persistence`) to each virtual server.
+   - `Orion.F5.LTM.Policy` and `iRule` associations track LTM traffic policies and iRules bound to a `VirtualServerID`.
+
+#### SWQL `JOIN` Query (VIP -> Pool -> Pool Member -> Node -> Orion Device)
+
+```sql
+SELECT
+    n.NodeID,
+    n.Caption AS F5Device,
+    vs.VirtualServerID,
+    vs.Name AS VIPName,
+    vs.IPAddress AS VIPIP,
+    vs.Port AS VIPPort,
+    vs.Protocol,
+    vs.F5Status AS VIPStatus,
+    vs.EnabledState AS VIPEnabled,
+    vs.ConnectionLimit,
+    p.PoolID,
+    p.Name AS PoolName,
+    p.LoadBalancingMode,
+    p.MonitorAssociation,
+    p.ActiveMemberCount,
+    pm.MemberID,
+    pm.Name AS MemberName,
+    pm.IPAddress AS MemberIP,
+    pm.Port AS MemberPort,
+    pm.F5Status AS MemberStatus,
+    pm.EnabledState AS MemberEnabled,
+    pm.Ratio,
+    pm.CurrentConnections,
+    fn.F5NodeID,
+    fn.Name AS F5NodeName,
+    fn.MonitorStatus AS NodeMonitorStatus
+FROM Orion.Nodes n
+JOIN Orion.F5.LTM.VirtualServer vs
+    ON n.NodeID = vs.NodeID
+LEFT JOIN Orion.F5.LTM.Pool p
+    ON vs.PoolID = p.PoolID
+   AND vs.NodeID = p.NodeID
+LEFT JOIN Orion.F5.LTM.PoolMember pm
+    ON p.PoolID = pm.PoolID
+   AND p.NodeID = pm.NodeID
+LEFT JOIN Orion.F5.LTM.Node fn
+    ON pm.F5NodeID = fn.F5NodeID
+   AND pm.NodeID = fn.NodeID
+ORDER BY n.Caption, vs.Name, pm.IPAddress, pm.Port
 ```
 
 ---

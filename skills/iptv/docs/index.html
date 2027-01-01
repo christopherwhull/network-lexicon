@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPTV and Cable TV Skill</title>
+<meta name="description" content="An AI skill for network engineers who design or troubleshoot IPTV, cable TV and live video.">
+<style>
+  :root { --fg:#1f2328; --muted:#59636e; --bg:#fff; --panel:#f6f8fa; --border:#d1d9e0; --accent:#1f3864; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg:#e6edf3; --muted:#9198a1; --bg:#0d1117; --panel:#161b22; --border:#30363d; --accent:#79a6ff; }
+  }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:16px/1.6 -apple-system,"Segoe UI",Calibri,Helvetica,Arial,sans-serif; }
+  .wrap { max-width:900px; margin:0 auto; padding:32px 24px; }
+  h1 { color:var(--accent); font-size:1.8rem; line-height:1.25; margin:8px 0 12px; }
+  h2 { color:var(--accent); font-size:1.25rem; margin:36px 0 12px; }
+  a { color:var(--accent); }
+  .lead { font-size:1.1rem; }
+  .nav, footer { color:var(--muted); font-size:0.9rem; }
+  footer { border-top:1px solid var(--border); margin-top:40px; padding-top:16px; }
+  .scroll { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; vertical-align:top; padding:8px 12px; border:1px solid var(--border); }
+  th { background:var(--panel); }
+  td.dot, th.dot { text-align:center; }
+  code { font-family:Consolas,"Cascadia Code",monospace; font-size:0.9em; background:var(--panel); padding:1px 4px; border-radius:3px; }
+  pre { background:var(--panel); border:1px solid var(--border); border-radius:6px; padding:12px 14px; overflow-x:auto; }
+  pre code { background:none; padding:0; }
+  li { margin:4px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="nav"><a href="https://christopherwhull.github.io/">All projects</a> &middot; <a href="https://github.com/christopherwhull/iptv-skill">GitHub repository</a></p>
+<main>
+<h1>IPTV and Cable TV Skill</h1>
+<p class="lead">An AI skill for network engineers who design or troubleshoot IPTV, cable TV and live video. It works with Claude Code and other agents that read <code>SKILL.md</code>, and you can also just read the files.</p>
+<h2>What it covers</h2>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Guide</th><th scope="col">Topics</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/christopherwhull/iptv-skill/blob/main/references/triage.md">Triage</a></td><td>Start here: likely causes by outage size and picture symptoms, and how to trace a missing channel</td></tr>
+<tr><td><a href="https://github.com/christopherwhull/iptv-skill/blob/main/references/multicast-video.md">Multicast video</a></td><td>IGMP, SSM, slow channel change, bandwidth, QoS, measuring a stream</td></tr>
+<tr><td><a href="https://github.com/christopherwhull/iptv-skill/blob/main/references/headend-and-splicing.md">Headend and splicing</a></td><td>Headend roles, SCTE 35/30 ad splicing, cBR-8 sessions</td></tr>
+<tr><td><a href="https://github.com/christopherwhull/iptv-skill/blob/main/references/feeds-and-contribution.md">Feeds and contribution</a></td><td>Satellite, fiber and off-air feeds, SRT, RIST, ST 2022-7</td></tr>
+<tr><td><a href="https://github.com/christopherwhull/iptv-skill/blob/main/references/last-mile-and-home.md">Last mile and home</a></td><td>QAM, PON, MoCA, CableCARD</td></tr>
+<tr><td><a href="https://github.com/christopherwhull/iptv-skill/blob/main/references/operations.md">Operations</a></td><td>Maintenance windows and what an outage costs</td></tr>
+</tbody></table></div>
+<h2>Install for Claude Code</h2>
+<p>Use the folder name <code>iptv</code>:</p>
+<pre><code>git clone https://github.com/christopherwhull/iptv-skill ~/.claude/skills/iptv</code></pre>
+<h2>Questions to try</h2>
+<ul>
+<li>"One national channel is tiling in two markets. Where do I look first?"</li>
+<li>"Set-top boxes take four seconds to change channels. Why?"</li>
+<li>"Local ads stopped playing on ESPN."</li>
+</ul>
+<h2>Before you rely on it</h2>
+<ul>
+<li>The device commands have not been run on real equipment. Check them against your platform and release.</li>
+<li>Product dates, FCC rules and carriage details are as of December 2026.</li>
+<li>Examples use documentation addresses only.</li>
+</ul>
+<p>Diagrams and sources: <a href="https://christopherwhull.github.io/network-lexicon/cable-headend-drop-insert.html">Cable headend drop and insert</a></p>
+</main>
+<footer>iptv-skill by Christopher Hull &middot; <a href="https://github.com/christopherwhull/iptv-skill">github.com/christopherwhull/iptv-skill</a></footer>
+</div>
+</body>
+</html>

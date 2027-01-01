@@ -74,16 +74,52 @@ interface GigabitEthernet0/0/0
 
 ### F5 BIG-IP (IPFIX / NetFlow)
 ```bash
-# Create IPFIX destination & exporter (via HSL pool)
-tmsh create sys log-config destination ipfix IPFIX_DEST pool-name POOL_COLLECTOR protocol-version ipfix
-tmsh create net ipfix destination IPFIX_DEST pool POOL_COLLECTOR
-tmsh create net ipfix exporter EXP_COLLECTOR destinations add { IPFIX_DEST } template-refresh-interval 60
+# Collector pool (IPFIX uses UDP 4739; NetFlow v9 collectors often use 2055)
+tmsh create ltm pool POOL_COLLECTOR members add { 10.10.100.30:4739 } monitor gateway_icmp
 
-# Attach IPFIX / NetFlow telemetry to a Virtual Server or L3 forwarding VIP
-tmsh modify ltm virtual VS_APP_443 ipfix-exporter EXP_COLLECTOR
-# Verify L3 telemetry & stats
-tmsh show net ipfix exporter EXP_COLLECTOR
+# IPFIX log destination (protocol-version: ipfix or netflow-9) and its publisher
+tmsh create sys log-config destination ipfix IPFIX_DEST pool-name POOL_COLLECTOR protocol-version ipfix transport-profile udp template-retransmit-interval 60
+tmsh create sys log-config publisher IPFIX_PUB destinations add { IPFIX_DEST }
+
+# After creating the iRule below, attach it (rules { } replaces the VIP's existing iRule list)
+tmsh modify ltm virtual VS_APP_443 rules { IRULE_IPFIX_HTTP }
+
+# Verify
+tmsh list sys log-config destination ipfix IPFIX_DEST
+tmsh list sys log-config publisher IPFIX_PUB
+tmsh show ltm pool POOL_COLLECTOR
+tcpdump -nni 0.0 host 10.10.100.30 and udp port 4739
 ```
+
+A publisher sends nothing until something uses it: an iRule, or a module such as AFM or CGNAT. This iRule, adapted from F5's example, sends one record per HTTP response. The virtual server needs an HTTP profile, plus a Client SSL profile for HTTPS.
+
+```tcl
+when RULE_INIT {
+    set static::ipfix_http_dest ""
+    set static::ipfix_http_tmplt ""
+}
+when CLIENT_ACCEPTED {
+    if { $static::ipfix_http_dest == "" } {
+        set static::ipfix_http_dest [IPFIX::destination open -publisher /Common/IPFIX_PUB]
+    }
+    if { $static::ipfix_http_tmplt == "" } {
+        set static::ipfix_http_tmplt [IPFIX::template create "flowStartSeconds sourceIPv4Address tcpSourcePort destinationIPv4Address tcpDestinationPort"]
+    }
+}
+when HTTP_REQUEST {
+    set ipfix_msg [IPFIX::msg create $static::ipfix_http_tmplt]
+    IPFIX::msg set $ipfix_msg flowStartSeconds [clock seconds]
+    IPFIX::msg set $ipfix_msg sourceIPv4Address [IP::client_addr]
+    IPFIX::msg set $ipfix_msg tcpSourcePort [TCP::client_port]
+}
+when HTTP_RESPONSE_RELEASE {
+    IPFIX::msg set $ipfix_msg destinationIPv4Address [IP::server_addr]
+    IPFIX::msg set $ipfix_msg tcpDestinationPort [TCP::server_port]
+    IPFIX::destination send $static::ipfix_http_dest $ipfix_msg
+}
+```
+
+This is per-request application telemetry for IPv4, not interface NetFlow like the router examples. Test it under load before production. References: F5 [IPFIX log destination](https://docs.f5.com/cli/tmsh-reference/17.0.0/modules/sys/sys_log-config_destination_ipfix/), [log publisher](https://docs.f5.com/cli/tmsh-reference/17.0.0/modules/sys/sys_log-config_publisher/), and [iRules `IPFIX` commands](https://clouddocs.f5.com/api/irules/IPFIX.html).
 
 ### Cisco ASA (`flow-export`)
 ```ios

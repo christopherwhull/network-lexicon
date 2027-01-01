@@ -85,3 +85,13 @@ tcpdump -nni 0.0:nnnp -s0 -w /var/tmp/tls_debug.pcap "host <client_ip> and port 
 | `alert 70 protocol_version` | Client and server share no supported TLS version (e.g., legacy TLS 1.0/1.1 client vs TLS 1.2/1.3-only server) | Upgrade client or check F5 `ClientSSL` `options` (`no-tlsv1`, `no-tlsv1.1`, `no-tlsv1.3`) |
 | Wrong cert returned or `alert 112 unrecognized_name` | **SNI missing** (e.g. `openssl s_client -connect IP:443` without `-servername host`, or legacy client) | Always pass `-servername <fqdn>` in `openssl s_client` |
 | TLS 1.2 vs 1.3 cipher mismatch | TLS 1.3 uses `TLS_AES_*` / `TLS_CHACHA20_*` (`-ciphersuites` in OpenSSL), while TLS 1.2 uses `-cipher` | Use `-ciphersuites` for TLS 1.3 and `-cipher` for TLS 1.2 |
+
+### F. Quick OpenSSL Connect Test & Self-Signed Certificate
+
+```bash
+# 1. Quick TLS connect test (with SNI and full cert chain)
+openssl s_client -connect app.example.com:443 -servername app.example.com -showcerts </dev/null
+
+# 2. Create a quick self-signed certificate (for lab / F5 / nginx testing)
+openssl req -x509 -newkey rsa:2048 -keyout key.pem -out cert.pem -sha256 -days 365 -nodes -subj "/CN=app.example.com" -addext "subjectAltName=DNS:app.example.com"
+```

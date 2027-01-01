@@ -38,3 +38,11 @@ description: >
   tcpdump -nn -v -s 1500 -c 1 -ni 0.0 'ether host 01:00:0c:cc:cc:cc or ether proto 0x88cc'
   tmsh show net lldp-neighbors
   ```
+
+## 3. CDP / LLDP Everywhere Internally (The Security Debate)
+- **The Security Objection:** Auditors often flag CDP/LLDP as **"information disclosure"** (advertises hostname, management IP, OS version, native VLAN).
+- **Why NetOps Keeps It Enabled Internally:**
+  - **L2-only non-routable multicast** (`01:00:0c:cc:cc:cc` / `01:80:c2:00:00:0e`) — never crosses a Layer 3 boundary.
+  - **Attacker already has L2 access** if they can sniff frames on the wire.
+  - **Operational dependency:** VoIP/PoE+ (`LLDP-MED`), wireless APs, ESXi/hypervisors, and automated L1/L2 topology discovery (`show cdp neighbors` / `network-discovery`) rely on it.
+- **The Actual Boundary:** Disable on **external/untrusted ISP/DMZ edge ports** (`no cdp enable` / `no lldp transmit`), and keep enabled everywhere internally.
