@@ -81,6 +81,9 @@ Canonical terms across Layer 2, Layer 3, FHRP, WAN/SD-WAN, Wireless, Security, a
 | **NAT / PAT** | Network Address Translation (1:1 static or pool) and Port Address Translation (many-to-one overload). |
 | **802.1X / NAC (Cisco ISE)** | Port-based network access control authenticating wired/wireless endpoints via RADIUS/EAP against an identity server (Cisco ISE). |
 | **ADC (Application Delivery Controller)** | F5 BIG-IP platform (`iSeries`, `rSeries`, `VELOS`, `VIPRION`) providing L4–L7 load balancing, SSL/TLS offload, WAF, DNS/GSLB, and access policy. |
+| **Reverse Proxy** | Client-facing intermediary that accepts requests on behalf of backend services and returns their responses. It may front one server; load balancing is a common additional function, not a requirement. On BIG-IP, a Standard Virtual Server commonly provides this role. |
+| **Full Proxy** | Connection model with independent client-side and server-side TCP sessions. BIG-IP TMM terminates the client-side connection and creates a separate server-side connection, allowing each side to use different TCP/TLS settings. |
+| **Load Balancer** | Traffic-distribution function that selects among multiple eligible backend servers. A reverse proxy may perform load balancing, but the terms describe different aspects of the design. |
 | **Virtual Server (VS)** | F5 BIG-IP listener (`IP:port`, e.g., `203.0.113.10:443`) receiving client traffic and applying profiles, iRules, and pool selection. |
 | **Node vs. Pool Member vs. Pool** | **Node** = backend server IP; **Pool Member** = `Node IP + Port`; **Pool** = logical group of pool members sharing a health monitor and load-balancing method. |
 | **SNAT / SNAT AutoMap** | Source NAT on F5 replacing the client source IP with a BIG-IP self-IP (or SNAT pool) so return traffic routes symmetrically back through the F5. |

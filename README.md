@@ -13,7 +13,7 @@ topology* (Auvik, 2024).
 
 - `SKILL.md` — Skill entry point, triggers, core principles, quick-reference table, and workflow
 - `references/topology-and-architecture.md` — Redundancy patterns, campus/DC/WAN/security architectures, physical racks/cabling, and 8-archetype *Use When / Avoid When* selection matrix
-- `references/protocols-and-routing.md` — L2 switching (incl. native VLAN hardening, LACP flow pinning, STP hop ceiling), L3 routing & FHRP, SD-WAN, wireless, security, and F5 BIG-IP/ADC
+- `references/protocols-and-routing.md` — L2 switching (incl. native VLAN hardening, LACP flow pinning, STP hop ceiling), L3 routing & FHRP, SD-WAN, wireless, security, and F5 BIG-IP/ADC terminology including reverse proxy, full proxy, and load balancer
 - `references/naming-and-abbreviations.md` — Cisco interface abbreviations, site/device naming conventions, RFC 1918/5737/5398/6996 documentation ranges, and preferred vs. avoided phrasing
 - `references/diagram-methodology.md` — L3/L2/L1 & Combined L2/3 separation rules, Security vs. Traffic-Flow ordering, perpendicular-axis convention, overlays, whiteboard shorthand, and `cisco-visio` spec mapping
 - `references/network-mapping-runbook.md` — 4-phase runbook (L3 routing crawl, L2 trunks/CDP/LLDP/MAC triage, L1 cabling/cabinets, `cisco-visio` handoff)
@@ -29,6 +29,10 @@ topology* (Auvik, 2024).
 - `references/dhcp-dns-ip-helper.md` — DHCP/DHCPv6, DNS, and IP Helper / DHCP Relay on Cisco & Juniper
 - `references/syslog.md` — Syslog transports, severity levels (0–7), and Cisco/Junos config & verification
 - `references/netflow.md` — NetFlow v5/v9, IPFIX, sFlow, timers, and Cisco Flexible NetFlow vs. Junos IPFIX
+- `docs/f5-bigiq-overview.md` — BIG-IQ iHealth QKView relay and controlled BIG-IP image staging into restricted environments
+- `docs/f5-viprion-vcmp-upgrade-runbook.md` — VIPRION host and vCMP guest upgrades, with GTM/DNS then APM/VPN service priority
+- `docs/f5-velos-f5os-host-tenant-upgrade-runbook.md` — VELOS controller, partition, and BIG-IP tenant upgrade sequence
+- `docs/f5-big-ip.html#tls-cipher-logger` — TLS negotiated-cipher logging and PCI history
 - `scripts/subnet_calc.py` — stdlib subnet/VLSM/summary/IPv6 planning helper
 - `scripts/route_audit.py` — stdlib offline auditor for pasted Cisco/Junos route output (`samples/` included)
 - `scripts/sync_skills.py` — refreshes `skills/` from the original skill folders (`--check` only reports)
@@ -49,7 +53,7 @@ Eighteen focused skills live under `skills/`. Each works on its own.
   - [`route-advertisements`](./skills/route-advertisements/SKILL.md): Advertised and received routes on Cisco and Junos, with an offline auditor
   - [`ip-addressing-and-subnetting`](./skills/ip-addressing-and-subnetting/SKILL.md): IPv4 and IPv6 subnetting, reserved ranges, calculator
 - **Load balancing, TLS & captures**
-  - [`f5-bigip-ltm`](./skills/f5-bigip-ltm/SKILL.md): F5 load balancing, monitors, TCP profiles, SNAT, triage
+  - [`f5-bigip-ltm`](./skills/f5-bigip-ltm/SKILL.md): F5 reverse-proxy/full-proxy behavior, load balancing, monitors, TCP profiles, SNAT, triage
   - [`tls-handshake-diagnostics`](./skills/tls-handshake-diagnostics/SKILL.md): Certificate, trust, mTLS, and cipher failures
   - [`packet-capture-and-tls`](./skills/packet-capture-and-tls/SKILL.md): tcpdump, Wireshark, TLS decryption, connection tables
 - **Performance & timers**

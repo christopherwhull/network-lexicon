@@ -1,18 +1,15 @@
 ---
 name: network-lexicon
 description: >
-  Standalone enterprise network engineering lexicon, topology design guide, multi-layer
-  diagramming methodology, and existing-network mapping runbook. Covers canonical
-  terminology across topologies, redundancy patterns, routing, switching, SD-WAN, wireless,
-  security, F5 BIG-IP/ADC, physical rack/cabling infrastructure, topology archetype
-  selection (Use When / Avoid When), L1/L2/L3 & Combined L2/3 diagram separation rules,
-  and step-by-step discovery workflows for Cisco/Visio documentation. Use whenever naming
-  topology patterns, selecting a topology, documenting or mapping an existing network,
-  writing network architecture docs, reviewing Cisco/F5 designs, labeling Visio diagrams,
-  or standardizing network terminology. Triggers on: "what do you call",
-  "networking lexicon", "network terminology", "standard term", "glossary",
-  "cross-connected redundant pairs", "touchdown segment", "web-tier DMZ",
-  "Layer 3 diagram", "Layer 2 diagram", "combined L2/3 diagram", "map existing network",
+  Master networking skill: the entry point for enterprise network design, configuration,
+  troubleshooting, and documentation. Routes to focused sub-skills for switching, ARP, optics,
+  OSPF/BGP/MPLS, subnetting, F5, TLS, packet capture, Nmap, QoS, NFS/TCP tuning, timers, IPTV,
+  and inventory, and holds the standard terminology, topology selection guide, L1/L2/L3 diagram
+  rules, and network-mapping runbook. Use whenever a question or an ongoing conversation turns
+  to networking, even if no skill is named, unless a more specific listed skill already covers
+  it. Triggers on: "network", "BGP", "OSPF", "VLAN", "subnet", "routing", "load balancer",
+  "F5", "TLS handshake", "MTU", "timeout", "packet loss", "can't connect", "what do you call",
+  "standard term", "glossary", "touchdown segment", "Layer 3 diagram", "map existing network",
   "which topology".
 ---
 
@@ -64,7 +61,11 @@ Load the specific reference file needed for the current task:
 
 ## Network Skill Tree
 
-For hands-on work, use the focused skill. If it is installed separately, use that one; otherwise read the copy here.
+For hands-on work, load the focused sub-skill as soon as the user asks for it or the conversation reaches its topic. Load only the ones needed, and load another when the topic shifts. For each one, use the first of these that exists:
+
+1. The skill itself, if it is in the available-skills list.
+2. `../<skill-name>/SKILL.md`, the standalone copy beside this folder. Read it as a file; this works even when the skill is switched off.
+3. The bundled copy linked below, which can lag behind the standalone copy.
 
 - **Switching & Layer 1**
   - [`catalyst-nexus-switching`](./skills/catalyst-nexus-switching/SKILL.md): Catalyst 9000 and Nexus 9000: vPC, stacking, drops, MAC flapping
@@ -76,9 +77,10 @@ For hands-on work, use the focused skill. If it is installed separately, use tha
   - [`route-advertisements`](./skills/route-advertisements/SKILL.md): Advertised and received routes on Cisco and Junos, with an offline auditor
   - [`ip-addressing-and-subnetting`](./skills/ip-addressing-and-subnetting/SKILL.md): IPv4 and IPv6 subnetting, reserved ranges, calculator
 - **Load balancing, TLS & captures**
-  - [`f5-bigip-ltm`](./skills/f5-bigip-ltm/SKILL.md): F5 load balancing, monitors, TCP profiles, SNAT, triage
+  - [`f5-bigip-ltm`](./skills/f5-bigip-ltm/SKILL.md): F5 reverse-proxy/full-proxy roles, load balancing, monitors, TCP profiles, SNAT, triage, and TLS negotiation logging; see the [BIG-IQ overview](./docs/f5-bigiq-overview.md), [VIPRION/vCMP upgrade runbook](./docs/f5-viprion-vcmp-upgrade-runbook.md), and [VELOS/F5OS upgrade runbook](./docs/f5-velos-f5os-host-tenant-upgrade-runbook.md)
   - [`tls-handshake-diagnostics`](./skills/tls-handshake-diagnostics/SKILL.md): Certificate, trust, mTLS, and cipher failures
   - [`packet-capture-and-tls`](./skills/packet-capture-and-tls/SKILL.md): tcpdump, Wireshark, TLS decryption, connection tables
+  - `wireshark` (standalone only, not bundled): Wireshark and tshark columns, profiles, TRANSUM, display filters
 - **Performance & timers**
   - [`qos-buffers-and-telemetry`](./skills/qos-buffers-and-telemetry/SKILL.md): QoS, buffers, NetFlow, syslog, multicast
   - [`nfsv3-and-os-tcp-tuning`](./skills/nfsv3-and-os-tcp-tuning/SKILL.md): NFSv3 low ports, OS TCP and NIC tuning
@@ -87,6 +89,7 @@ For hands-on work, use the focused skill. If it is installed separately, use tha
   - [`iptv`](./skills/iptv/SKILL.md): Headends, video multicast, ad splicing, QAM, PON, MoCA
 - **Operations & data**
   - [`common-network-skills`](./skills/common-network-skills/SKILL.md): Everyday commands on Cisco, F5, Linux, and Windows
+  - `nmap-troubleshooting` (standalone only, not bundled): Port reachability, TLS checks, OS and MAC discovery, subnet scans
   - [`network-audit-and-inventory`](./skills/network-audit-and-inventory/SKILL.md): Inventory, config diffs, CMDB reconciliation
   - [`application-dictionaries`](./skills/application-dictionaries/SKILL.md): Mapping applications to VIPs, ports, and owners
   - [`solarwinds-excel-visio-pipeline`](./skills/solarwinds-excel-visio-pipeline/SKILL.md): Moving data between SolarWinds, Excel, and Visio
@@ -104,6 +107,7 @@ For hands-on work, use the focused skill. If it is installed separately, use tha
 | "Server room" / "Closet" | **MDF** (Main Distribution Frame) / **IDF** (Intermediate Distribution Frame) | Use `MDF` for primary building/campus telecom room and `IDF` for floor/wing closets. |
 | "Rack slots" / "Rack height" | **RU** or **U** (EIA-310 Rack Unit, `1.75 in`) | Always number bottom-to-top (`U1` at the bottom, `U42` at the top). |
 | "Load balancer VIP" (F5) | **Virtual Server (VS)** + **Pool** / **Pool Members** / **Nodes** | F5 distinguishes *Node* (IP), *Pool Member* (`IP:port`), and *Virtual Server* (listener). |
+| "Reverse proxy" / "full proxy" / "load balancer" | **Reverse proxy role** / **full-proxy connection model** / **load-balancing function** | A reverse proxy represents backend services to clients; a load balancer distributes traffic among backends; a full proxy creates independent client-side and server-side transport connections. These terms overlap in common F5 deployments but are not synonyms. |
 | "WAN transit VLAN" | **Touchdown Segment** | Dedicated VLAN housing external/WAN routers behind an internal router or firewall control point for ACLs, protocol isolation, and route summarization. |
 | "Diagram layout order" | **Security Order** / **Traffic-Flow Order** | *Security Order* places untrusted/Internet at top and most privileged segments at bottom; *Traffic-Flow Order* puts clients on one side and servers on the other. |
 | "Mixed L2+L3 drawing" | **Combined Layer 2/3 Diagram** | Rare diagnostic view exposing hidden L2 cascading or HSRP path asymmetry on L2/L3 switches that look redundant on a pure L3 diagram. |
@@ -112,6 +116,6 @@ For hands-on work, use the focused skill. If it is installed separately, use tha
 ## Workflow When Invoked
 
 1. Identify the domain(s) involved (topology & archetype selection, subnetting/addressing, OSPF, BGP, protocols/routing/switching, SD-WAN, wireless, security, F5, physical/rack, naming, multi-layer diagram methodology, or existing-network mapping).
-2. Read the matching reference file(s) under `references/`.
+2. Load the matching sub-skill(s) from the Network Skill Tree, and read the matching reference file(s) under `references/`.
 3. Apply the preferred terms, separation rules, and topology trade-offs consistently across any explanation, design doc, JSON spec, or `cisco-visio` diagram output.
 4. If the user asks to define or standardize a new term, update the appropriate `references/*.md` file (and `SKILL.md` quick reference if high-frequency) and log the update in `C:\Users\johnsmith\Projects\logger.json`.

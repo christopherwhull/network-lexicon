@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>F5 BIG-IP: Client-Side vs. Server-Side Full Proxy — network-lexicon</title>
+  <title>F5 BIG-IP: Reverse Proxy Role and Full Proxy Connections — network-lexicon</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -143,7 +143,13 @@
         </div></details>
         <details name="site-menu" class="here"><summary>F5</summary><div class="menu">
           <a href="./f5-big-ip.html">F5 Knowledge Base</a>
-          <a href="./f5-client-vs-server-side.html" aria-current="page">Client-Side vs. Server-Side Full Proxy</a>
+          <a href="./f5-client-vs-server-side.html#reverse-proxy-role" aria-current="page">Reverse Proxy Role &amp; Full-Proxy Connections</a>
+          <a href="./f5-client-vs-server-side.html#f5-persistence-methods">Persistence: Source, Cookie &amp; Custom</a>
+          <a href="./f5-client-vs-server-side.html#f5-oneconnect">OneConnect</a>
+          <a href="./f5-client-vs-server-side.html#f5-persistence-generation">Persistence Generation on Release</a>
+          <a href="./f5-client-vs-server-side.html#f5-state-mirroring">Connection &amp; Persistence Mirroring</a>
+          <a href="./f5-client-vs-server-side.html#f5-persistence-commands">Persistence Command Reference</a>
+          <a href="./f5-client-vs-server-side.html#f5-cookie-header-debug">Cookie Munger &amp; Header Logging</a>
           <a href="./f5-big-ip.html#virtual-servers">Virtual Server Types</a>
           <a href="./f5-big-ip.html#snat">SNAT, AutoMap &amp; SNAT Pools</a>
           <a href="./f5-big-ip.html#snat-pool-vs-automap">SNAT Pools vs. AutoMap Self IPs</a>
@@ -174,8 +180,8 @@
 
   <header class="hero">
     <div class="container">
-      <span class="badge">F5 BIG-IP &middot; Full Proxy Architecture</span>
-      <h1>F5 BIG-IP: Client-Side vs. Server-Side Full Proxy</h1>
+      <span class="badge">F5 BIG-IP &middot; Reverse Proxy &amp; Full Proxy</span>
+      <h1>F5 BIG-IP: Reverse Proxy Role and Full Proxy Connections</h1>
       <p class="muted">
         Unlike a packet-forwarding router or stateless firewall, F5 BIG-IP LTM terminates the client's TCP and TLS connection
         on the <strong>client-side</strong>, inspects or transforms the payload in <strong>TMM</strong>, and opens a
@@ -186,7 +192,224 @@
 
   <main class="container">
 
-    <h2>1. The Full-Proxy Split</h2>
+    <h2 id="reverse-proxy-role">1. Reverse Proxy Role vs. Full-Proxy Mechanics</h2>
+    <p>
+      A <strong>reverse proxy</strong> is a client-facing intermediary that accepts requests on behalf of backend
+      services and returns their responses. It can front a single server. A <strong>load balancer</strong> distributes
+      requests across multiple eligible servers; that is a common reverse-proxy function, not a requirement for being
+      a reverse proxy. A <strong>full proxy</strong> describes connection handling: the client-side and server-side
+      TCP connections are independent.
+    </p>
+    <table>
+      <thead><tr><th>Term</th><th>What it describes</th><th>BIG-IP example</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Reverse proxy</strong></td><td>Client-facing role representing backend services</td><td>A public Virtual Server (VIP) represents an application pool.</td></tr>
+        <tr><td><strong>Load balancer</strong></td><td>Function selecting among multiple backend servers</td><td>LTM selects a healthy pool member using the configured method.</td></tr>
+        <tr><td><strong>Full proxy</strong></td><td>Two independent transport connections</td><td>A Standard Virtual Server terminates client-side TCP and creates server-side TCP.</td></tr>
+      </tbody>
+    </table>
+    <p>
+      F5 describes BIG-IP as a full proxy that can perform reverse-proxy services including load balancing,
+      application-layer security, traffic management, and web acceleration. These are capabilities; the profiles,
+      policies, and services attached to a particular Virtual Server determine which ones are active. A proxy also
+      does not automatically block direct access to backend addresses, so restrict backend reachability with network
+      controls.
+      <a href="https://www.f5.com/glossary/reverse-proxy" rel="noopener">Source: F5 glossary — Reverse Proxy</a>.
+    </p>
+    <p>
+      For HTTPS, a Client SSL profile handles the client-side TLS session. A Server SSL profile can establish a
+      separate TLS session to the pool member. SNAT is independent of the reverse-proxy role: it changes the
+      server-side source address and helps keep the backend return path through BIG-IP; without SNAT, routing must
+      still return traffic through BIG-IP.
+    </p>
+
+    <h3 id="reverse-proxy-tradeoffs">Trade-offs and Failure Modes</h3>
+    <ul>
+      <li><strong>Centralized dependency:</strong> When clients can reach an application only through one proxy/VIP, its data path and capacity become critical dependencies. A single appliance can be a single point of failure. An HA pair reduces appliance-failure risk but adds dependencies on failover, configuration synchronization, traffic-group ownership, and any mirroring path. HA does not remove shared-network, bad-policy, or capacity failures.</li>
+      <li><strong>Persistence couples routing to proxy state:</strong> BIG-IP persistence can map a client to one pool member. If the mapping is lost or changes during failover, the client may reach another member. If the app stores user-session data only in the original member’s local memory, the session can break. Prefer stateless applications or a shared application session store where practical; use persistence when affinity is part of the application design.</li>
+      <li><strong>Proxy state is not application state:</strong> Connection mirroring can preserve selected transport flows, and persistence mirroring can preserve selected BIG-IP mappings. Neither replicates the application’s own session database or in-memory user state. Plan and test these layers separately.</li>
+      <li><strong>Mirroring has a cost:</strong> Connection mirroring can add CPU and network load. Mirror flows that need continuity, size and isolate the mirroring path, and test failover under realistic load. Persistence records and active TCP connections are different kinds of state.</li>
+      <li><strong>Extra processing and visibility changes:</strong> A full proxy adds a hop and uses resources for connection handling, TLS, and inspection or rewriting. With SNAT, the backend sees a BIG-IP source address; preserve client identity only through a controlled, trusted mechanism such as a sanitized <code>X-Forwarded-For</code> header.</li>
+      <li><strong>Forwarded-header trust:</strong> <code>X-Forwarded-For</code> and <code>Forwarded</code> values are untrusted until a known proxy strips/rebuilds them and the backend accepts only trusted proxy hops. Do not use client-supplied values for authorization or audit attribution.</li>
+      <li><strong>Parser disagreement:</strong> If the proxy and backend disagree about HTTP message boundaries, request smuggling or desynchronization can bypass routing and security assumptions. Keep parsing behavior aligned across the path.</li>
+      <li><strong>Routing exposure:</strong> An unrestricted proxy can become an open forward proxy; user-controlled host routing can expose internal services. Restrict destinations and validate routing inputs.</li>
+    </ul>
+    <p class="muted">
+      References: <a href="https://my.f5.com/manage/s/article/K26898044" rel="noopener">F5 BIG-IP persistence methods</a>,
+      <a href="https://my.f5.com/manage/s/article/K84303332" rel="noopener">F5 connection and persistence mirroring</a>,
+      <a href="https://www.rfc-editor.org/rfc/rfc7239" rel="noopener">RFC 7239</a>,
+      <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Forwarded-For" rel="noopener">MDN X-Forwarded-For security guidance</a>,
+      <a href="https://owasp.github.io/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/01-Information_Gathering/10-Map_Application_Architecture" rel="noopener">OWASP proxy architecture testing</a>,
+      and <a href="https://httpd.apache.org/docs/2.4/mod/mod_proxy.html" rel="noopener">Apache mod_proxy</a>.
+      Availability and behavior depend on BIG-IP version, virtual-server type, persistence profile, and HA design.
+    </p>
+
+    <h3 id="f5-persistence-methods">Persistence: Source Address, Cookie, and Custom Key</h3>
+    <p>
+      Persistence maps a key to a pool member so related requests retain affinity. It does not replicate application session data.
+      Choose a key that is stable for the client or application session and visible to BIG-IP.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Method</th><th>Key and layer</th><th>Advantages</th><th>Trade-offs</th><th>Typical fit</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Source Address Affinity</strong></td><td>Client source IP or configured mask; L3/L4</td><td>No HTTP profile or app change; supports TCP and UDP.</td><td>Users behind NAT, carrier gateways, or an upstream proxy may collapse to one key and overload a member. Client IP changes can break affinity. SNAT or XFF does not automatically change BIG-IP's source-address persistence key.</td><td>Non-HTTP protocols or stable source populations where an IP is a reasonable client grouping.</td></tr>
+          <tr><td><strong>Cookie</strong></td><td>HTTP cookie; L7</td><td>Can distinguish browser sessions sharing a NAT address; BIG-IP can insert a member cookie or use an application cookie.</td><td>Requires HTTP visibility and TLS termination for HTTPS inspection. Clients that reject or clear cookies lose affinity. With multiple clients sharing a keep-alive connection, cookie selection can look ignored unless request-level processing such as OneConnect is configured appropriately.</td><td>Browser apps that support cookies and need a session-specific key.</td></tr>
+          <tr><td><strong>Custom / Universal (JSON ID)</strong></td><td>Application value extracted from HTTP, such as an opaque <code>sessionId</code>; L7</td><td>Can align affinity with the app session across IP changes and proxy layers.</td><td>Needs reliable extraction, HTTP visibility, and explicit handling for absent or malformed values. JSON bodies can be segmented or chunked; body collection needs limits and can add CPU/latency. Do not use arbitrary user-controlled fields, PII, or secrets as keys.</td><td>The app already supplies a stable ID and source-IP or cookie persistence does not fit.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      A JSON-body design typically uses an iRule with Universal persistence (for example, a validated key passed to
+      <code>persist uie</code>). Treat this as a design pattern, not a drop-in rule: define body buffering and size limits,
+      parse correctly, set a timeout, and decide what happens when the ID is absent or invalid. Universal persistence
+      uses the key data as the record; hash persistence stores a hash of selected data.
+    </p>
+
+    <h3 id="f5-oneconnect">OneConnect and Persistence</h3>
+    <p>
+      Persistence and OneConnect handle separate decisions. Persistence maps a key to a pool member. OneConnect pools
+      idle server-side TCP connections and can reuse them for later HTTP requests. Without OneConnect, BIG-IP commonly
+      makes the member choice at the start of a client TCP connection, so later keep-alive requests can stay on that
+      connection's member even when the cookie changes. OneConnect supports request-level detachment/reuse, but the
+      profile's source mask decides which clients may share eligible server-side connections.
+    </p>
+    <ul>
+      <li>A broad source mask (such as <code>0.0.0.0</code>) permits a wider reuse group; a <code>/32</code> narrows it to one source address. With SNAT, the source-mask check uses the translated address, so several clients may share one reuse group.</li>
+      <li>Without SNAT, a reused server-side connection may retain the source IP of the client that created it. Do not treat the backend socket source as the identity of every later HTTP requester.</li>
+      <li>Test persistence, OneConnect, SNAT, HTTP keep-alive, and pool distribution together. Review source mask and idle, age, and reuse limits; verify member selection and backend identity with request-level logs.</li>
+    </ul>
+
+    <h3 id="f5-persistence-generation">Force a Fresh Member Choice After a Code Release</h3>
+    <p>
+      For Universal persistence, include a deployment generation in the key. Keep the current generation in a BIG-IP
+      string data group and update it as part of the release. Existing records use the old key and stop matching;
+      new requests create records under the new key after load balancing chooses a member. Old records expire normally.
+    </p>
+    <pre><code>ltm data-group internal /Common/app_deploy_generation {
+    records {
+        active { data "release-42" }
+    }
+    type string
+}
+
+# After the release is ready across the intended pool, advance the generation:
+tmsh modify /ltm data-group internal /Common/app_deploy_generation records modify { active { data "release-43" } }</code></pre>
+    <p>Example iRule (replace <code>APPSESSION</code> with a validated, opaque app session cookie name and attach an appropriate Universal persistence profile):</p>
+    <pre><code>when HTTP_REQUEST {
+    set generation [class lookup active /Common/app_deploy_generation]
+
+    if { $generation eq "" || ![HTTP::cookie exists "APPSESSION"] } {
+        persist none
+        return
+    }
+
+    set session_id [HTTP::cookie value "APPSESSION"]
+    if { $session_id eq "" } {
+        persist none
+        return
+    }
+
+    # A new generation means a new key and a fresh pool-member selection.
+    persist uie "${generation}:${session_id}" 1800
+    log local0. "App persistence uses deployment generation=$generation; session key redacted"
+}</code></pre>
+    <p>
+      This uses a new key rather than flushing the persistence table. It does not migrate app session data: if state
+      exists only in the old member's memory, the user session may still fail after reselection. Use a shared session
+      store or app-supported recovery. Make the generation represent the pool's intended code version; a mixed-version
+      rollout needs a deliberate policy. Test with the actual persistence profile, OneConnect, and keep-alive behavior.
+      Syntax: F5 <a href="https://clouddocs.f5.com/api/irules/persist.html" rel="noopener"><code>persist</code></a>,
+      <a href="https://clouddocs.f5.com/api/irules/class.html" rel="noopener"><code>class</code></a>, and
+      <a href="https://clouddocs.f5.com/cli/tmsh-reference/latest/modules/ltm/ltm_data-group_internal.html" rel="noopener">internal data-group TMSH reference</a>.
+    </p>
+
+    <h3 id="f5-state-mirroring">Connection and Persistence Mirroring</h3>
+    <ul>
+      <li>Connection mirroring copies selected flow state to the standby. Persistence mirroring copies persistence records. They have separate settings and scopes; neither mirrors application memory or an external session store.</li>
+      <li>Mirroring consumes CPU, memory, and network capacity. Prioritize flows where interruption is costly, isolate and size the mirror path for expected volume, and test failover on the deployed TMOS/platform. Do not promise seamless failover just because mirroring is enabled.</li>
+      <li>After failover, validate established flows, persistence records, application session continuity, and client retry behavior separately.</li>
+    </ul>
+    <p class="muted">
+      F5 references: <a href="https://my.f5.com/manage/s/article/K26898044" rel="noopener">persistence methods</a>,
+      <a href="https://my.f5.com/manage/s/article/K7208" rel="noopener">OneConnect profile behavior</a>,
+      <a href="https://my.f5.com/manage/s/article/K2055" rel="noopener">OneConnect distribution effects</a>,
+      and <a href="https://my.f5.com/manage/s/article/K84303332" rel="noopener">connection and persistence mirroring</a>.
+    </p>
+
+    <h3 id="f5-persistence-commands">Persistence Command Reference</h3>
+    <p>Run these in TMSH and replace placeholders with the BIG-IP object names and partition paths.</p>
+    <pre><code># See persistence profiles attached to the virtual server
+tmsh list /ltm virtual /Common/&lt;virtual-server&gt;
+
+# Inspect the configured persistence profile
+tmsh list /ltm persistence source-addr /Common/&lt;profile&gt;
+tmsh list /ltm persistence cookie /Common/&lt;profile&gt;
+tmsh list /ltm persistence universal /Common/&lt;profile&gt;
+
+# Show runtime persistence records
+tmsh show /ltm persistence persist-records
+tmsh show /ltm persistence persist-records client-addr &lt;client-ip&gt;
+tmsh show /ltm persistence persist-records virtual /Common/&lt;virtual-server&gt;
+tmsh show /ltm persistence persist-records mode source-address
+tmsh show /ltm persistence persist-records pool /Common/&lt;pool&gt;
+tmsh show /ltm persistence persist-records node-addr &lt;member-ip&gt; node-port &lt;port&gt;
+tmsh show /ltm persistence persist-records mode universal key &lt;key&gt;
+tmsh show /ltm persistence persist-records all-properties
+
+# Active connections are separate from persistence records
+tmsh show /sys connection cs-client-addr &lt;client-ip&gt;</code></pre>
+    <p>
+      Check the virtual server configuration first, then query runtime records for the client and virtual server.
+      A profile attached to a virtual server does not prove a record was created; send a request expected to persist
+      and check again. Deleting persistence records changes live routing state and can move a client's next request
+      to another pool member. Avoid clearing all records during routine diagnosis.
+      See the <a href="https://clouddocs.f5.com/cli/tmsh-reference/latest/modules/ltm/ltm_persistence_persist-records.html" rel="noopener">TMSH persist-records reference</a>.
+    </p>
+
+    <h3 id="f5-cookie-header-debug">Cookie Munger and Header Exchange Logging</h3>
+    <p>
+      This temporary example rewrites only the <code>AppCookie</code> domain and path in server responses. It logs
+      header names, cookie names, and the changed cookie attributes, but not cookie values or full <code>Set-Cookie</code>
+      headers.
+    </p>
+    <pre><code>when HTTP_REQUEST {
+    # Header names only; never dump Cookie or Authorization values.
+    log local0. "HDR request client=[IP::client_addr] method=[HTTP::method] host=[HTTP::host] path=[HTTP::path] names=[HTTP::header names] cookie_names=[HTTP::cookie names]"
+}
+
+when HTTP_RESPONSE {
+    set cookie_name "AppCookie"
+
+    # Names only, before BIG-IP sends the response to the browser.
+    log local0. "HDR response client=[IP::client_addr] status=[HTTP::status] names=[HTTP::header names] cookie_names=[HTTP::cookie names]"
+
+    if { [HTTP::cookie exists $cookie_name] } {
+        log local0. "COOKIE before name=$cookie_name domain=[HTTP::cookie domain $cookie_name] path=[HTTP::cookie path $cookie_name]"
+        HTTP::cookie domain $cookie_name ".app.example.com"
+        HTTP::cookie path $cookie_name "/"
+        log local0. "COOKIE after name=$cookie_name domain=[HTTP::cookie domain $cookie_name] path=[HTTP::cookie path $cookie_name]"
+    }
+}</code></pre>
+    <p>
+      This requires an HTTP profile; HTTPS must be terminated on BIG-IP for client-side HTTP headers to be inspected.
+      Change the name/domain/path to match the application or remove the mutation if no rewrite is needed. Attach the
+      rule only to a test or narrowly scoped virtual server and remove it after diagnosis; metadata logging still adds
+      load and can expose host/path information.
+    </p>
+    <ol>
+      <li>On BIG-IP, watch <code>tail -f /var/log/ltm</code> and filter for <code>HDR</code> or <code>COOKIE</code>. Match the client address, host, path, status, and timestamp. The request event shows what BIG-IP parsed from the browser; the response event shows parsed response headers and the munged cookie attributes before sending.</li>
+      <li>In Chrome or Edge DevTools, open <strong>Network</strong>, enable <strong>Preserve log</strong>, clear the list, reproduce the request, select it, then inspect <strong>Headers</strong>. Compare <strong>Request Headers</strong> (<code>Cookie</code>) with <strong>Response Headers</strong> (<code>Set-Cookie</code>); inspect the <strong>Cookies</strong> tab for blocked-cookie reasons. DevTools shows the client-facing exchange, not the BIG-IP-to-pool-member leg.</li>
+      <li>For the backend-side exchange, inspect backend request logs or take a controlled server-side capture. TLS from BIG-IP to the pool hides HTTP headers in a packet capture unless that leg is decrypted in an authorized diagnostic workflow.</li>
+    </ol>
+    <p>
+      Do not log full cookie values in production: they can contain session identifiers. Avoid logging <code>Authorization</code>,
+      query strings, or unrestricted header values. See F5's <a href="https://clouddocs.f5.com/api/irules/HTTP__cookie.html" rel="noopener"><code>HTTP::cookie</code> reference</a>,
+      <a href="https://clouddocs.f5.com/api/irules/HTTP_REQUEST.html" rel="noopener"><code>HTTP_REQUEST</code></a>, and
+      <a href="https://clouddocs.f5.com/api/irules/HTTP_RESPONSE.html" rel="noopener"><code>HTTP_RESPONSE</code></a> references.
+    </p>
+
+    <h2>2. The Full-Proxy Split</h2>
     <p>
       In a Standard Virtual Server, there is no end-to-end TCP connection between the client and the pool member.
       There are <strong>two separate TCP state machines</strong> stitched together inside the Traffic Management Microkernel (TMM).
@@ -256,7 +479,7 @@
       </svg>
     </div>
 
-    <h2>2. Why Both Sides Can Differ Completely</h2>
+    <h2>3. Why Both Sides Can Differ Completely</h2>
     <p>
       Because TMM terminates and re-originates both L4 and L7 sessions, the client-side and server-side can have
       completely different parameters:
@@ -304,7 +527,7 @@
       match what the pool member sees on the server-side. Always correlate both halves.
     </div>
 
-    <h2>3. Inspecting Both Sides Simultaneously</h2>
+    <h2>4. Inspecting Both Sides Simultaneously</h2>
     <p>
       To troubleshoot a live or failing flow, you need to see both the client-side and server-side 4-tuples together.
     </p>

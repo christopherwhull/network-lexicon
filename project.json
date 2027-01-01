@@ -7,8 +7,8 @@
     "sanitization": "Use only RFC 5737 / RFC 1918 / RFC 5398 / RFC 6996 documentation ranges in examples; never embed real customer IPs or inventories"
   },
   "name": "network-lexicon",
-  "version": "1.16.0",
-  "description": "Standalone enterprise network engineering lexicon, topology archetype selection matrix, multi-layer diagramming methodology (L3/L2/L1 & Combined L2/3), and existing-network mapping runbook for Cisco/F5/Visio documentation.",
+  "version": "1.18.0",
+  "description": "Standalone enterprise network engineering lexicon, including F5 reverse-proxy and full-proxy roles, TLS cipher logging, BIG-IQ iHealth/image workflows, and VIPRION/vCMP and VELOS/F5OS upgrade runbooks, plus topology archetypes, multi-layer diagramming, and network mapping.",
   "owner": {
     "name": "Christopher Hull",
     "github": "https://github.com/christopherwhull"
